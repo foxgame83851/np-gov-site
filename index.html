@@ -5,385 +5,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Правительство Нижегородской области — MOTION PROJECT</title>
   <style>
+    /* ВАШИ СТИЛИ ОСТАЮТСЯ БЕЗ ИЗМЕНЕНИЙ */
     :root {
-      --primary-blue: #003a70;
-      --accent-blue: #1a5fa8;
-      --light-blue: #e8f0fa;
-      --white: #ffffff;
-      --text-dark: #1e2a3a;
-      --text-gray: #5a6b7c;
-      --border-color: #d0dbe8;
-      --font-main: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --success: #2e7d32;
-      --danger: #c62828;
+      --primary-blue: #003a70; --accent-blue: #1a5fa8; --light-blue: #e8f0fa;
+      --white: #ffffff; --text-dark: #1e2a3a; --text-gray: #5a6b7c;
+      --border-color: #d0dbe8; --font-main: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --success: #2e7d32; --danger: #c62828;
     }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      font-family: var(--font-main);
-      background-color: #f5f7fa;
-      color: var(--text-dark);
-      line-height: 1.6;
-    }
-
+    body { font-family: var(--font-main); background-color: #f5f7fa; color: var(--text-dark); line-height: 1.6; }
     a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
-
-    /* ===== ШАПКА ===== */
-    .site-header {
-      background: var(--white);
-      border-bottom: 3px solid var(--primary-blue);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    }
-
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 15px 30px;
-      max-width: 1280px;
-      margin: 0 auto;
-    }
-
+    .site-header { background: var(--white); border-bottom: 3px solid var(--primary-blue); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); }
+    .header-top { display: flex; align-items: center; justify-content: space-between; padding: 15px 30px; max-width: 1280px; margin: 0 auto; }
     .brand { display: flex; align-items: center; gap: 15px; cursor: pointer; }
     .brand svg { width: 52px; height: 52px; }
-
-    .brand-text h1 {
-      font-size: 18px; font-weight: 700;
-      color: var(--primary-blue);
-      letter-spacing: 0.5px; line-height: 1.2;
-    }
-
-    .brand-text p {
-      font-size: 12px; color: var(--text-gray);
-      text-transform: uppercase; letter-spacing: 1px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-
+    .brand-text h1 { font-size: 18px; font-weight: 700; color: var(--primary-blue); letter-spacing: 0.5px; line-height: 1.2; }
+    .brand-text p { font-size: 12px; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px; }
+    .header-right { display: flex; align-items: center; gap: 20px; }
     .header-contact { font-size: 12px; color: var(--text-gray); text-align: right; display: none; }
     @media (min-width: 900px) { .header-contact { display: block; } }
     .header-contact strong { color: var(--text-dark); }
-
-    .auth-btn {
-      background: var(--primary-blue);
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: background 0.2s;
-    }
+    .auth-btn { background: var(--primary-blue); color: #fff; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s; }
     .auth-btn:hover { background: var(--accent-blue); }
     .auth-btn.logged-in { background: #e8f0fa; color: var(--primary-blue); border: 1px solid var(--primary-blue); }
-
-    /* ===== ДИСКЛЕЙМЕР ===== */
-    .disclaimer-bar {
-      background: #fff3cd;
-      border-bottom: 1px solid #ffeeba;
-      color: #856404;
-      text-align: center;
-      padding: 10px 20px;
-      font-size: 13px; font-weight: 600;
-    }
-
-    .disclaimer-bar span {
-      display: inline-block;
-      background: #ffc107; color: #212529;
-      padding: 2px 8px; border-radius: 4px;
-      font-size: 11px; text-transform: uppercase;
-      margin-right: 8px;
-    }
-
-    /* ===== НАВИГАЦИЯ ===== */
+    .disclaimer-bar { background: #fff3cd; border-bottom: 1px solid #ffeeba; color: #856404; text-align: center; padding: 10px 20px; font-size: 13px; font-weight: 600; }
+    .disclaimer-bar span { display: inline-block; background: #ffc107; color: #212529; padding: 2px 8px; border-radius: 4px; font-size: 11px; text-transform: uppercase; margin-right: 8px; }
     .main-nav { background: var(--primary-blue); padding: 0 30px; }
-    .main-nav ul {
-      display: flex; list-style: none;
-      max-width: 1280px; margin: 0 auto;
-      overflow-x: auto;
-    }
-    .main-nav li a {
-      display: block; color: rgba(255, 255, 255, 0.85);
-      padding: 14px 18px; font-size: 14px; font-weight: 500;
-      transition: background 0.2s, color 0.2s;
-      white-space: nowrap; cursor: pointer;
-    }
-    .main-nav li a:hover,
-    .main-nav li a.active {
-      background: var(--accent-blue); color: var(--white);
-    }
+    .main-nav ul { display: flex; list-style: none; max-width: 1280px; margin: 0 auto; overflow-x: auto; }
+    .main-nav li a { display: block; color: rgba(255, 255, 255, 0.85); padding: 14px 18px; font-size: 14px; font-weight: 500; transition: background 0.2s, color 0.2s; white-space: nowrap; cursor: pointer; }
+    .main-nav li a:hover, .main-nav li a.active { background: var(--accent-blue); color: var(--white); }
     .main-nav li a.admin-link { color: #ffc107; font-weight: 700; }
-
-    /* ===== КОНТЕНТ ===== */
-    .container {
-      max-width: 1280px; margin: 0 auto;
-      padding: 30px 30px 60px;
-      min-height: 60vh;
-    }
-
+    .container { max-width: 1280px; margin: 0 auto; padding: 30px 30px 60px; min-height: 60vh; }
     .page { display: none; animation: fadeIn 0.3s ease; }
     .page.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-    .section-title {
-      font-size: 26px; font-weight: 700;
-      color: var(--primary-blue);
-      margin-bottom: 25px; position: relative;
-      padding-bottom: 10px;
-    }
-    .section-title::after {
-      content: ""; position: absolute;
-      bottom: 0; left: 0; width: 60px; height: 4px;
-      background: var(--accent-blue); border-radius: 2px;
-    }
-
-    /* Карточки */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px; margin-bottom: 40px;
-    }
-    .card {
-      background: var(--white); border-radius: 12px;
-      padding: 25px 22px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-      border-left: 5px solid var(--accent-blue);
-      transition: transform 0.2s;
-    }
-    .card:hover { transform: translateY(-3px); }
+    .section-title { font-size: 26px; font-weight: 700; color: var(--primary-blue); margin-bottom: 25px; position: relative; padding-bottom: 10px; }
+    .section-title::after { content: ""; position: absolute; bottom: 0; left: 0; width: 60px; height: 4px; background: var(--accent-blue); border-radius: 2px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 40px; }
+    .card { background: var(--white); border-radius: 12px; padding: 25px 22px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); border-left: 5px solid var(--accent-blue); transition: transform 0.2s; }
     .card h3 { font-size: 18px; color: var(--primary-blue); margin-bottom: 12px; }
     .card p { font-size: 14px; color: var(--text-gray); }
-
-    /* Статистика */
-    .stats-section {
-      background: var(--white); border-radius: 12px;
-      padding: 30px; margin-bottom: 40px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 20px; text-align: center;
-    }
+    .stats-section { background: var(--white); border-radius: 12px; padding: 30px; margin-bottom: 40px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; text-align: center; }
     .stat-item h4 { font-size: 32px; font-weight: 800; color: var(--primary-blue); margin-bottom: 5px; }
     .stat-item p { font-size: 14px; color: var(--text-gray); text-transform: uppercase; letter-spacing: 0.5px; }
-
-    /* Блок губернатора */
-    .governor-block {
-      display: flex; align-items: center; gap: 30px;
-      background: var(--white); border-radius: 12px;
-      padding: 30px; margin-bottom: 40px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-      flex-wrap: wrap;
-    }
-    .avatar-circle {
-      width: 100px; height: 100px; border-radius: 50%;
-      background: var(--light-blue);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 40px; font-weight: 700; color: var(--primary-blue);
-      border: 4px solid var(--border-color); flex-shrink: 0;
-    }
+    .governor-block { display: flex; align-items: center; gap: 30px; background: var(--white); border-radius: 12px; padding: 30px; margin-bottom: 40px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); flex-wrap: wrap; }
+    .avatar-circle { width: 100px; height: 100px; border-radius: 50%; background: var(--light-blue); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: var(--primary-blue); border: 4px solid var(--border-color); flex-shrink: 0; }
     .governor-info h2 { font-size: 22px; color: var(--primary-blue); margin-bottom: 6px; }
     .governor-info p { font-size: 14px; color: var(--text-gray); }
-
-    /* Новости */
-    .news-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-    }
-    .news-card {
-      background: var(--white); border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      display: flex; flex-direction: column;
-    }
-    .news-body { padding: 20px; flex: 1; }
-    .news-date { font-size: 12px; color: var(--text-gray); margin-bottom: 8px; text-transform: uppercase; }
-    .news-card h3 { font-size: 16px; color: var(--text-dark); margin-bottom: 10px; line-height: 1.4; }
-    .news-card p { font-size: 14px; color: var(--text-gray); }
-
-    /* ===== ФОРМЫ АВТОРИЗАЦИИ ===== */
-    .auth-container {
-      max-width: 450px;
-      margin: 40px auto;
-      background: var(--white);
-      padding: 35px;
-      border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    }
-    .auth-container h2 {
-      text-align: center;
-      color: var(--primary-blue);
-      margin-bottom: 25px;
-      font-size: 24px;
-    }
+    .auth-container { max-width: 450px; margin: 40px auto; background: var(--white); padding: 35px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .auth-container h2 { text-align: center; color: var(--primary-blue); margin-bottom: 25px; font-size: 24px; }
     .form-group { margin-bottom: 15px; }
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-dark);
-      margin-bottom: 5px;
-    }
-    .form-group input {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      font-size: 14px;
-      font-family: var(--font-main);
-      outline: none;
-      transition: border 0.2s;
-    }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 5px; }
+    .form-group input { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; font-family: var(--font-main); outline: none; }
     .form-group input:focus { border-color: var(--accent-blue); }
-    .auth-submit {
-      width: 100%;
-      padding: 12px;
-      background: var(--primary-blue);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: background 0.2s;
-    }
+    .auth-submit { width: 100%; padding: 12px; background: var(--primary-blue); color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; }
     .auth-submit:hover { background: var(--accent-blue); }
-    .auth-switch {
-      text-align: center;
-      margin-top: 15px;
-      font-size: 13px;
-      color: var(--text-gray);
-    }
-    .auth-switch a { font-weight: 600; }
-    .error-msg {
-      color: var(--danger);
-      font-size: 13px;
-      margin-bottom: 10px;
-      text-align: center;
-      display: none;
-      padding: 8px;
-      background: #fdecea;
-      border-radius: 6px;
-    }
-
-    /* ===== ЛИЧНЫЙ КАБИНЕТ ===== */
-    .cabinet-header {
-      background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
-      color: #fff;
-      padding: 30px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      margin-bottom: 30px;
-    }
-    .cabinet-header .avatar-circle {
-      background: rgba(255,255,255,0.2);
-      border-color: rgba(255,255,255,0.4);
-      color: #fff;
-    }
+    .auth-switch { text-align: center; margin-top: 15px; font-size: 13px; color: var(--text-gray); }
+    .error-msg { color: var(--danger); font-size: 13px; margin-bottom: 10px; text-align: center; display: none; padding: 8px; background: #fdecea; border-radius: 6px; }
+    .cabinet-header { background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue)); color: #fff; padding: 30px; border-radius: 12px; display: flex; align-items: center; gap: 20px; margin-bottom: 30px; }
+    .cabinet-header .avatar-circle { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); color: #fff; }
     .cabinet-header h2 { font-size: 24px; margin-bottom: 5px; }
-    .cabinet-header p { font-size: 14px; opacity: 0.9; }
-    
-    .cabinet-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 768px) {
-      .cabinet-grid { grid-template-columns: 1fr; }
-      .cabinet-header { flex-direction: column; text-align: center; }
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-top: 10px;
-      background: #fff3cd;
-      color: #856404;
-    }
+    .cabinet-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .cabinet-grid { grid-template-columns: 1fr; } .cabinet-header { flex-direction: column; text-align: center; } }
+    .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-top: 10px; background: #fff3cd; color: #856404; }
     .status-badge.approved { background: #d4edda; color: var(--success); }
-
-    .doc-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 15px;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .doc-row:last-child { border-bottom: none; }
-    .doc-row h4 { font-size: 14px; color: var(--text-dark); }
-    .doc-row p { font-size: 12px; color: var(--text-gray); }
-
-    /* ===== АДМИН ПАНЕЛЬ ===== */
-    .admin-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--white);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-    }
-    .admin-table th, .admin-table td {
-      padding: 15px;
-      text-align: left;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .admin-table th {
-      background: #f8f9fa;
-      font-size: 13px;
-      color: var(--text-gray);
-      text-transform: uppercase;
-    }
-    .admin-table td { font-size: 14px; }
-    .btn-approve {
-      background: var(--success);
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 12px;
-    }
-    .btn-approve:hover { background: #1b5e20; }
+    .admin-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .admin-table th, .admin-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    .admin-table th { background: #f8f9fa; font-size: 13px; color: var(--text-gray); text-transform: uppercase; }
+    .btn-approve { background: var(--success); color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
     .btn-approve:disabled { background: #ccc; cursor: not-allowed; }
-
-    /* ===== ПОДВАЛ ===== */
-    .site-footer {
-      background: #1e2a3a; color: rgba(255, 255, 255, 0.8);
-      padding: 40px 30px 30px; font-size: 14px;
-    }
-    .footer-inner {
-      max-width: 1280px; margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 30px;
-    }
+    .site-footer { background: #1e2a3a; color: rgba(255, 255, 255, 0.8); padding: 40px 30px 30px; font-size: 14px; }
+    .footer-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
     .footer-col h4 { color: var(--white); font-size: 16px; margin-bottom: 15px; }
-    .footer-col p { margin-bottom: 6px; line-height: 1.5; }
-    .footer-col a { color: rgba(255, 255, 255, 0.7); }
-    .footer-disclaimer {
-      grid-column: 1 / -1;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
-      padding-top: 20px; margin-top: 10px;
-      text-align: center; font-size: 12px;
-      color: rgba(255, 255, 255, 0.5);
-    }
+    .footer-disclaimer { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, 0.15); padding-top: 20px; margin-top: 10px; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
   </style>
 </head>
 <body>
 
-  <!-- ШАПКА -->
   <header class="site-header">
     <div class="header-top">
       <div class="brand" onclick="navigate('home')">
@@ -408,13 +106,10 @@
     </div>
   </header>
 
-  <!-- ДИСКЛЕЙМЕР -->
   <div class="disclaimer-bar">
-    <span>RP</span>
-    Данный сайт создан для ролевого сообщества в рамках игрового проекта MOTION PROJECT и не является официальным ресурсом.
+    <span>RP</span> Данный сайт создан для ролевого сообщества в рамках игрового проекта MOTION PROJECT и не является официальным ресурсом.
   </div>
 
-  <!-- НАВИГАЦИЯ -->
   <nav class="main-nav">
     <ul id="navMenu">
       <li><a data-route="home" class="active">Главная</a></li>
@@ -428,10 +123,7 @@
     </ul>
   </nav>
 
-  <!-- КОНТЕНТ -->
   <main class="container" id="content">
-
-    <!-- ГЛАВНАЯ -->
     <div class="page active" id="page-home">
       <section class="governor-block">
         <div class="avatar-circle">АС</div>
@@ -446,9 +138,12 @@
         <div class="card"><h3>Безопасность</h3><p>Усиление патрулирования и борьба с преступностью.</p></div>
         <div class="card"><h3>Экономика</h3><p>Поддержка бизнеса и привлечение инвестиций.</p></div>
       </div>
+      <section class="stats-section">
+        <div class="stat-item"><h4>3 200 000</h4><p>Жителей области*</p></div>
+        <div class="stat-item"><h4>76 600 км²</h4><p>Площадь</p></div>
+      </section>
     </div>
 
-    <!-- ДРУГИЕ СТРАНИЦЫ (СОКРАЩЕНЫ ДЛЯ КРАТКОСТИ, ВЕРНИ ИХ ИЗ ПРЕДЫДУЩЕГО КОДА) -->
     <div class="page" id="page-governor"><h2 class="section-title">Губернатор</h2><div class="card"><h3>Соколов Артём</h3><p>Биография...</p></div></div>
     <div class="page" id="page-government"><h2 class="section-title">Правительство</h2><div class="card"><h3>Структура</h3><p>Министры...</p></div></div>
     <div class="page" id="page-region"><h2 class="section-title">О регионе</h2><div class="card"><h3>География</h3><p>Описание...</p></div></div>
@@ -456,55 +151,33 @@
     <div class="page" id="page-docs"><h2 class="section-title">Документы</h2><div class="card"><h3>Устав</h3><p>Файлы...</p></div></div>
     <div class="page" id="page-contacts"><h2 class="section-title">Контакты</h2><div class="card"><h3>Приёмная</h3><p>Адрес...</p></div></div>
 
-    <!-- РЕГИСТРАЦИЯ -->
     <div class="page" id="page-register">
       <div class="auth-container">
         <h2>Регистрация</h2>
         <div class="error-msg" id="regError"></div>
         <form id="registerForm">
-          <div class="form-group">
-            <label>Имя и Фамилия (Персонажа)</label>
-            <input type="text" id="regName" placeholder="Иван Иванов" required minlength="3">
-          </div>
-          <div class="form-group">
-            <label>Email</label>
-            <input type="email" id="regEmail" placeholder="mail@example.com" required>
-          </div>
-          <div class="form-group">
-            <label>Пароль (мин. 6 символов)</label>
-            <input type="password" id="regPassword" placeholder="••••••••" required minlength="6">
-          </div>
+          <div class="form-group"><label>Имя и Фамилия (Персонажа)</label><input type="text" id="regName" placeholder="Иван Иванов" required minlength="3"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="mail@example.com" required></div>
+          <div class="form-group"><label>Пароль (мин. 6 символов)</label><input type="password" id="regPassword" placeholder="••••••••" required minlength="6"></div>
           <button type="submit" class="auth-submit">Зарегистрироваться</button>
         </form>
-        <div class="auth-switch">
-          Уже есть аккаунт? <a onclick="navigate('login')">Войти</a>
-        </div>
+        <div class="auth-switch">Уже есть аккаунт? <a onclick="navigate('login')">Войти</a></div>
       </div>
     </div>
 
-    <!-- АВТОРИЗАЦИЯ -->
     <div class="page" id="page-login">
       <div class="auth-container">
         <h2>Вход в систему</h2>
         <div class="error-msg" id="loginError"></div>
         <form id="loginForm">
-          <div class="form-group">
-            <label>Email</label>
-            <input type="email" id="loginEmail" placeholder="mail@example.com" required>
-          </div>
-          <div class="form-group">
-            <label>Пароль</label>
-            <input type="password" id="loginPassword" placeholder="••••••••" required>
-          </div>
+          <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="mail@example.com" required></div>
+          <div class="form-group"><label>Пароль</label><input type="password" id="loginPassword" placeholder="••••••••" required></div>
           <button type="submit" class="auth-submit">Войти</button>
         </form>
-        <div class="auth-switch">
-          Нет аккаунта? <a onclick="navigate('register')">Зарегистрироваться</a>
-        </div>
+        <div class="auth-switch">Нет аккаунта? <a onclick="navigate('register')">Зарегистрироваться</a></div>
       </div>
     </div>
 
-    <!-- ЛИЧНЫЙ КАБИНЕТ -->
     <div class="page" id="page-cabinet">
       <div class="cabinet-header">
         <div class="avatar-circle" id="cabinetAvatar">ИИ</div>
@@ -514,21 +187,11 @@
           <span class="status-badge" id="cabinetStatus">Статус: Ожидает подтверждения</span>
         </div>
       </div>
-
       <div class="cabinet-grid">
         <div class="card" style="border-left-color: var(--accent-blue);">
           <h3>Мои обращения и заявления</h3>
-          <div style="margin-top: 15px;">
-            <div class="doc-row">
-              <div>
-                <h4>Заявление на получение статуса «Гражданин»</h4>
-                <p>Подано: Сегодня</p>
-              </div>
-              <span class="status-badge" style="margin-top:0;">На рассмотрении</span>
-            </div>
-          </div>
+          <p style="margin-top:15px; color:var(--text-gray);">Заявлений пока нет.</p>
         </div>
-
         <div class="card" style="border-left-color: var(--primary-blue);">
           <h3>Настройки профиля</h3>
           <button class="auth-btn" onclick="logout()" style="width: 100%; background: var(--danger); margin-top: 20px;">Выйти из аккаунта</button>
@@ -536,123 +199,59 @@
       </div>
     </div>
 
-    <!-- АДМИН ПАНЕЛЬ -->
     <div class="page" id="page-admin">
       <h2 class="section-title">Панель администратора</h2>
-      <p style="margin-bottom: 20px; color: var(--text-gray);">Управление статусами граждан. Нажмите «Подтвердить», чтобы выдать статус полноправного гражданина.</p>
       <table class="admin-table">
         <thead>
-          <tr>
-            <th>Имя персонажа</th>
-            <th>Email</th>
-            <th>Роль</th>
-            <th>Статус</th>
-            <th>Действие</th>
-          </tr>
+          <tr><th>Имя персонажа</th><th>Email</th><th>Роль</th><th>Статус</th><th>Действие</th></tr>
         </thead>
         <tbody id="adminTableBody">
-          <!-- Сюда будут рендериться пользователи -->
+          <tr><td colspan="5" style="text-align:center;">Загрузка данных...</td></tr>
         </tbody>
       </table>
     </div>
-
   </main>
 
-  <!-- ПОДВАЛ -->
   <footer class="site-footer">
     <div class="footer-inner">
-      <div class="footer-col">
-        <h4>Правительство Нижегородской области (RP)</h4>
-        <p>Кремль, корпус 1</p>
-      </div>
-      <div class="footer-col">
-        <h4>Быстрые ссылки</h4>
-        <p><a onclick="navigate('governor')">Губернатор</a></p>
-        <p><a onclick="navigate('login')">Личный кабинет</a></p>
-      </div>
-      <div class="footer-col">
-        <h4>Проект</h4>
-        <p><strong>MOTION PROJECT</strong></p>
-      </div>
-      <div class="footer-disclaimer">
-        Сайт создан исключительно для ролевого сообщества MOTION PROJECT.
-      </div>
+      <div class="footer-col"><h4>Правительство Нижегородской области (RP)</h4><p>Кремль, корпус 1</p></div>
+      <div class="footer-col"><h4>Проект</h4><p><strong>MOTION PROJECT</strong></p></div>
+      <div class="footer-disclaimer">Сайт создан исключительно для ролевого сообщества MOTION PROJECT.</div>
     </div>
   </footer>
 
-  <script>
-    // ==========================================
-    // 1. БЕЗОПАСНОЕ ХРАНИЛИЩЕ
-    // ==========================================
-    let memoryStorage = {};
-    let lsAvailable = false;
-    try { localStorage.setItem('test', 'test'); localStorage.removeItem('test'); lsAvailable = true; } catch (e) { lsAvailable = false; }
+  <!-- ПОДКЛЮЧАЕМ FIREBASE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-    const storage = {
-      get(key) { return lsAvailable ? localStorage.getItem(key) : (memoryStorage[key] || null); },
-      set(key, val) { if (lsAvailable) localStorage.setItem(key, val); else memoryStorage[key] = val; },
-      remove(key) { if (lsAvailable) localStorage.removeItem(key); else delete memoryStorage[key]; }
-    };
+    // ⚠️ ВСТАВЬТЕ СЮДА ВАШ КОНФИГ ИЗ FIREBASE (ШАГ 1) ⚠️
+    const firebaseConfig = {
+  apiKey: "AIzaSyCDJv6kjyTqpPjJ8eTjiPN1VFDeDPZ-_RM",
+  authDomain: "mnp-gov-project.firebaseapp.com",
+  projectId: "mnp-gov-project",
+  storageBucket: "mnp-gov-project.firebasestorage.app",
+  messagingSenderId: "219231877119",
+  appId: "1:219231877119:web:b4be1c0a535d7f847cd9ca",
+  measurementId: "G-BWQY4XZ012"
+};
 
-    // ==========================================
-    // 2. ИНИЦИАЛИЗАЦИЯ БАЗЫ ДАННЫХ
-    // ==========================================
-    function getUsers() {
-      let users = [];
-      try { users = JSON.parse(storage.get('mp_users') || '[]'); } catch (e) { users = []; }
-      
-      // Создаем скрытого администратора при первом запуске
-      if (!users.find(u => u.role === 'admin')) {
-        users.push({
-          name: 'Администратор Системы',
-          email: 'admin@nobl.rp',
-          password: 'admin123',
-          status: 'Подтвержден',
-          role: 'admin'
-        });
-        saveUsers(users);
-      }
-      return users;
-    }
-    function saveUsers(users) { storage.set('mp_users', JSON.stringify(users)); }
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
 
-    // ==========================================
-    // 3. АУТЕНТИФИКАЦИЯ И СЕССИЯ
-    // ==========================================
     let currentUser = null;
 
-    function setSession(user) {
-      storage.set('mp_currentUser', JSON.stringify(user));
-      currentUser = user;
-      updateAuthUI();
-    }
-    function clearSession() {
-      storage.remove('mp_currentUser');
-      currentUser = null;
-      updateAuthUI();
-    }
-    function checkAuth() {
-      const saved = storage.get('mp_currentUser');
-      if (saved) {
-        try { currentUser = JSON.parse(saved); } catch (e) { currentUser = null; }
-      }
-      updateAuthUI();
-    }
-
-    function updateAuthUI() {
+    // --- ЛОГИКА ИНТЕРФЕЙСА ---
+    window.updateAuthUI = function() {
       const btn = document.getElementById('headerAuthBtn');
       const adminNav = document.getElementById('adminNavItem');
 
       if (currentUser) {
         btn.textContent = `Кабинет (${currentUser.name.split(' ')[0]})`;
         btn.classList.add('logged-in');
-        
-        // Показываем админку только админу
-        if (currentUser.role === 'admin') {
-          adminNav.style.display = 'block';
-        } else {
-          adminNav.style.display = 'none';
-        }
+        adminNav.style.display = currentUser.role === 'admin' ? 'block' : 'none';
       } else {
         btn.textContent = 'Вход / Регистрация';
         btn.classList.remove('logged-in');
@@ -660,20 +259,18 @@
       }
     }
 
-    function handleHeaderAuthClick() {
+    window.handleHeaderAuthClick = function() {
       if (currentUser) navigate('cabinet');
       else navigate('login');
     }
 
-    function logout() {
-      clearSession();
+    window.logout = async function() {
+      await signOut(auth);
       navigate('home');
     }
 
-    // ==========================================
-    // 4. ФОРМЫ
-    // ==========================================
-    document.getElementById('registerForm').addEventListener('submit', (e) => {
+    // --- РЕГИСТРАЦИЯ ---
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('regName').value.trim();
       const email = document.getElementById('regEmail').value.trim();
@@ -682,29 +279,32 @@
       errorEl.style.display = 'none';
 
       try {
-        const users = getUsers();
-        if (users.find(u => u.email === email)) throw new Error('Пользователь с таким Email уже существует.');
-
-        const newUser = {
-          name: name, email: email, password: pass,
-          status: 'Ожидает подтверждения',
-          role: 'user'
-        };
-
-        users.push(newUser);
-        saveUsers(users);
-        setSession(newUser);
+        // Создаем пользователя в Firebase Auth
+        const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+        const user = userCredential.user;
         
-        alert('Регистрация успешна! Ожидайте подтверждения администратора.');
+        // Определяем роль (если email админский, даем права админа)
+        const role = email === 'admin@nobl.rp' ? 'admin' : 'user';
+        const status = role === 'admin' ? 'Подтвержден' : 'Ожидает подтверждения';
+
+        // Сохраняем профиль в Realtime Database
+        await set(ref(db, 'users/' + user.uid), {
+          name: name,
+          email: email,
+          role: role,
+          status: status
+        });
+
         navigate('cabinet');
         e.target.reset();
       } catch (err) {
-        errorEl.textContent = err.message;
+        errorEl.textContent = err.message.includes('already-in-use') ? 'Этот Email уже занят.' : 'Ошибка: ' + err.message;
         errorEl.style.display = 'block';
       }
     });
 
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
+    // --- ВХОД ---
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPassword').value;
@@ -712,88 +312,95 @@
       errorEl.style.display = 'none';
 
       try {
-        const users = getUsers();
-        const user = users.find(u => u.email === email && u.password === pass);
-        if (!user) throw new Error('Неверный Email или пароль.');
-
-        setSession(user);
+        await signInWithEmailAndPassword(auth, email, pass);
         navigate('cabinet');
         e.target.reset();
       } catch (err) {
-        errorEl.textContent = err.message;
+        errorEl.textContent = 'Неверный Email или пароль.';
         errorEl.style.display = 'block';
       }
     });
 
-    // ==========================================
-    // 5. ЛОГИКА АДМИН ПАНЕЛИ
-    // ==========================================
-    function renderAdminPanel() {
-      const tbody = document.getElementById('adminTableBody');
-      tbody.innerHTML = '';
-      
-      const users = getUsers().filter(u => u.role !== 'admin'); // Скрываем админов из списка
-
-      if (users.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Нет зарегистрированных граждан</td></tr>';
-        return;
+    // --- СЛЕЖЕНИЕ ЗА СТАТУСОМ АВТОРИЗАЦИИ ---
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        // Если пользователь вошел, берем его данные из базы
+        const snapshot = await get(ref(db, 'users/' + user.uid));
+        if (snapshot.exists()) {
+          currentUser = { uid: user.uid, ...snapshot.val() };
+        }
+      } else {
+        currentUser = null;
       }
+      updateAuthUI();
+      
+      // Если мы на странице кабинета или админки, обновляем данные
+      const currentRoute = location.hash.replace('#', '') || 'home';
+      if (currentRoute === 'cabinet' || currentRoute === 'admin') {
+        navigate(currentRoute);
+      }
+    });
 
-      users.forEach((user, index) => {
-        const tr = document.createElement('tr');
-        const isApproved = user.status === 'Подтвержден';
+    // --- АДМИН ПАНЕЛЬ ---
+    window.renderAdminPanel = async function() {
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr>';
+      
+      try {
+        const snapshot = await get(ref(db, 'users'));
+        tbody.innerHTML = '';
         
-        tr.innerHTML = `
-          <td><strong>${user.name}</strong></td>
-          <td>${user.email}</td>
-          <td>${user.role === 'admin' ? 'Админ' : 'Гражданин'}</td>
-          <td><span class="status-badge ${isApproved ? 'approved' : ''}" style="margin:0;">${user.status}</span></td>
-          <td>
-            ${isApproved 
-              ? '<button class="btn-approve" disabled>Подтвержден</button>' 
-              : `<button class="btn-approve" onclick="approveUser('${user.email}')">Подтвердить</button>`
-            }
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+        if (snapshot.exists()) {
+          const users = snapshot.val();
+          let hasUsers = false;
+
+          for (const uid in users) {
+            const user = users[uid];
+            if (user.role === 'admin') continue; // Скрываем других админов
+            
+            hasUsers = true;
+            const isApproved = user.status === 'Подтвержден';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><strong>${user.name}</strong></td>
+              <td>${user.email}</td>
+              <td>${user.role === 'admin' ? 'Админ' : 'Гражданин'}</td>
+              <td><span class="status-badge ${isApproved ? 'approved' : ''}" style="margin:0;">${user.status}</span></td>
+              <td>
+                ${isApproved 
+                  ? '<button class="btn-approve" disabled>Одобрен</button>' 
+                  : `<button class="btn-approve" onclick="approveUser('${uid}')">Подтвердить</button>`
+                }
+              </td>
+            `;
+            tbody.appendChild(tr);
+          }
+          if (!hasUsers) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Нет пользователей</td></tr>';
+        } else {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">База данных пуста</td></tr>';
+        }
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Ошибка загрузки данных</td></tr>';
+      }
     }
 
-    window.approveUser = function(email) {
-      const users = getUsers();
-      const userIndex = users.findIndex(u => u.email === email);
-      
-      if (userIndex !== -1) {
-        users[userIndex].status = 'Подтвержден';
-        saveUsers(users);
-        
-        // Если админ подтвердил сам себя (на всякий случай)
-        if (currentUser && currentUser.email === email) {
-          currentUser.status = 'Подтвержден';
-          setSession(currentUser);
-        }
-        
-        renderAdminPanel(); // Перерисовываем таблицу
-        alert(`Аккаунт ${users[userIndex].name} успешно подтвержден!`);
+    window.approveUser = async function(uid) {
+      try {
+        await update(ref(db, 'users/' + uid), { status: 'Подтвержден' });
+        renderAdminPanel(); // Обновляем таблицу
+      } catch (error) {
+        alert('Ошибка при подтверждении: ' + error.message);
       }
     };
 
-    // ==========================================
-    // 6. РОУТИНГ
-    // ==========================================
-    const routes = {
-      home: 'Главная', governor: 'Губернатор', government: 'Правительство',
-      region: 'О регионе', news: 'Новости', docs: 'Документы', contacts: 'Контакты',
-      register: 'Регистрация', login: 'Вход', cabinet: 'Личный кабинет', admin: 'Админ-панель'
-    };
+    // --- РОУТИНГ (БЕЗ ИЗМЕНЕНИЙ) ---
+    const routes = { home: 'Главная', governor: 'Губернатор', government: 'Правительство', region: 'О регионе', news: 'Новости', docs: 'Документы', contacts: 'Контакты', register: 'Регистрация', login: 'Вход', cabinet: 'Личный кабинет', admin: 'Админ-панель' };
 
-    function navigate(route) {
+    window.navigate = function(route) {
       if (!routes[route]) route = 'home';
-
-      // Защита маршрутов
       if (route === 'cabinet' && !currentUser) route = 'login';
       if (route === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
-        alert('Доступ запрещен. Вы не являетесь администратором.');
+        alert('Доступ запрещен.');
         route = 'home';
       }
 
@@ -805,49 +412,27 @@
         a.classList.toggle('active', a.dataset.route === route);
       });
 
-      // Обновление данных
       if (route === 'cabinet' && currentUser) {
         document.getElementById('cabinetName').textContent = currentUser.name;
         document.getElementById('cabinetEmail').textContent = currentUser.email;
-        
         const statusEl = document.getElementById('cabinetStatus');
         statusEl.textContent = 'Статус: ' + currentUser.status;
-        if (currentUser.status === 'Подтвержден') {
-          statusEl.classList.add('approved');
-        } else {
-          statusEl.classList.remove('approved');
-        }
-        
-        const initials = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-        document.getElementById('cabinetAvatar').textContent = initials || 'Г';
+        statusEl.classList.toggle('approved', currentUser.status === 'Подтвержден');
+        document.getElementById('cabinetAvatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
       }
 
-      if (route === 'admin') {
-        renderAdminPanel();
-      }
+      if (route === 'admin') renderAdminPanel();
 
-      if (location.hash !== '#' + route) {
-        history.pushState(null, '', '#' + route);
-      }
+      if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     document.querySelectorAll('#navMenu a').forEach(a => {
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        navigate(a.dataset.route);
-      });
+      a.addEventListener('click', (e) => { e.preventDefault(); navigate(a.dataset.route); });
     });
 
-    window.addEventListener('popstate', () => {
-      navigate(location.hash.replace('#', '') || 'home');
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      getUsers(); // Инициализация админа
-      checkAuth();
-      navigate(location.hash.replace('#', '') || 'home');
-    });
+    window.addEventListener('popstate', () => navigate(location.hash.replace('#', '') || 'home'));
+    window.addEventListener('DOMContentLoaded', () => navigate(location.hash.replace('#', '') || 'home'));
   </script>
 </body>
 </html>

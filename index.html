@@ -293,6 +293,15 @@
     </div>
   </div>
 
+  <!-- Модальное окно участников -->
+  <div class="doc-modal-overlay" id="participantsModal">
+    <div class="doc-modal-content" style="background: white; width: 400px; max-width: 90vw; padding: 25px; text-align: left; align-items: stretch;">
+      <button class="btn-close-modal" onclick="closeParticipantsModal()">✖</button>
+      <h3 id="participantsModalTitle" style="margin-bottom: 15px; color: var(--primary-blue); border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">Участники</h3>
+      <ul id="participantsModalList" style="list-style: none; padding: 0; max-height: 60vh; overflow-y: auto;"></ul>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="header-top">
       <div class="brand" onclick="navigate('home')">
@@ -524,6 +533,7 @@
         <button class="auth-btn" style="background: var(--primary-blue);" onclick="navigate('edo')">📄 Документооборот</button>
       </div>
 
+      <!-- Календарь мероприятий -->
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Календарь мероприятий</h3>
@@ -534,20 +544,25 @@
           <div class="fouo-grid">
             <div class="form-group"><label>Дата</label><input type="date" id="eventDate"></div>
             <div class="form-group"><label>Подразделение</label><input type="text" id="eventDept" placeholder="Аппарат Правительства"></div>
-            <div class="form-group"><label>Ответственное лицо</label><input type="text" id="eventResp" placeholder="Иванов И.И."></div>
+            <div class="form-group"><label>Организатор</label><select id="eventOrganizer"><option value="">-- Выберите --</option></select></div>
+            <div class="form-group"><label>Соорганизатор (необязательно)</label><select id="eventCoOrganizer"><option value="">-- Нет --</option></select></div>
             <div class="form-group" style="grid-column: 1 / -1;"><label>Информация о мероприятии</label><input type="text" id="eventInfo" placeholder="Совещание по вопросам ЖКХ..."></div>
+            <div class="form-group" style="grid-column: 1 / -1;"><label>Краткая информация (только для организатора)</label><textarea id="eventShortInfo" rows="2" placeholder="Внутренние заметки..."></textarea></div>
           </div>
-          <button class="auth-submit" style="background: var(--success); width: auto; padding: 8px 20px;" onclick="saveFouoEvent()">Сохранить</button>
+          <input type="hidden" id="eventEditId" value="">
+          <button class="auth-submit" style="background: var(--success); width: auto; padding: 8px 20px;" onclick="saveFouoEvent()" id="btnSaveEvent">Сохранить</button>
+          <button class="auth-submit" style="background: var(--danger); width: auto; padding: 8px 20px; display: none;" onclick="cancelEditEvent()" id="btnCancelEditEvent">Отмена</button>
         </div>
 
         <div class="admin-table-wrapper" style="margin-bottom: 0;">
           <table class="admin-table">
-            <thead><tr><th>Дата</th><th>Подразделение</th><th>Ответственное лицо</th><th>Мероприятие</th><th></th></tr></thead>
-            <tbody id="fouoEventsBody"><tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr></tbody>
+            <thead><tr><th>Дата</th><th>Подразделение</th><th>Организатор</th><th>Мероприятие</th><th style="text-align:center;">Участники</th><th>Действия</th></tr></thead>
+            <tbody id="fouoEventsBody"><tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr></tbody>
           </table>
         </div>
       </div>
 
+      <!-- Синхронизированные сотрудники -->
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Список сотрудников</h3>
@@ -573,6 +588,7 @@
         </div>
       </div>
 
+      <!-- Автопарк -->
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Закрепленный автопарк</h3>
@@ -741,6 +757,14 @@
       <div class="card" style="border-top-color: var(--gold); margin-top: 20px;">
         <h3>Ведомственные награды и поощрения</h3>
         <div id="cabinetAwardsContent">
+          <p style="color: var(--text-gray);">Загрузка...</p>
+        </div>
+      </div>
+
+      <!-- Мои мероприятия -->
+      <div class="card" style="border-top-color: var(--primary-blue); margin-top: 20px;">
+        <h3>Мои мероприятия</h3>
+        <div id="cabinetEventsContent">
           <p style="color: var(--text-gray);">Загрузка...</p>
         </div>
       </div>
@@ -950,7 +974,6 @@
       creator.style.display = (currentUser && canPublishNews(currentUser)) ? 'block' : 'none';
     }
 
-    // Кто МОЖЕТ СТАВИТЬ выговоры: admin, governor (role), deputy_governor (role), + любые с должностью из TOP_POSITIONS
     function canGiveReprimands(user) {
       if (!user) return false;
       const role = user.role || '';
@@ -960,7 +983,6 @@
       return false;
     }
 
-    // Кому МОЖНО ставить: любой пользователь в таблице (кроме самого себя)
     function canReceiveReprimand(targetUser) {
       if (!currentUser || !targetUser) return false;
       if (currentUser.uid === targetUser.uid) return false;
@@ -1088,6 +1110,9 @@
          updateAuthUI();
       }
       updateNewsCreatorVisibility();
+      
+      // Обновляем списки организаторов при изменении пользователей
+      loadUsersForSelect();
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -1171,14 +1196,12 @@
       }
     };
 
-    // ---------- НАГРАДЫ В КАБИНЕТЕ ----------
+    // ---------- НАГРАДЫ И МЕРОПРИЯТИЯ В КАБИНЕТЕ ----------
     function renderCabinetAwards() {
       const el = document.getElementById('cabinetAwardsContent');
       if (!el) return;
-      if (!currentUser) {
-        el.innerHTML = '';
-        return;
-      }
+      if (!currentUser) { el.innerHTML = ''; return; }
+      
       const persFile = activePersonnelData[currentUser.uid];
       if (persFile && persFile.awards && persFile.awards.trim()) {
         const awards = persFile.awards.split(/\r?\n/).map(a => a.trim()).filter(a => a);
@@ -1188,6 +1211,44 @@
         }
       }
       el.innerHTML = '<p style="color: var(--text-gray);">Наград и поощрений пока нет.</p>';
+    }
+
+    function renderCabinetEvents() {
+      const el = document.getElementById('cabinetEventsContent');
+      if (!el) return;
+      if (!currentUser) { el.innerHTML = ''; return; }
+      
+      const myEvents = Object.entries(fouoEventsData).filter(([id, ev]) => {
+        const isPart = ev.participants && ev.participants[currentUser.uid];
+        const isOrg = ev.organizerUid === currentUser.uid;
+        const isCoOrg = ev.coOrganizerUid === currentUser.uid;
+        return isPart || isOrg || isCoOrg;
+      }).sort((a, b) => new Date(a[1].date) - new Date(b[1].date));
+      
+      if (myEvents.length === 0) {
+        el.innerHTML = '<p style="color: var(--text-gray);">Вы не участвуете ни в каких мероприятиях.</p>';
+        return;
+      }
+      
+      let html = '<div style="display:flex; flex-direction:column; gap:10px;">';
+      myEvents.forEach(([id, ev]) => {
+        const isOrg = ev.organizerUid === currentUser.uid;
+        const isCoOrg = ev.coOrganizerUid === currentUser.uid;
+        let roleStr = isOrg ? ' <span style="color:var(--danger);font-weight:bold;">(Организатор)</span>' : (isCoOrg ? ' <span style="color:#e67e22;font-weight:bold;">(Соорганизатор)</span>' : '');
+        
+        html += `
+          <div style="background:var(--light-blue); padding:10px; border-radius:4px; border-left:3px solid var(--primary-blue);">
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+              <strong>${new Date(ev.date).toLocaleDateString('ru-RU')}</strong>
+              ${roleStr}
+            </div>
+            <div style="font-size:14px;">${escapeHtml(ev.info)}</div>
+            <div style="font-size:12px; color:#666; margin-top:5px;">Подразделение: ${escapeHtml(ev.dept)}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      el.innerHTML = html;
     }
 
     // ---------- АДМИН ПАНЕЛЬ ----------
@@ -1293,7 +1354,6 @@
       if (!container) return;
       container.innerHTML = '';
 
-      // Только подтверждённые, не граждане и ОБЯЗАТЕЛЬНО с подразделением
       const validUsers = Object.entries(allUsersData)
         .filter(([uid, u]) => u.status === 'Подтвержден' && u.role && u.role !== 'user' && u.department)
         .map(([uid, u]) => ({ ...u, uid }));
@@ -1370,7 +1430,6 @@
             joinDate = new Date(u.createdAt).toLocaleDateString('ru-RU');
           }
 
-          // Кнопки выговоров: может ли текущий юзер давать выговоры + не себе
           const canManageRep = giverCanGive && canReceiveReprimand(u);
 
           let repCell = `<span ${repClass}>${rep} / 3</span>`;
@@ -1492,24 +1551,63 @@
     function loadUsersForSelect() {
       const select = document.getElementById('persUserSelect');
       const edoSelect = document.getElementById('edoSignerSelect');
+      const orgSelect = document.getElementById('eventOrganizer');
+      const coOrgSelect = document.getElementById('eventCoOrganizer');
       
-      select.innerHTML = '<option value="">-- Выберите пользователя --</option>';
-      edoSelect.innerHTML = '<option value="">-- Выберите подписанта --</option>';
+      if (select) {
+        select.innerHTML = '<option value="">-- Выберите пользователя --</option>';
+        for (const uid in allUsersData) {
+          const u = allUsersData[uid];
+          if (u.status === 'Подтвержден') {
+            const opt = document.createElement('option');
+            opt.value = uid;
+            opt.textContent = `${u.name} (${u.position || 'Без должности'})`;
+            select.appendChild(opt);
+          }
+        }
+      }
       
-      for (const uid in allUsersData) {
-        const u = allUsersData[uid];
-        if (u.status === 'Подтвержден') {
-          const opt = document.createElement('option');
-          opt.value = uid;
-          opt.textContent = `${u.name} (${u.position || 'Без должности'})`;
-          select.appendChild(opt);
+      if (edoSelect) {
+        edoSelect.innerHTML = '<option value="">-- Выберите подписанта --</option>';
+        for (const uid in allUsersData) {
+          const u = allUsersData[uid];
+          if (u.signature) {
+             const edoOpt = document.createElement('option');
+             edoOpt.value = uid;
+             edoOpt.textContent = `${u.name} (${u.position || 'Госслужащий'})`;
+             edoSelect.appendChild(edoOpt);
+          }
         }
-        if (u.signature) {
-           const edoOpt = document.createElement('option');
-           edoOpt.value = uid;
-           edoOpt.textContent = `${u.name} (${u.position || 'Госслужащий'})`;
-           edoSelect.appendChild(edoOpt);
+      }
+      
+      if (orgSelect) {
+        const currentOrgVal = orgSelect.value;
+        orgSelect.innerHTML = '<option value="">-- Выберите организатора --</option>';
+        for (const uid in allUsersData) {
+          const u = allUsersData[uid];
+          if (u.status === 'Подтвержден') {
+            const opt = document.createElement('option');
+            opt.value = uid;
+            opt.textContent = `${u.name} (${u.position || 'Без должности'})`;
+            orgSelect.appendChild(opt);
+          }
         }
+        if (currentOrgVal) orgSelect.value = currentOrgVal;
+      }
+      
+      if (coOrgSelect) {
+        const currentCoVal = coOrgSelect.value;
+        coOrgSelect.innerHTML = '<option value="">-- Нет --</option>';
+        for (const uid in allUsersData) {
+          const u = allUsersData[uid];
+          if (u.status === 'Подтвержден') {
+            const opt = document.createElement('option');
+            opt.value = uid;
+            opt.textContent = `${u.name} (${u.position || 'Без должности'})`;
+            coOrgSelect.appendChild(opt);
+          }
+        }
+        if (currentCoVal) coOrgSelect.value = currentCoVal;
       }
     }
 
@@ -1784,7 +1882,6 @@
       activePersonnelData = snapshot.exists() ? snapshot.val() : {};
       renderPersonnelLists();
       renderCabinetAwards();
-      // Перерисовываем ДСП при изменении личных дел (важно для даты приёма)
       if (document.getElementById('fouoSyncEmployeesBody')) renderFouoSyncEmployees();
     });
     onValue(archivePersonnelRef, (snapshot) => {
@@ -1792,58 +1889,235 @@
       renderPersonnelLists();
     });
 
-    // ---------- ДСП ----------
+    // ---------- ДСП (МЕРОПРИЯТИЯ) ----------
     window.toggleFouoForm = function(formId) {
       const form = document.getElementById(formId);
-      form.style.display = form.style.display === 'block' ? 'none' : 'block';
+      if (formId === 'eventForm') {
+        if (form.style.display === 'block') {
+          cancelEditEvent();
+        } else {
+          form.style.display = 'block';
+          document.getElementById('eventEditId').value = '';
+          document.getElementById('eventShortInfo').disabled = false;
+          document.getElementById('btnCancelEditEvent').style.display = 'none';
+          document.getElementById('btnSaveEvent').textContent = 'Сохранить';
+        }
+      } else {
+        form.style.display = form.style.display === 'block' ? 'none' : 'block';
+      }
+    };
+
+    window.cancelEditEvent = function() {
+      document.getElementById('eventEditId').value = '';
+      document.getElementById('eventShortInfo').disabled = false;
+      document.getElementById('btnCancelEditEvent').style.display = 'none';
+      document.getElementById('btnSaveEvent').textContent = 'Сохранить';
+      document.getElementById('eventForm').style.display = 'none';
+      
+      document.getElementById('eventDate').value = '';
+      document.getElementById('eventDept').value = '';
+      document.getElementById('eventInfo').value = '';
+      document.getElementById('eventShortInfo').value = '';
     };
 
     const fouoEventsRef = ref(db, 'fouo/events');
     window.saveFouoEvent = async function() {
+      const editId = document.getElementById('eventEditId').value;
       const date = document.getElementById('eventDate').value;
       const dept = document.getElementById('eventDept').value.trim();
-      const resp = document.getElementById('eventResp').value.trim();
+      const organizerUid = document.getElementById('eventOrganizer').value;
+      const coOrganizerUid = document.getElementById('eventCoOrganizer').value;
       const info = document.getElementById('eventInfo').value.trim();
+      const shortInfo = document.getElementById('eventShortInfo').value.trim();
       
-      if (!date || !info || !resp) { alert('Заполните обязательные поля (Дата, Инфо, Ответственный)'); return; }
+      if (!date || !info || !organizerUid) { alert('Заполните обязательные поля (Дата, Инфо, Организатор)'); return; }
       
+      const data = { date, dept, organizerUid, coOrganizerUid, info, shortInfo };
+      
+      if (editId) {
+         const existingEvent = fouoEventsData[editId];
+         const isAdmin = rolesFouoAdmin.includes(currentUser.role);
+         const isOrg = existingEvent.organizerUid === currentUser.uid;
+         
+         // Организатор и краткую инфу может менять только сам организатор или админ
+         if (!isAdmin && !isOrg) {
+             data.organizerUid = existingEvent.organizerUid;
+             data.coOrganizerUid = existingEvent.coOrganizerUid || '';
+             data.shortInfo = existingEvent.shortInfo || '';
+         }
+         
+         if (existingEvent.participants) {
+             data.participants = existingEvent.participants;
+         }
+         
+         try {
+             await update(ref(db, 'fouo/events/' + editId), data);
+             alert('Мероприятие обновлено!');
+             cancelEditEvent();
+         } catch (e) { alert('Ошибка: ' + e.message); }
+      } else {
+         data.participants = {};
+         try {
+             await set(push(fouoEventsRef), data);
+             alert('Мероприятие добавлено!');
+             cancelEditEvent();
+         } catch (e) { alert('Ошибка: ' + e.message); }
+      }
+    };
+
+    window.editFouoEvent = function(id) {
+      const ev = fouoEventsData[id];
+      if (!ev) return;
+      
+      const isOrg = currentUser.uid === ev.organizerUid;
+      const isCoOrg = currentUser.uid === ev.coOrganizerUid;
+      const isAdmin = rolesFouoAdmin.includes(currentUser.role);
+      if (!isOrg && !isCoOrg && !isAdmin) { alert('Нет прав на редактирование'); return; }
+      
+      document.getElementById('eventEditId').value = id;
+      document.getElementById('eventDate').value = ev.date;
+      document.getElementById('eventDept').value = ev.dept || '';
+      document.getElementById('eventOrganizer').value = ev.organizerUid || '';
+      document.getElementById('eventCoOrganizer').value = ev.coOrganizerUid || '';
+      document.getElementById('eventInfo').value = ev.info || '';
+      document.getElementById('eventShortInfo').value = ev.shortInfo || '';
+      
+      document.getElementById('eventShortInfo').disabled = !(isOrg || isAdmin);
+      
+      document.getElementById('eventForm').style.display = 'block';
+      document.getElementById('btnCancelEditEvent').style.display = 'inline-block';
+      document.getElementById('btnSaveEvent').textContent = 'Обновить';
+      document.getElementById('eventForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.toggleEventParticipation = async function(id) {
+      const ev = fouoEventsData[id];
+      if (!ev) return;
+      
+      const isPart = ev.participants && ev.participants[currentUser.uid];
       try {
-        await set(push(fouoEventsRef), { date, dept, resp, info });
-        document.getElementById('eventDate').value = '';
-        document.getElementById('eventInfo').value = '';
-        document.getElementById('eventResp').value = '';
-        toggleFouoForm('eventForm');
+        if (isPart) {
+          await remove(ref(db, 'fouo/events/' + id + '/participants/' + currentUser.uid));
+        } else {
+          await set(ref(db, 'fouo/events/' + id + '/participants/' + currentUser.uid), true);
+        }
       } catch (e) { alert('Ошибка: ' + e.message); }
     };
-    
+
+    window.showParticipants = function(id) {
+      const ev = fouoEventsData[id];
+      if (!ev) return;
+      
+      const list = document.getElementById('participantsModalList');
+      list.innerHTML = '';
+      
+      if (!ev.participants || Object.keys(ev.participants).length === 0) {
+        list.innerHTML = '<li style="padding:10px 0; color:#666; text-align:center;">Пока никто не участвует.</li>';
+      } else {
+        Object.keys(ev.participants).forEach(uid => {
+          const u = allUsersData[uid];
+          if (u) {
+            const isOrg = uid === ev.organizerUid;
+            const isCoOrg = uid === ev.coOrganizerUid;
+            let roleTag = '';
+            if (isOrg) roleTag = ' <span style="color:var(--danger); font-size:10px; font-weight:bold;">[ОРГАНИЗАТОР]</span>';
+            else if (isCoOrg) roleTag = ' <span style="color:#e67e22; font-size:10px; font-weight:bold;">[СООРГ]</span>';
+            
+            list.innerHTML += `<li style="padding:10px 0; border-bottom:1px solid #ddd;">
+              <strong>${u.name}</strong>${roleTag}<br>
+              <span style="font-size:12px; color:#666;">${u.position || 'Без должности'}</span>
+            </li>`;
+          }
+        });
+      }
+      
+      document.getElementById('participantsModalTitle').textContent = 'Участники: ' + (ev.info || '').substring(0, 30) + (ev.info.length > 30 ? '...' : '');
+      document.getElementById('participantsModal').style.display = 'flex';
+    };
+
+    window.closeParticipantsModal = function() {
+      document.getElementById('participantsModal').style.display = 'none';
+    };
+
     window.deleteFouoEvent = async function(id) {
+      const ev = fouoEventsData[id];
+      if (!ev) return;
+      const canDelete = currentUser.uid === ev.organizerUid || currentUser.role === 'admin';
+      if (!canDelete) { alert('У вас нет прав на удаление'); return; }
+      
       if (confirm('Удалить мероприятие?')) {
         try { await remove(ref(db, 'fouo/events/' + id)); } catch (e) { alert(e.message); }
       }
     };
 
-    onValue(fouoEventsRef, (snapshot) => {
+    function renderFouoEvents() {
       const tbody = document.getElementById('fouoEventsBody');
+      if (!tbody) return;
       tbody.innerHTML = '';
-      if (snapshot.exists()) {
-        fouoEventsData = snapshot.val();
+      
+      if (Object.keys(fouoEventsData).length > 0) {
         const sorted = Object.entries(fouoEventsData).sort((a,b) => new Date(a[1].date) - new Date(b[1].date));
+        
         sorted.forEach(([id, ev]) => {
+          const orgUser = allUsersData[ev.organizerUid];
+          const coOrgUser = ev.coOrganizerUid ? allUsersData[ev.coOrganizerUid] : null;
+          
+          const orgName = orgUser ? orgUser.name : 'Неизвестно';
+          const coOrgName = coOrgUser ? `, Соорг: ${coOrgUser.name}` : '';
+          const orgDisplay = `<strong>${orgName}</strong>${coOrgUser ? `<br><span style="font-size:11px;color:#666;">Соорг: ${coOrgUser.name}</span>` : ''}`;
+          
+          const isParticipating = ev.participants && ev.participants[currentUser.uid];
+          const partCount = ev.participants ? Object.keys(ev.participants).length : 0;
+          
+          const canEdit = currentUser.uid === ev.organizerUid || currentUser.uid === ev.coOrganizerUid || rolesFouoAdmin.includes(currentUser.role);
+          const canDelete = currentUser.uid === ev.organizerUid || currentUser.role === 'admin';
+          
+          let actionsHtml = '';
+          if (canEdit) actionsHtml += `<button class="btn-edit-row" onclick="editFouoEvent('${id}')" title="Редактировать">✎</button>`;
+          if (canDelete) actionsHtml += `<button class="btn-del-row" onclick="deleteFouoEvent('${id}')" title="Удалить">×</button>`;
+          
+          let partBtn = '';
+          if (isParticipating) {
+              partBtn = `<button class="btn-edit" style="background:var(--danger); color:white; border-color:var(--danger); width:100%; padding:4px;" onclick="toggleEventParticipation('${id}')">Отказаться</button>`;
+          } else {
+              partBtn = `<button class="btn-view" style="background:var(--success); width:100%; padding:4px;" onclick="toggleEventParticipation('${id}')">Участвовать</button>`;
+          }
+          
+          const shortInfoHtml = (canEdit && ev.shortInfo) ? `<div style="font-size:12px; color:var(--danger); margin-top:5px;"><strong>Инфо для орг.:</strong> ${escapeHtml(ev.shortInfo)}</div>` : '';
+          
           tbody.innerHTML += `
             <tr>
               <td>${new Date(ev.date).toLocaleDateString('ru-RU')}</td>
-              <td>${ev.dept}</td>
-              <td>${ev.resp}</td>
-              <td>${ev.info}</td>
-              <td><button class="btn-del-row" onclick="deleteFouoEvent('${id}')">×</button></td>
+              <td>${escapeHtml(ev.dept)}</td>
+              <td>${orgDisplay}</td>
+              <td>
+                <div>${escapeHtml(ev.info)}</div>
+                ${shortInfoHtml}
+              </td>
+              <td style="text-align:center;">
+                <div style="display:flex; flex-direction:column; gap:5px; align-items:center;">
+                  ${partBtn}
+                  <span style="font-size:12px; color:var(--primary-blue); cursor:pointer; text-decoration:underline;" onclick="showParticipants('${id}')">
+                    Участников: ${partCount}
+                  </span>
+                </div>
+              </td>
+              <td style="text-align:center; white-space:nowrap;">${actionsHtml}</td>
             </tr>
           `;
         });
       } else {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Мероприятий нет</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Мероприятий нет</td></tr>';
       }
+    }
+
+    onValue(fouoEventsRef, (snapshot) => {
+      fouoEventsData = snapshot.exists() ? snapshot.val() : {};
+      renderFouoEvents();
+      renderCabinetEvents();
     });
 
+    // ---------- ДСП (АВТОПАРК) ----------
     const fouoVehiclesRef = ref(db, 'fouo/vehicles');
 
     window.openAddVehicleForm = function() {
@@ -2196,12 +2470,15 @@
         document.getElementById('cabinetAvatar').textContent = currentUser.name ? currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'Г';
 
         renderCabinetAwards();
+        renderCabinetEvents();
       }
 
       if (route === 'admin') renderAdminPanel();
       if (route === 'fouo') { 
+          loadUsersForSelect();
           renderFouoPermissions(); 
           renderFouoSyncEmployees(); 
+          renderFouoEvents();
       }
       if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
       if (route === 'edo') { loadUsersForSelect(); }

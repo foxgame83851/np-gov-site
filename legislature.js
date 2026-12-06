@@ -1,9 +1,24 @@
 // legislature.js
 
-import { ref, set, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, set, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+// Инициализируем Firebase прямо в модуле (безопасно, не создает дубликаты)
+const firebaseConfig = {
+  apiKey: "AIzaSyCDJv6kjyTqpPjJ8eTjiPN1VFDeDPZ-_RM",
+  authDomain: "mnp-gov-project.firebaseapp.com",
+  databaseURL: "https://mnp-gov-project-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "mnp-gov-project",
+  storageBucket: "mnp-gov-project.firebasestorage.app",
+  messagingSenderId: "219231877119",
+  appId: "1:219231877119:web:b4be1c0a535d7f847cd9ca",
+  measurementId: "G-BWQY4XZ012"
+};
+
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+const db = getDatabase(app);
 
 let currentUser = null;
-let db = null;
 let legisChairmanData = {};
 let legisDeputiesData = {};
 let legisCommitteesData = {};
@@ -12,7 +27,6 @@ let legisDocumentsData = {};
 let meetingData = { status: 'idle', attendance: {}, topic: '', bill: '', votes: {} };
 let editingCommitteeId = null;
 
-// Проверка прав: Админ или руководство Заксобрания
 function canManageLegislature() {
   if (!currentUser) return false;
   if (currentUser.role === 'admin') return true;
@@ -23,7 +37,6 @@ function canManageLegislature() {
   return false;
 }
 
-// Проверка прав: Депутат или Админ
 function isDeputy() {
   if (!currentUser) return false;
   if (currentUser.role === 'admin') return true;
@@ -31,15 +44,13 @@ function isDeputy() {
   return false;
 }
 
-// Инициализация и загрузка данных
-export function renderLegislature(user, database) {
-  if (database) db = database;
+export function renderLegislature(user) {
   if (user) currentUser = user;
-
   const container = document.getElementById('page-legislature');
   if (!container) return;
 
-  if (container.dataset.rendered !== 'true') {
+  // Если каркас еще не отрисован - отрисовываем и вешаем слушатели
+  if (!container.dataset.rendered) {
     container.innerHTML = `
       <h2 class="section-title">Законодательное Собрание Нижегородской области</h2>
       
@@ -50,11 +61,9 @@ export function renderLegislature(user, database) {
           <button class="tab-btn" id="tabLegisCommittees" onclick="window.switchLegisTab('committees')">Комитеты</button>
           <button class="tab-btn" id="tabLegisSessions" onclick="window.switchLegisTab('sessions')">Заседания</button>
           
-          <!-- Вкладки для депутатов -->
           <button class="tab-btn" id="tabLegisCabinet" style="display: none; color: var(--success); font-weight: bold;" onclick="window.switchLegisTab('cabinet')">📂 ЛК Депутата</button>
           <button class="tab-btn" id="tabLegisMeeting" style="display: none; color: #8e44ad; font-weight: bold;" onclick="window.switchLegisTab('meeting')">🗳 Заседание ЗСНО</button>
           
-          <!-- Вкладка управления -->
           <button class="tab-btn" id="tabLegisManage" style="display: none; color: var(--danger); font-weight: bold;" onclick="window.switchLegisTab('manage')">⚙ Управление</button>
         </div>
 
@@ -69,12 +78,7 @@ export function renderLegislature(user, database) {
     `;
     container.dataset.rendered = 'true';
 
-    if (!db) {
-        console.error("База данных не передана в legislature.js!");
-        return;
-    }
-
-    // Слушатели Firebase
+    // Привязываем слушатели Firebase ОДИН РАЗ
     onValue(ref(db, 'legislature/chairman'), snap => {
       legisChairmanData = snap.exists() ? snap.val() : { name: 'Не назначен', position: 'Председатель ЗС', initials: 'ЗС', bio: 'Информация отсутствует', awards: '' };
       renderLegisChairman();
@@ -106,7 +110,7 @@ export function renderLegislature(user, database) {
     });
   }
 
-  // Управление видимостью вкладок
+  // Обновляем видимость вкладок при каждом входе
   const manageBtn = document.getElementById('tabLegisManage');
   const cabinetBtn = document.getElementById('tabLegisCabinet');
   const meetingBtn = document.getElementById('tabLegisMeeting');
@@ -124,7 +128,6 @@ export function renderLegislature(user, database) {
 }
 
 // --- СТАНДАРТНЫЕ ВКЛАДКИ ---
-
 function renderLegisChairman() {
   const el = document.getElementById('legisSection-chairman');
   if (!el) return;
@@ -227,7 +230,6 @@ function renderLegisSessions() {
 }
 
 // --- ЛК ДЕПУТАТА ---
-
 function renderLegisCabinet() {
   const el = document.getElementById('legisSection-cabinet');
   if (!el) return;
@@ -255,10 +257,8 @@ function renderLegisCabinet() {
 
   el.innerHTML = `
     <div class="personnel-layout">
-      <!-- Форма создания документа -->
       <div class="card" style="border-top-color: var(--success);">
         <h3>Создать документ</h3>
-        
         <div class="form-group" style="margin-top: 15px;">
           <label>Тип документа</label>
           <select id="legisDocType">
@@ -267,37 +267,30 @@ function renderLegisCabinet() {
             <option value="Законопроект">Законопроект</option>
           </select>
         </div>
-        
         <div class="form-group">
           <label>Кому адресовано (для писем/запросов)</label>
           <input type="text" id="legisDocRecipient" placeholder="В Правительство Нижегородской области">
         </div>
-
         <div class="form-group">
           <label>Дата</label>
           <input type="text" id="legisDocDate" value="${new Date().toLocaleDateString('ru-RU')}">
         </div>
-
         <div class="form-group">
           <label>Исходящий номер</label>
           <input type="text" id="legisDocNumber" placeholder="105">
         </div>
-
         <div class="form-group">
           <label>Заголовок (кратко о чем)</label>
           <input type="text" id="legisDocTitle" placeholder="О предоставлении информации...">
         </div>
-
         <div class="form-group">
           <label>Текст документа</label>
           <textarea id="legisDocBody" rows="8" placeholder="Правительством Нижегородской области в июле 2022 года..."></textarea>
         </div>
-
         <button class="auth-submit" onclick="window.previewLegisDoc()" style="margin-bottom: 10px;">Сформировать бланк</button>
         <button class="auth-submit" id="btnPublishLegisDoc" onclick="window.publishLegisDoc()" style="background: var(--success); display: none;">Опубликовать</button>
       </div>
 
-      <!-- Предпросмотр и список -->
       <div>
         <div class="a4-wrapper" style="margin-bottom: 20px;">
           <div class="a4-page" id="legisDocPreview" style="font-family: 'Times New Roman', Times, serif; padding: 20mm; font-size: 14pt; color: #000; background: white;">
@@ -306,7 +299,6 @@ function renderLegisCabinet() {
             </div>
           </div>
         </div>
-        
         <h3 style="margin-bottom: 15px; color: var(--primary-blue);">Мои опубликованные документы</h3>
         ${docsHtml}
       </div>
@@ -324,34 +316,20 @@ window.previewLegisDoc = function() {
 
   if (!title || !body) { alert('Заполните заголовок и текст'); return; }
 
-  // Форматируем ФИО (Фамилия И.О.)
   let nameHtml = currentUser.name.trim();
   const parts = nameHtml.split(/\s+/);
-  if (parts.length >= 3) {
-      nameHtml = `${parts[0]} ${parts[1][0]}.${parts[2][0]}.`;
-  } else if (parts.length === 2) {
-      nameHtml = `${parts[0]} ${parts[1][0]}.`;
-  }
+  if (parts.length >= 3) nameHtml = `${parts[0]} ${parts[1][0]}.${parts[2][0]}.`;
+  else if (parts.length === 2) nameHtml = `${parts[0]} ${parts[1][0]}.`;
 
   const bodyHtml = body.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
 
-  // Если это не письмо, а предложение/законопроект, можно менять шапку (пока оставляем единый стиль)
   let recipientHtml = recipient ? `<div style="text-align: right; width: 50%; font-size: 12pt;">${recipient.replace(/\n/g, '<br>')}</div>` : '<div></div>';
   let metaHtml = '';
   
   if (type === 'Письмо (запрос)') {
-     metaHtml = `
-       <div style="display:flex; justify-content:space-between; margin: 20px 0; font-size: 12pt;">
-         <div>${dateInput} № ${number}</div>
-         <div>На № _______ от _________</div>
-       </div>
-     `;
+     metaHtml = `<div style="display:flex; justify-content:space-between; margin: 20px 0; font-size: 12pt;"><div>${dateInput} № ${number}</div><div>На № _______ от _________</div></div>`;
   } else {
-     metaHtml = `
-       <div style="margin: 20px 0; font-size: 12pt;">
-         <strong>${type}:</strong> ${title}
-       </div>
-     `;
+     metaHtml = `<div style="margin: 20px 0; font-size: 12pt;"><strong>${type}:</strong> ${title}</div>`;
   }
 
   const html = `
@@ -362,34 +340,18 @@ window.previewLegisDoc = function() {
       <div style="font-size: 16pt; font-weight: bold; margin-bottom: 5px;">ДЕПУТАТ<br>ЗАКОНОДАТЕЛЬНОГО СОБРАНИЯ</div>
       <div style="font-size: 14pt; font-weight: bold;">${currentUser.name}</div>
     </div>
-    
     <hr style="border-top: 2px solid #000; margin-bottom: 15px;">
-    
     <div style="display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 20px;">
       <div>Кремль, корп. 2, Нижний Новгород, 603082<br>тел.: (831) 419-60-60, 419-38-25 (факс)</div>
       ${recipientHtml}
     </div>
-    
     ${metaHtml}
-    
-    <div style="font-size: 14pt; line-height: 1.5;">
-      ${bodyHtml}
-    </div>
-    
+    <div style="font-size: 14pt; line-height: 1.5;">${bodyHtml}</div>
     <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end;">
-      <div style="font-size: 12pt; line-height: 1.2;">
-        С уважением,<br>
-        Депутат Законодательного Собрания<br>
-        Нижегородской области
-      </div>
-      <div style="font-size: 12pt; font-weight: bold;">
-        ${nameHtml}
-      </div>
+      <div style="font-size: 12pt; line-height: 1.2;">С уважением,<br>Депутат Законодательного Собрания<br>Нижегородской области</div>
+      <div style="font-size: 12pt; font-weight: bold;">${nameHtml}</div>
     </div>
-
-    <div style="position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; font-family: Arial, sans-serif;">
-      Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.
-    </div>
+    <div style="position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; font-family: Arial, sans-serif;">Отношения к реальной жизни не имеет.</div>
   `;
 
   document.getElementById('legisDocPreview').innerHTML = html;
@@ -412,8 +374,6 @@ window.publishLegisDoc = async function() {
     });
     alert('Документ успешно опубликован!');
     document.getElementById('btnPublishLegisDoc').style.display = 'none';
-    
-    // Очистка полей
     document.getElementById('legisDocTitle').value = '';
     document.getElementById('legisDocBody').value = '';
     document.getElementById('legisDocPreview').innerHTML = '<div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif; font-size: 12pt;">Заполните форму и нажмите «Сформировать бланк»</div>';
@@ -424,7 +384,6 @@ window.openLegisDocModal = function(id) {
   const doc = legisDocumentsData[id];
   if (!doc) return;
   
-  // Создаем модальное окно на лету
   let modal = document.getElementById('legisDocModal');
   if (!modal) {
     modal = document.createElement('div');
@@ -456,7 +415,6 @@ window.downloadLegisDoc = function() {
 };
 
 // --- ЗАСЕДАНИЕ ЗСНО ---
-
 function renderLegisMeeting() {
   const el = document.getElementById('legisSection-meeting');
   if (!el) return;
@@ -468,7 +426,6 @@ function renderLegisMeeting() {
   let presentCount = meetingData.attendance ? Object.keys(meetingData.attendance).length : 0;
   let totalDeputies = Object.keys(legisDeputiesData).length;
 
-  // Статус IDLE (не начато)
   if (meetingData.status === 'idle') {
     el.innerHTML = `
       <div class="card" style="text-align: center; padding: 50px;">
@@ -484,7 +441,6 @@ function renderLegisMeeting() {
     return;
   }
 
-  // Статус ACTIVE (идет заседание) или VOTING (голосование)
   let html = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
       <div>
@@ -495,7 +451,6 @@ function renderLegisMeeting() {
     </div>
   `;
 
-  // Блок присутствия (если не идет голосование)
   if (meetingData.status === 'active') {
     html += `
       <div class="card" style="border-left: 4px solid var(--primary-blue); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
@@ -510,13 +465,11 @@ function renderLegisMeeting() {
     `;
   }
 
-  // Блок голосования
   if (meetingData.status === 'voting') {
     html += `
       <div class="card" style="border-top: 4px solid #8e44ad; background: #fdfafc;">
         <h3 style="color: #8e44ad; text-align: center; margin-bottom: 10px;">ИДЕТ ГОЛОСОВАНИЕ</h3>
         <p style="text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 20px;">Вопрос: ${meetingData.bill}</p>
-        
         ${!isPresent ? '<p style="text-align:center; color:var(--danger);">Вы не отметились на заседании и не можете голосовать.</p>' : `
           <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 30px;">
             <button class="auth-submit" style="background: var(--success); width: 150px; ${myVote === 'for' ? 'border: 3px solid #000;' : ''}" onclick="window.castVote('for')">ЗА</button>
@@ -524,7 +477,6 @@ function renderLegisMeeting() {
             <button class="auth-submit" style="background: #7f8c8d; width: 150px; ${myVote === 'abstain' ? 'border: 3px solid #000;' : ''}" onclick="window.castVote('abstain')">ВОЗДЕРЖАЛСЯ</button>
           </div>
         `}
-        
         <div style="display: flex; justify-content: center; gap: 40px; font-size: 18px; font-weight: bold;">
           <div style="color: var(--success);">За: ${Object.values(meetingData.votes || {}).filter(v => v === 'for').length}</div>
           <div style="color: var(--danger);">Против: ${Object.values(meetingData.votes || {}).filter(v => v === 'against').length}</div>
@@ -534,7 +486,6 @@ function renderLegisMeeting() {
     `;
   }
 
-  // Панель управления Председателя
   if (isChairman) {
     html += `
       <div class="card" style="margin-top: 30px; border-top: 3px solid var(--gold);">
@@ -559,10 +510,9 @@ function renderLegisMeeting() {
 window.startMeeting = async function() {
   const topic = document.getElementById('meetTopicInput').value.trim();
   if (!topic) { alert('Введите тему заседания'); return; }
-  
   try {
     await set(ref(db, 'legislature/meeting'), { status: 'active', topic: topic, attendance: {}, bill: '', votes: {} });
-  } catch(e) { alert(e.message); }
+  } catch(e) { alert('Ошибка БД: ' + e.message); }
 };
 
 window.endMeeting = async function() {
@@ -603,9 +553,7 @@ window.finishVoting = async function() {
   } catch(e) { alert(e.message); }
 };
 
-
-// --- ПАНЕЛЬ УПРАВЛЕНИЯ (АДМИН/ПРЕДСЕДАТЕЛЬ) ---
-
+// --- ПАНЕЛЬ УПРАВЛЕНИЯ ---
 function renderManagePanel() {
   const el = document.getElementById('legisSection-manage');
   if (!el) return;
@@ -792,8 +740,6 @@ window.saveMgSess = async function() {
     alert('Заседание добавлено и синхронизировано с календарем!');
   } catch(e) { alert(e.message); }
 };
-
-// --- ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ---
 
 window.switchLegisTab = function(tab) {
   document.querySelectorAll('.legis-section').forEach(el => el.style.display = 'none');

@@ -235,18 +235,29 @@
     }
 
     /* Подпись и ЭП */
-    .doc-footer { margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end; position: relative; }
+    .doc-footer { 
+      margin-top: 40px; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      position: relative; 
+      gap: 15px;
+    }
+    .doc-signer-pos { font-size: 14pt; font-weight: bold; width: 25%; line-height: 1.2;}
+    .doc-signer-name { font-size: 14pt; font-weight: bold; width: 25%; text-align: right; line-height: 1.2;}
     
     .ep-block {
-      border: 2px solid #000; border-radius: 8px; padding: 12px; margin-top: 30px; margin-bottom: 30px;
-      font-family: Arial, sans-serif; font-size: 9pt; background: #fff; color: #000;
-      display: flex; flex-direction: column; gap: 8px;
+      border: 2px solid #000; border-radius: 6px; padding: 8px; 
+      font-family: Arial, sans-serif; font-size: 8pt; background: #fff; color: #000;
+      display: flex; flex-direction: column; gap: 4px;
+      width: 50%;
     }
     .ep-header { display: flex; align-items: center; gap: 10px; }
-    .ep-icon { width: 30px; height: 30px; border: 1px solid #000; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; }
-    .ep-text-top { font-size: 8.5pt; line-height: 1.2; }
-    .ep-black-bar { background: #000; color: #fff; text-align: center; padding: 4px; font-weight: bold; font-size: 9pt; letter-spacing: 1px; margin: 4px 0; }
-    .ep-details { font-size: 8.5pt; line-height: 1.3; }
+    .ep-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+    .ep-icon img { max-height: 100%; max-width: 100%; filter: grayscale(100%) contrast(200%); }
+    .ep-text-top { font-size: 7pt; line-height: 1.1; }
+    .ep-black-bar { background: #000; color: #fff; text-align: center; padding: 2px; font-weight: bold; font-size: 7.5pt; letter-spacing: 1px; margin: 2px 0; }
+    .ep-details { font-size: 7pt; line-height: 1.2; }
     
     .doc-disclaimer { position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; font-family: Arial, sans-serif; }
     
@@ -619,6 +630,13 @@
           <div class="form-group">
             <label>Текст документа (каждый абзац с новой строки)</label>
             <textarea id="edoBody" rows="8" placeholder="В соответствии с..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Кто подписывает (ЭП)</label>
+            <select id="edoSignerSelect">
+              <option value="">-- Выберите подписанта --</option>
+            </select>
           </div>
           
           <button class="auth-submit" onclick="previewEdo()" style="margin-bottom: 10px;">Сформировать бланк</button>
@@ -1031,18 +1049,30 @@
     async function loadUsersForSelect() {
       const snapshot = await get(ref(db, 'users'));
       const select = document.getElementById('persUserSelect');
+      const edoSelect = document.getElementById('edoSignerSelect');
+      
       select.innerHTML = '<option value="">-- Выберите пользователя --</option>';
+      edoSelect.innerHTML = '<option value="">-- Выберите подписанта --</option>';
       allUsersData = {};
       
       if (snapshot.exists()) {
         const users = snapshot.val();
         for (const uid in users) {
+          allUsersData[uid] = users[uid];
+          
           if (users[uid].status === 'Подтвержден') {
-            allUsersData[uid] = users[uid];
             const opt = document.createElement('option');
             opt.value = uid;
             opt.textContent = `${users[uid].name} (${users[uid].email})`;
             select.appendChild(opt);
+          }
+
+          // Добавляем в список подписантов только тех, у кого есть ЭП
+          if (users[uid].signature) {
+             const edoOpt = document.createElement('option');
+             edoOpt.value = uid;
+             edoOpt.textContent = `${users[uid].name} (${roleNames[users[uid].role] || 'Госслужащий'})`;
+             edoSelect.appendChild(edoOpt);
           }
         }
       }
@@ -1564,18 +1594,13 @@
       let body = document.getElementById('edoBody').value;
       const recipient = document.getElementById('edoRecipient').value;
       
-      if (!title || !body) { alert('Заполните заголовок и текст!'); return; }
-      
-      if (!currentUser.signature) {
-        if (!confirm('У вас нет электронной подписи! Документ будет без ЭП. Создать ЭП сейчас?')) {
-          return; 
-        } else {
-          navigate('cabinet');
-          return;
-        }
-      }
+      const signerUid = document.getElementById('edoSignerSelect').value;
+      const signer = allUsersData[signerUid];
 
-      // Перевод даты в текстовый формат (как в Python)
+      if (!title || !body) { alert('Заполните заголовок и текст!'); return; }
+      if (!signer || !signer.signature) { alert('Выберите подписанта с действующей ЭП!'); return; }
+
+      // Перевод даты в текстовый формат
       const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
       let ruDate = dateInput;
       try {
@@ -1586,7 +1611,6 @@
       } catch(e) {}
 
       let html = '';
-      // Заменил на вашу картинку coat.png
       const herbUrl = "coat.png"; 
 
       if (type === 'ukaz') {
@@ -1621,7 +1645,6 @@
         `;
       }
 
-      // Дата и номер
       if (type === 'pismo') {
          html += `<div style="font-size: 11pt; margin-bottom: 20px;">Исх. № ${number} от ${ruDate}</div>`;
       } else {
@@ -1633,28 +1656,38 @@
          `;
       }
 
-      // Заголовок
       html += `<div class="doc-title">${title}</div>`;
 
-      // Тело документа (с заменой ** на жирный шрифт)
       const formattedBody = body.split('\n').map(p => {
         let cleanP = p.trim();
         if(!cleanP) return '';
-        // Обработка **жирного**
         cleanP = cleanP.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
         return `<p>${cleanP}</p>`;
       }).join('');
       
       html += `<div class="a4-body">${formattedBody}</div>`;
 
-      // ЭП
-      let epHtml = '';
-      if (currentUser.signature) {
-        const sig = currentUser.signature;
-        epHtml = `
+      // Блок подписи и ЭП
+      const signerRole = roleNames[signer.role] || 'Должность';
+      // Если это губернатор, делаем красивую подпись
+      const posHtml = signerRole === 'Губернатор НО' ? 'Губернатор' : signerRole; 
+      
+      // Форматируем имя (И.О. Фамилия или Фамилия И.О.)
+      let nameHtml = signer.name;
+      if (nameHtml.split(' ').length === 3) {
+          const parts = nameHtml.split(' ');
+          nameHtml = `${parts[2]} ${parts[0][0]}.${parts[1][0]}.`;
+      }
+
+      const sig = signer.signature;
+      
+      html += `
+        <div class="doc-footer">
+          <div class="doc-signer-pos">${posHtml}</div>
+          
           <div class="ep-block">
             <div class="ep-header">
-              <div class="ep-icon">🦌</div>
+              <div class="ep-icon"><img src="logo.png"></div>
               <div class="ep-text-top">
                 Подлинник электронного документа, подписанного ЭП,<br>
                 хранится в системе электронного документооборота
@@ -1667,12 +1700,11 @@
               <strong>Действителен:</strong> с ${sig.validFrom} до ${sig.validTo}
             </div>
           </div>
-        `;
-      }
 
-      html += epHtml;
-      
-      // Футер-дисклеймер
+          <div class="doc-signer-name">${nameHtml}</div>
+        </div>
+      `;
+
       html += `<div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>`;
 
       document.getElementById('edoPreview').innerHTML = html;
@@ -1785,6 +1817,7 @@
       if (route === 'admin') renderAdminPanel();
       if (route === 'fouo') renderFouoPermissions();
       if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
+      if (route === 'edo') { loadUsersForSelect(); }
 
       if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
       window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -137,11 +137,11 @@
     /* Таблицы */
     .admin-table-wrapper { overflow-x: auto; background: var(--white); border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 30px; }
     .admin-table { width: 100%; border-collapse: collapse; }
-    .admin-table th, .admin-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+    .admin-table th, .admin-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; vertical-align: middle; }
     .admin-table th { background: var(--light-blue); font-weight: 700; color: var(--primary-blue); white-space: nowrap; }
     .btn-approve { background: var(--success); color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
     .btn-approve:disabled { background: #ccc; cursor: not-allowed; }
-    .role-select { padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); font-family: var(--font-main); font-size: 13px; font-weight: 600; background-color: #fff; cursor: pointer; outline: none; max-width: 250px;}
+    .role-select { padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); font-family: var(--font-main); font-size: 13px; font-weight: 600; background-color: #fff; cursor: pointer; outline: none; width: 100%; min-width: 150px;}
     .btn-del-row { background: none; border: none; color: var(--danger); font-size: 18px; cursor: pointer; padding: 0 5px; font-weight: bold; }
     .btn-edit-row { background: none; border: none; color: var(--primary-blue); font-size: 16px; cursor: pointer; padding: 0 5px; }
 
@@ -726,22 +726,22 @@
       </div>
       <div class="cabinet-grid">
         <div class="card" style="border-top-color: var(--accent-blue);">
-          <h3>Мои обращения и заявления</h3>
-          <p style="margin-top:15px; color:var(--text-gray);">Заявлений пока нет.</p>
+          <h3>Мои данные</h3>
+          <p style="margin-top:15px; margin-bottom:5px;">Подразделение: <br><strong id="cabinetDept" style="color: var(--primary-blue); font-size: 15px;">Не назначено</strong></p>
+          <p style="margin-bottom:15px;">Должность: <br><strong id="cabinetPos" style="color: var(--primary-blue); font-size: 15px;">Не назначена</strong></p>
         </div>
         <div class="card" style="border-top-color: var(--primary-blue);">
           <h3>Настройки профиля</h3>
-          <p style="margin-top:15px;">Ваша должность: <br><strong id="cabinetRole" style="color: var(--primary-blue); font-size: 16px;"></strong></p>
           
           <!-- Редактирование ФИО -->
-          <div class="form-group" style="margin-top: 20px; border-top: 1px dashed var(--border-color); padding-top: 15px;">
+          <div class="form-group" style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
             <label>Изменить ФИО</label>
             <input type="text" id="cabinetEditName" placeholder="Фамилия Имя Отчество">
             <button class="auth-btn" onclick="saveCabinetName()" style="width: 100%; margin-top: 10px; background: var(--primary-blue);">Сохранить ФИО</button>
           </div>
 
           <!-- Блок Электронной подписи -->
-          <div style="margin-top: 20px; border-top: 1px dashed var(--border-color); padding-top: 15px;">
+          <div style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
             <h4 style="margin-bottom: 10px; font-size: 15px;">Электронная подпись</h4>
             <div id="cabinetSignatureInfo" style="font-size: 13px; color: var(--text-gray); margin-bottom: 10px;">
               У вас еще нет ЭП.
@@ -806,11 +806,20 @@
     <!-- АДМИН ПАНЕЛЬ -->
     <div class="page" id="page-admin">
       <h2 class="section-title">Панель администратора</h2>
-      <p style="margin-bottom: 20px; color: var(--text-gray);">Управление гражданами и назначение на должности.</p>
+      <p style="margin-bottom: 20px; color: var(--text-gray);">Управление гражданами, назначение на должности и в подразделения.</p>
       <div class="admin-table-wrapper">
         <table class="admin-table">
-          <thead><tr><th>ФИО (изменить)</th><th>Email</th><th>Статус</th><th>Должность</th><th>Подтверждение</th></tr></thead>
-          <tbody id="adminTableBody"><tr><td colspan="5" style="text-align:center;">Загрузка данных...</td></tr></tbody>
+          <thead>
+            <tr>
+              <th style="min-width: 200px;">ФИО (изменить)</th>
+              <th>Email</th>
+              <th>Подразделение</th>
+              <th>Должность</th>
+              <th>Статус</th>
+              <th>Подтверждение</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"><tr><td colspan="6" style="text-align:center;">Загрузка данных...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -852,6 +861,37 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
 
+    // --- СПИСКИ ПОДРАЗДЕЛЕНИЙ И ДОЛЖНОСТЕЙ ---
+    const DEPARTMENTS = [
+      "Аппарат Правительства",
+      "Министерство внутренней региональной и муниципальной политики",
+      "Министерство культуры и информационной политики",
+      "Министерство строительства и инфраструктуры",
+      "Министерство финансов и налогообложения",
+      "Законодательное Собрание Нижегородской области",
+      "Администрация ГО г. Южный",
+      "Администрация ГО г. Лыткарино",
+      "Администрация Бусаевского района"
+    ];
+
+    const POSITIONS = [
+      "Губернатор",
+      "Первый заместитель губернатора",
+      "Заместитель губернатора",
+      "Руководитель Аппарата",
+      "Начальник Управления",
+      "Министр",
+      "Заместитель министра",
+      "Председатель",
+      "Заместитель председателя",
+      "Глава",
+      "Заместитель главы",
+      "Главный специалист",
+      "Ведущий специалист",
+      "Специалист",
+      "Стажёр"
+    ];
+
     let currentUser = null;
     let globalNewsData = [];
     let globalPublicDocs = {};
@@ -871,18 +911,37 @@
 
     const roleNames = {
       'user': 'Гражданин',
-      'admin': 'Администратор системы',
+      'admin': 'Администратор',
       'governor': 'Губернатор НО',
       'deputy_governor': 'Заместитель губернатора',
       'gov_apparatus': 'Аппарат Правительства',
-      'min_internal': 'Министерство внутренней политики',
-      'min_culture': 'Министерство культуры и инф. политики',
-      'min_construction': 'Министерство строительства',
-      'min_finance': 'Министерство финансов'
+      'min_internal': 'Мин. внутренней политики',
+      'min_culture': 'Мин. культуры и инф. политики',
+      'min_construction': 'Мин. строительства',
+      'min_finance': 'Мин. финансов',
+      'legislature': 'Заксобрание',
+      'administration': 'Администрация',
+      'civil_servant': 'Госслужащий'
     };
 
+    // Права доступа
     const rolesAllowedPersonnel = ['admin', 'governor', 'deputy_governor', 'gov_apparatus'];
     const rolesFouoAdmin = ['admin', 'governor', 'deputy_governor', 'gov_apparatus'];
+
+    // Функция автоматического назначения системной роли на основе Подразделения и Должности
+    function calculateRole(dept, pos) {
+      if (pos === 'Губернатор') return 'governor';
+      if (pos === 'Первый заместитель губернатора' || pos === 'Заместитель губернатора') return 'deputy_governor';
+      if (dept === 'Аппарат Правительства') return 'gov_apparatus';
+      if (dept === 'Министерство внутренней региональной и муниципальной политики') return 'min_internal';
+      if (dept === 'Министерство культуры и информационной политики') return 'min_culture';
+      if (dept === 'Министерство строительства и инфраструктуры') return 'min_construction';
+      if (dept === 'Министерство финансов и налогообложения') return 'min_finance';
+      if (dept === 'Законодательное Собрание Нижегородской области') return 'legislature';
+      if (dept.includes('Администрация')) return 'administration';
+      if (dept || pos) return 'civil_servant'; // Если выбран департамент или должность, но нет спец. правил
+      return 'user'; // Гражданин
+    }
 
     window.updateAuthUI = function() {
       const btn = document.getElementById('headerAuthBtn');
@@ -896,12 +955,14 @@
         
         adminNav.style.display = currentUser.role === 'admin' ? 'block' : 'none';
         
+        // ДСП видят все, у кого есть роль (кроме обычных юзеров)
         if (currentUser.role && currentUser.role !== 'user') {
           fouoNav.style.display = 'block';
         } else {
           fouoNav.style.display = 'none';
         }
 
+        // Отображение подписи в кабинете
         const sigInfo = document.getElementById('cabinetSignatureInfo');
         const btnSig = document.getElementById('btnGenerateSignature');
         if (currentUser.signature) {
@@ -939,7 +1000,16 @@
         const user = userCredential.user;
         const role = email === 'admin@nobl.rp' ? 'admin' : 'user';
         const status = role === 'admin' ? 'Подтвержден' : 'Ожидает';
-        await set(ref(db, 'users/' + user.uid), { name, email, role, status });
+        
+        // Инициализируем пустые поля для департамента и должности
+        await set(ref(db, 'users/' + user.uid), { 
+            name, 
+            email, 
+            role, 
+            status,
+            department: '',
+            position: ''
+        });
         navigate('cabinet');
         e.target.reset();
       } catch (err) {
@@ -1009,18 +1079,16 @@
 
       try {
         let updates = { name: newName };
-        // Обновляем имя в ЭП, если она есть
         if (currentUser.signature) {
           updates['signature/owner'] = newName;
         }
-        
         await update(ref(db, 'users/' + currentUser.uid), updates);
         
         currentUser.name = newName;
         if (currentUser.signature) currentUser.signature.owner = newName;
         
         updateAuthUI();
-        navigate('cabinet'); // Перерисовываем кабинет
+        navigate('cabinet');
         alert('ФИО успешно изменено!');
       } catch (e) {
         alert('Ошибка при сохранении: ' + e.message);
@@ -1061,7 +1129,7 @@
     // --- АДМИН ПАНЕЛЬ ---
     window.renderAdminPanel = async function() {
       const tbody = document.getElementById('adminTableBody');
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr>';
       
       try {
         const snapshot = await get(ref(db, 'users'));
@@ -1071,18 +1139,20 @@
           const users = snapshot.val();
           let hasUsers = false;
 
+          // Опции для департаментов и должностей
+          let deptOptions = `<option value="">-- Нет --</option>` + DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+          let posOptions = `<option value="">-- Нет --</option>` + POSITIONS.map(p => `<option value="${p}">${p}</option>`).join('');
+
           for (const uid in users) {
             const user = users[uid];
             if (uid === currentUser.uid) continue; 
             
             hasUsers = true;
             const isApproved = user.status === 'Подтвержден';
-            const currentRole = user.role || 'user';
             
-            let optionsHtml = '';
-            for (const [key, value] of Object.entries(roleNames)) {
-              optionsHtml += `<option value="${key}" ${currentRole === key ? 'selected' : ''}>${value}</option>`;
-            }
+            // Генерируем селекты с текущими выбранными значениями
+            let userDeptOptions = deptOptions.replace(`value="${user.department}"`, `value="${user.department}" selected`);
+            let userPosOptions = posOptions.replace(`value="${user.position}"`, `value="${user.position}" selected`);
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
@@ -1091,50 +1161,72 @@
                        value="${user.name}" onchange="changeUserName('${uid}', this)">
               </td>
               <td>${user.email}</td>
+              <td>
+                <select class="role-select" onchange="changeUserDept('${uid}', this)">
+                  ${userDeptOptions}
+                </select>
+              </td>
+              <td>
+                <select class="role-select" onchange="changeUserPos('${uid}', this)">
+                  ${userPosOptions}
+                </select>
+              </td>
               <td><span class="status-badge ${isApproved ? 'approved' : ''}" style="margin:0;">${user.status}</span></td>
-              <td><select class="role-select ${currentRole}" onchange="changeUserRole('${uid}', this)">${optionsHtml}</select></td>
               <td>${isApproved ? '<button class="btn-approve" disabled>Одобрен</button>' : `<button class="btn-approve" onclick="approveUser('${uid}')">Подтвердить</button>`}</td>
             `;
             tbody.appendChild(tr);
           }
-          if (!hasUsers) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Нет других пользователей</td></tr>';
+          if (!hasUsers) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Нет других пользователей</td></tr>';
         } else {
-          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">База данных пуста</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">База данных пуста</td></tr>';
         }
-      } catch (error) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Ошибка загрузки данных</td></tr>'; }
+      } catch (error) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Ошибка загрузки данных</td></tr>'; }
     }
 
-    // --- СМЕНА ФИО В АДМИНКЕ ---
+    // --- СМЕНА ДАННЫХ В АДМИНКЕ ---
     window.changeUserName = async function(uid, inputElement) {
       const newName = inputElement.value.trim();
       if (!newName) { alert('ФИО не может быть пустым'); renderAdminPanel(); return; }
-      
       try {
         const snap = await get(ref(db, 'users/' + uid));
         const userData = snap.val();
         let updates = { name: newName };
-        
-        // Если у юзера есть ЭП, синхронизируем имя
-        if (userData && userData.signature) {
-          updates['signature/owner'] = newName;
-        }
+        if (userData && userData.signature) updates['signature/owner'] = newName;
         
         await update(ref(db, 'users/' + uid), updates);
-        // Визуально показываем, что сохранилось
         inputElement.style.borderColor = 'var(--success)';
         setTimeout(() => inputElement.style.borderColor = 'var(--border-color)', 2000);
-      } catch (e) {
-        alert('Ошибка при смене ФИО: ' + e.message);
-        renderAdminPanel();
-      }
+      } catch (e) { alert('Ошибка: ' + e.message); renderAdminPanel(); }
+    };
+
+    window.changeUserDept = async function(uid, selectElement) {
+      const newDept = selectElement.value;
+      try {
+        const snap = await get(ref(db, 'users/' + uid));
+        const userData = snap.val();
+        const newRole = calculateRole(newDept, userData.position);
+        
+        await update(ref(db, 'users/' + uid), { department: newDept, role: newRole });
+        selectElement.style.borderColor = 'var(--success)';
+        setTimeout(() => selectElement.style.borderColor = 'var(--border-color)', 2000);
+      } catch (e) { alert('Ошибка: ' + e.message); renderAdminPanel(); }
+    };
+
+    window.changeUserPos = async function(uid, selectElement) {
+      const newPos = selectElement.value;
+      try {
+        const snap = await get(ref(db, 'users/' + uid));
+        const userData = snap.val();
+        const newRole = calculateRole(userData.department, newPos);
+        
+        await update(ref(db, 'users/' + uid), { position: newPos, role: newRole });
+        selectElement.style.borderColor = 'var(--success)';
+        setTimeout(() => selectElement.style.borderColor = 'var(--border-color)', 2000);
+      } catch (e) { alert('Ошибка: ' + e.message); renderAdminPanel(); }
     };
 
     window.approveUser = async function(uid) {
       try { await update(ref(db, 'users/' + uid), { status: 'Подтвержден' }); renderAdminPanel(); } catch (error) { alert(error.message); }
-    };
-
-    window.changeUserRole = async function(uid, selectElement) {
-      try { await update(ref(db, 'users/' + uid), { role: selectElement.value }); selectElement.className = `role-select ${selectElement.value}`; } catch (error) { alert(error.message); }
     };
 
     // --- КАДРОВЫЙ УЧЕТ (HR) ---
@@ -1158,14 +1250,14 @@
           if (users[uid].status === 'Подтвержден') {
             const opt = document.createElement('option');
             opt.value = uid;
-            opt.textContent = `${users[uid].name} (${users[uid].email})`;
+            opt.textContent = `${users[uid].name} (${users[uid].position || 'Без должности'})`;
             select.appendChild(opt);
           }
 
           if (users[uid].signature) {
              const edoOpt = document.createElement('option');
              edoOpt.value = uid;
-             edoOpt.textContent = `${users[uid].name} (${roleNames[users[uid].role] || 'Госслужащий'})`;
+             edoOpt.textContent = `${users[uid].name} (${users[uid].position || 'Госслужащий'})`;
              edoSelect.appendChild(edoOpt);
           }
         }
@@ -1201,7 +1293,13 @@
       document.getElementById('persEducation').value = file.education || '';
       document.getElementById('persPrevJob').value = file.prevJob || '';
       document.getElementById('persHireDate').value = file.hireDate || '';
-      document.getElementById('persPosition').value = file.position || roleNames[user.role] || '';
+      
+      // Заполняем поле должности (подразделение + должность)
+      let posStr = '';
+      if (user.position) posStr += user.position;
+      if (user.department) posStr += (posStr ? ' / ' : '') + user.department;
+      document.getElementById('persPosition').value = file.position || posStr || '';
+
       document.getElementById('persAwards').value = file.awards || '';
       document.getElementById('persNotes').value = file.notes || '';
 
@@ -1312,7 +1410,7 @@
       currentViewingIsArchive = isArchive;
       
       const file = isArchive ? archivePersonnelData[uid] : activePersonnelData[uid];
-      const user = allUsersData[uid] || { name: file.fullName, email: 'Нет данных' };
+      const user = allUsersData[uid] || { name: file.fullName, email: 'Нет данных', department: '', position: '' };
       
       const dobStr = file.dob ? new Date(file.dob).toLocaleDateString('ru-RU') : 'Не указана';
       const hireStr = file.hireDate ? new Date(file.hireDate).toLocaleDateString('ru-RU') : 'Не указана';
@@ -1366,8 +1464,12 @@
             <div class="doc-value">${hireStr}</div>
           </div>
           <div class="doc-field">
+            <div class="doc-label">Подразделение</div>
+            <div class="doc-value">${user.department || 'Не назначено'}</div>
+          </div>
+          <div class="doc-field">
             <div class="doc-label">Должность</div>
-            <div class="doc-value">${file.position}</div>
+            <div class="doc-value">${user.position || file.position || 'Не назначена'}</div>
           </div>
           <div class="doc-field">
             <div class="doc-label">Email (учетная запись)</div>
@@ -1408,7 +1510,7 @@
         const archiveData = { ...file, dismissalDate: new Date().toLocaleDateString('ru-RU') };
         await set(ref(db, 'personnel/archive/' + uid), archiveData);
         await remove(ref(db, 'personnel/active/' + uid));
-        await update(ref(db, 'users/' + uid), { status: 'Уволен', role: 'user' });
+        await update(ref(db, 'users/' + uid), { status: 'Уволен', role: 'user', department: '', position: '' });
         
         alert('Сотрудник уволен, дело в архиве.');
         navigate('personnel');
@@ -1762,8 +1864,8 @@
       html += `<div class="a4-body">${formattedBody}</div>`;
 
       // Блок подписи и ЭП
-      const signerRole = roleNames[signer.role] || 'Должность';
-      const posHtml = signerRole === 'Губернатор НО' ? 'Губернатор' : signerRole; 
+      const signerRole = signer.position || roleNames[signer.role] || 'Должность';
+      const posHtml = signerRole === 'Губернатор' ? 'Губернатор' : signerRole; 
       
       // Форматируем имя (И.О. Фамилия)
       let nameHtml = signer.name.trim();
@@ -1835,7 +1937,6 @@
       } catch (e) { alert('Ошибка: ' + e.message); }
     };
 
-    // Отображение публичных документов
     onValue(ref(db, 'public_documents'), (snapshot) => {
       const container = document.getElementById('publicDocsContainer');
       if (!container) return;
@@ -1871,7 +1972,6 @@
       }
     };
 
-    // Модальное окно
     window.openDocModal = function(id) {
       const doc = globalPublicDocs[id];
       if (!doc) return;
@@ -1906,49 +2006,4 @@
       if (!routes[route]) route = 'home';
       if (route === 'cabinet' && !currentUser) route = 'login';
       if (route === 'admin' && (!currentUser || currentUser.role !== 'admin')) { alert('Доступ запрещен.'); route = 'home'; }
-      if ((route === 'personnel' || route === 'personnel-view') && (!currentUser || !rolesAllowedPersonnel.includes(currentUser.role))) { alert('Доступ к личным делам запрещен.'); route = 'home'; }
-      
-      if (route === 'fouo' && (!currentUser || currentUser.role === 'user')) {
-        alert('Доступ запрещен. Раздел только для госслужащих.');
-        route = 'home';
-      }
-      if (route === 'edo' && (!currentUser || !rolesFouoAdmin.includes(currentUser.role))) {
-        alert('Доступ запрещен. Раздел только для руководства.');
-        route = 'home';
-      }
-
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      const target = document.getElementById('page-' + route);
-      if (target) target.classList.add('active');
-
-      document.querySelectorAll('#navMenu a').forEach(a => { a.classList.toggle('active', a.dataset.route === route); });
-
-      if (route === 'cabinet' && currentUser) {
-        document.getElementById('cabinetName').textContent = currentUser.name;
-        document.getElementById('cabinetEmail').textContent = currentUser.email;
-        document.getElementById('cabinetEditName').value = currentUser.name || '';
-        const statusEl = document.getElementById('cabinetStatus');
-        statusEl.textContent = 'Статус: ' + currentUser.status;
-        statusEl.classList.toggle('approved', currentUser.status === 'Подтвержден');
-        document.getElementById('cabinetRole').textContent = roleNames[currentUser.role || 'user'];
-        document.getElementById('cabinetAvatar').textContent = currentUser.name ? currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'Г';
-      }
-
-      if (route === 'admin') renderAdminPanel();
-      if (route === 'fouo') renderFouoPermissions();
-      if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
-      if (route === 'edo') { loadUsersForSelect(); }
-
-      if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    document.querySelectorAll('#navMenu a').forEach(a => {
-      a.addEventListener('click', (e) => { e.preventDefault(); navigate(a.dataset.route); });
-    });
-
-    window.addEventListener('popstate', () => navigate(location.hash.replace('#', '') || 'home'));
-    window.addEventListener('DOMContentLoaded', () => navigate(location.hash.replace('#', '') || 'home'));
-  </script>
-</body>
-</html>
+      if ((route === 'personnel' || route === 'personnel-view') && (!currentUser || !rolesAllowedPersonnel.includes(currentUser.role)))

@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Правительство Нижегородской области — MOTION PROJECT</title>
   <style>
-    /* ВАШИ СТИЛИ ОСТАЮТСЯ БЕЗ ИЗМЕНЕНИЙ */
     :root {
       --primary-blue: #003a70; --accent-blue: #1a5fa8; --light-blue: #e8f0fa;
       --white: #ffffff; --text-dark: #1e2a3a; --text-gray: #5a6b7c;
@@ -155,7 +154,8 @@
       <div class="auth-container">
         <h2>Регистрация</h2>
         <div class="error-msg" id="regError"></div>
-        <form id="registerForm">
+        <!-- ДОБАВЛЕНА ЗАЩИТА ОТ ПЕРЕЗАГРУЗКИ -->
+        <form id="registerForm" onsubmit="event.preventDefault();">
           <div class="form-group"><label>Имя и Фамилия (Персонажа)</label><input type="text" id="regName" placeholder="Иван Иванов" required minlength="3"></div>
           <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="mail@example.com" required></div>
           <div class="form-group"><label>Пароль (мин. 6 символов)</label><input type="password" id="regPassword" placeholder="••••••••" required minlength="6"></div>
@@ -169,7 +169,8 @@
       <div class="auth-container">
         <h2>Вход в систему</h2>
         <div class="error-msg" id="loginError"></div>
-        <form id="loginForm">
+        <!-- ДОБАВЛЕНА ЗАЩИТА ОТ ПЕРЕЗАГРУЗКИ -->
+        <form id="loginForm" onsubmit="event.preventDefault();">
           <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="mail@example.com" required></div>
           <div class="form-group"><label>Пароль</label><input type="password" id="loginPassword" placeholder="••••••••" required></div>
           <button type="submit" class="auth-submit">Войти</button>
@@ -222,21 +223,26 @@
 
   <!-- ПОДКЛЮЧАЕМ FIREBASE -->
   <script type="module">
+    // ЛОВИМ ОШИБКИ СКРИПТА
+    window.onerror = function(msg, url, line) {
+      alert("ОШИБКА СКРИПТА:\n" + msg + "\nСтрока: " + line);
+      return false;
+    };
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-    // ⚠️ ВСТАВЬТЕ СЮДА ВАШ КОНФИГ ИЗ FIREBASE (ШАГ 1) ⚠️
     const firebaseConfig = {
-  apiKey: "AIzaSyCDJv6kjyTqpPjJ8eTjiPN1VFDeDPZ-_RM",
-  authDomain: "mnp-gov-project.firebaseapp.com",
-  databaseURL: "https://mnp-gov-project-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "mnp-gov-project",
-  storageBucket: "mnp-gov-project.firebasestorage.app",
-  messagingSenderId: "219231877119",
-  appId: "1:219231877119:web:b4be1c0a535d7f847cd9ca",
-  measurementId: "G-BWQY4XZ012"
-};
+      apiKey: "AIzaSyCDJv6kjyTqpPjJ8eTjiPN1VFDeDPZ-_RM",
+      authDomain: "mnp-gov-project.firebaseapp.com",
+      databaseURL: "https://mnp-gov-project-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mnp-gov-project",
+      storageBucket: "mnp-gov-project.firebasestorage.app",
+      messagingSenderId: "219231877119",
+      appId: "1:219231877119:web:b4be1c0a535d7f847cd9ca",
+      measurementId: "G-BWQY4XZ012"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -244,7 +250,6 @@
 
     let currentUser = null;
 
-    // --- ЛОГИКА ИНТЕРФЕЙСА ---
     window.updateAuthUI = function() {
       const btn = document.getElementById('headerAuthBtn');
       const adminNav = document.getElementById('adminNavItem');
@@ -280,15 +285,12 @@
       errorEl.style.display = 'none';
 
       try {
-        // Создаем пользователя в Firebase Auth
         const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
         const user = userCredential.user;
         
-        // Определяем роль (если email админский, даем права админа)
         const role = email === 'admin@nobl.rp' ? 'admin' : 'user';
         const status = role === 'admin' ? 'Подтвержден' : 'Ожидает подтверждения';
 
-        // Сохраняем профиль в Realtime Database
         await set(ref(db, 'users/' + user.uid), {
           name: name,
           email: email,
@@ -299,7 +301,8 @@
         navigate('cabinet');
         e.target.reset();
       } catch (err) {
-        errorEl.textContent = err.message.includes('already-in-use') ? 'Этот Email уже занят.' : 'Ошибка: ' + err.message;
+        alert('Ошибка регистрации: ' + err.message); // <-- ТЕПЕРЬ ВЫ УВИДИТЕ ОШИБКУ!
+        errorEl.textContent = 'Ошибка: ' + err.message;
         errorEl.style.display = 'block';
       }
     });
@@ -317,15 +320,14 @@
         navigate('cabinet');
         e.target.reset();
       } catch (err) {
-        errorEl.textContent = 'Неверный Email или пароль.';
+        alert('Ошибка входа: ' + err.message); // <-- ТЕПЕРЬ ВЫ УВИДИТЕ ОШИБКУ!
+        errorEl.textContent = 'Неверный Email или пароль (' + err.code + ')';
         errorEl.style.display = 'block';
       }
     });
 
-    // --- СЛЕЖЕНИЕ ЗА СТАТУСОМ АВТОРИЗАЦИИ ---
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        // Если пользователь вошел, берем его данные из базы
         const snapshot = await get(ref(db, 'users/' + user.uid));
         if (snapshot.exists()) {
           currentUser = { uid: user.uid, ...snapshot.val() };
@@ -335,14 +337,12 @@
       }
       updateAuthUI();
       
-      // Если мы на странице кабинета или админки, обновляем данные
       const currentRoute = location.hash.replace('#', '') || 'home';
       if (currentRoute === 'cabinet' || currentRoute === 'admin') {
         navigate(currentRoute);
       }
     });
 
-    // --- АДМИН ПАНЕЛЬ ---
     window.renderAdminPanel = async function() {
       const tbody = document.getElementById('adminTableBody');
       tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr>';
@@ -357,7 +357,7 @@
 
           for (const uid in users) {
             const user = users[uid];
-            if (user.role === 'admin') continue; // Скрываем других админов
+            if (user.role === 'admin') continue;
             
             hasUsers = true;
             const isApproved = user.status === 'Подтвержден';
@@ -388,13 +388,12 @@
     window.approveUser = async function(uid) {
       try {
         await update(ref(db, 'users/' + uid), { status: 'Подтвержден' });
-        renderAdminPanel(); // Обновляем таблицу
+        renderAdminPanel(); 
       } catch (error) {
         alert('Ошибка при подтверждении: ' + error.message);
       }
     };
 
-    // --- РОУТИНГ (БЕЗ ИЗМЕНЕНИЙ) ---
     const routes = { home: 'Главная', governor: 'Губернатор', government: 'Правительство', region: 'О регионе', news: 'Новости', docs: 'Документы', contacts: 'Контакты', register: 'Регистрация', login: 'Вход', cabinet: 'Личный кабинет', admin: 'Админ-панель' };
 
     window.navigate = function(route) {

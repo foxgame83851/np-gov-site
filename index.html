@@ -236,13 +236,6 @@
     .doc-header-red h1 { font-size: 22pt; font-weight: bold; margin-bottom: 5px; font-family: 'Times New Roman', serif; letter-spacing: 2px; }
     .doc-header-red h2 { font-size: 16pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
     
-    .doc-header-letter { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
-    .doc-header-letter .left { color: #000080; text-align: center; }
-    .doc-header-letter .left h1 { font-size: 18pt; font-weight: bold; margin-bottom: 2px; }
-    .doc-header-letter .left h2 { font-size: 16pt; font-weight: bold; }
-    .doc-header-letter .left p { font-size: 10pt; color: #000080; margin-top: 10px; line-height: 1.2; font-family: 'Times New Roman', serif; }
-    .doc-header-letter .right { text-align: left; font-size: 12pt; margin-top: 20px; width: 50%; line-height: 1.2;}
-    
     .doc-meta { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 11pt; }
     .doc-meta-line { min-width: 80px; text-align: center; border-bottom: 1px solid #000; display: inline-block; }
     
@@ -291,12 +284,6 @@
     .min-prikaz-corner { border-top: 2px solid #000080; border-bottom: 2px solid #000080; width: 15px; height: 20px; }
     .min-prikaz-corner.left { border-left: 2px solid #000080; }
     .min-prikaz-corner.right { border-right: 2px solid #000080; }
-
-    .min-pismo-header { display: flex; justify-content: space-between; margin-bottom: 30px; }
-    .min-pismo-left { width: 55%; text-align: center; color: #000080; }
-    .min-pismo-left h1 { font-size: 12pt; font-weight: bold; line-height: 1.2; }
-    .min-pismo-left p { font-size: 8pt; margin-top: 10px; line-height: 1.2; }
-    .min-pismo-right { width: 40%; font-size: 12pt; text-align: left; line-height: 1.2; }
     
     .site-footer { background: #1e2a3a; color: rgba(255, 255, 255, 0.7); padding: 40px 30px 30px; font-size: 14px; border-top: 4px solid var(--primary-blue); }
     .footer-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
@@ -692,7 +679,7 @@
             
             <div class="form-group" id="edoRecipientGroup" style="display: none;">
               <label>Кому адресовано (для писем)</label>
-              <textarea id="edoRecipient" rows="3" placeholder="Командиру 48-го гвардейского..."></textarea>
+              <textarea id="edoRecipient" rows="3" placeholder="Президенту РФ В.В. Путину..."></textarea>
             </div>
             
             <div class="form-group">
@@ -1077,6 +1064,14 @@
       return 'user';
     }
 
+    function canCreateEdo(user) {
+      if (!user) return false;
+      if (user.role === 'admin' || user.role === 'governor' || user.role === 'deputy_governor') return true;
+      if (user.department === 'Аппарат Правительства') return true;
+      if (user.position === 'Министр' || user.position === 'Заместитель министра') return true;
+      return false;
+    }
+
     // ---------- UI АВТОРИЗАЦИИ ----------
     window.updateAuthUI = function() {
       const btn = document.getElementById('headerAuthBtn');
@@ -1190,7 +1185,6 @@
       if (document.getElementById('cabinetEventsContent')) renderCabinetEvents();
       if (document.getElementById('edoArchiveBody')) renderEdoArchive();
       
-      // Обновляем форму ЭДО при изменении списка пользователей (если открыта)
       if (document.getElementById('page-edo').classList.contains('active')) {
           updateEdoForm();
       }
@@ -2298,6 +2292,13 @@
 
     window.switchEdoTab = function(tab) {
       if (tab === 'create') {
+        if (!canCreateEdo(currentUser)) {
+           alert('У вас нет прав на создание документов.');
+           tab = 'archive';
+        }
+      }
+      
+      if (tab === 'create') {
         document.getElementById('tabEdoCreate').classList.add('active');
         document.getElementById('tabEdoArchive').classList.remove('active');
         document.getElementById('edoCreateSection').style.display = 'block';
@@ -2521,9 +2522,9 @@
           }
 
           html += `
-            <div style="text-align: center; margin-bottom: 30px;"><img src="${herbUrl}" style="height: 120px;"></div>
             <div class="doc-header-letter" style="display:flex; justify-content:space-between; margin-bottom:20px;">
               <div class="left" style="width:55%; text-align:center; color:#000080; font-family:'Times New Roman', serif;">
+                <div style="text-align:center; margin-bottom: 10px;"><img src="${herbUrl}" style="height: 100px;"></div>
                 <h1 style="font-size:16pt; font-weight:bold; line-height:1.2; margin-bottom:10px;">${headerRole}<br>Нижегородской области</h1>
                 <p style="font-size:10pt; line-height:1.2;">Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092<br>
                 тел. 444-22-01, факс 444-22-02<br>
@@ -2533,7 +2534,6 @@
             </div>
             <div style="font-size: 12pt; margin-bottom: 30px; font-family:'Times New Roman', serif;">Исх. № ${number} от ${ruDate}</div>
             ${greeting ? `<div style="text-align: center; font-weight: bold; font-size: 14pt; margin-bottom: 20px; font-family:'Times New Roman', serif;">${escapeHtml(greeting)}</div>` : ''}
-            <div class="doc-title" style="text-align:center; font-weight:bold; margin-bottom:20px; font-family:'Times New Roman', serif;">${escapeHtml(title)}</div>
             <div class="a4-body" style="font-family:'Times New Roman', serif;">${formattedBody}</div>
             <div class="doc-footer">
               <div class="doc-signer-pos">${signer.position}</div>
@@ -2572,9 +2572,9 @@
         } else {
           // Письмо Министерства
           html += `
-            <div style="text-align:center; margin-bottom:20px;"><img src="${herbUrl}" style="height:80px;"></div>
             <div class="min-pismo-header" style="display:flex; justify-content:space-between; margin-bottom:20px; font-family:'Times New Roman', serif;">
               <div class="min-pismo-left" style="width:60%; text-align:center; color:#000080;">
+                <div style="text-align:center; margin-bottom: 10px;"><img src="${herbUrl}" style="height: 80px;"></div>
                 <h1 style="font-size:14pt; font-weight:bold; line-height:1.2;">${ministryName}</h1>
                 <p style="font-size:9pt; margin-top:5px; line-height:1.2;">Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092<br>
                 тел. 444-22-05, факс 444-22-06<br>
@@ -2586,7 +2586,6 @@
             </div>
             <div style="font-size: 12pt; margin-bottom: 30px; font-family:'Times New Roman', serif;">Исх. № ${number} от ${ruDate}</div>
             ${greeting ? `<div style="text-align: center; font-weight: bold; font-size: 14pt; margin-bottom: 20px; font-family:'Times New Roman', serif;">${escapeHtml(greeting)}</div>` : ''}
-            <div class="doc-title" style="text-align:center; font-weight:bold; margin-bottom:20px; font-family:'Times New Roman', serif;">${escapeHtml(title)}</div>
             <div class="a4-body" style="font-family:'Times New Roman', serif;">${formattedBody}</div>
             <div class="doc-footer">
               <div class="doc-signer-pos">${signer.position}</div>
@@ -2755,8 +2754,8 @@
         alert('Доступ запрещен. Раздел только для госслужащих.');
         route = 'home';
       }
-      if (route === 'edo' && (!currentUser || !rolesFouoAdmin.includes(currentUser.role))) {
-        alert('Доступ запрещен. Раздел только для руководства.');
+      if (route === 'edo' && (!currentUser || currentUser.role === 'user')) {
+        alert('Доступ запрещен. Раздел только для госслужащих.');
         route = 'home';
       }
 
@@ -2798,7 +2797,13 @@
       }
       if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
       if (route === 'edo') { 
-          switchEdoTab('create'); 
+          if (canCreateEdo(currentUser)) {
+             document.getElementById('tabEdoCreate').style.display = 'inline-block';
+             switchEdoTab('create');
+          } else {
+             document.getElementById('tabEdoCreate').style.display = 'none';
+             switchEdoTab('archive');
+          }
           document.getElementById('edoMinistry').value = '';
           updateEdoForm();
           renderEdoArchive();

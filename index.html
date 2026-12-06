@@ -707,7 +707,7 @@
       </div>
     </div>
 
-     <div class="page" id="page-cabinet">
+    <div class="page" id="page-cabinet">
       <div class="cabinet-header">
         <div class="avatar-circle" id="cabinetAvatar">ИИ</div>
         <div>
@@ -1119,9 +1119,11 @@
          updateAuthUI();
       }
       updateNewsCreatorVisibility();
-      
-      // Обновляем списки организаторов при изменении пользователей
       loadUsersForSelect();
+      
+      // Перерисовка мероприятий при обновлении списка пользователей
+      if (document.getElementById('fouoEventsBody')) renderFouoEvents();
+      if (document.getElementById('cabinetEventsContent')) renderCabinetEvents();
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -1134,6 +1136,10 @@
       }
       
       updateAuthUI();
+      
+      // Перерисовка мероприятий при успешной авторизации (устраняет баг с F5)
+      if (document.getElementById('fouoEventsBody')) renderFouoEvents();
+      if (document.getElementById('cabinetEventsContent')) renderCabinetEvents();
       
       const btnPersonnel = document.getElementById('btnGoToPersonnel');
       if (currentUser && rolesAllowedPersonnel.includes(currentUser.role)) {
@@ -1264,6 +1270,7 @@
     window.renderAdminPanel = function() {
       const tbody = document.getElementById('adminTableBody');
       if(!tbody) return;
+      if(!currentUser) return;
       tbody.innerHTML = '';
       
       const users = allUsersData;
@@ -1931,6 +1938,8 @@
 
     const fouoEventsRef = ref(db, 'fouo/events');
     window.saveFouoEvent = async function() {
+      if (!currentUser) { alert('Необходимо авторизоваться.'); return; }
+      
       const editId = document.getElementById('eventEditId').value;
       const date = document.getElementById('eventDate').value;
       const dept = document.getElementById('eventDept').value.trim();
@@ -1975,6 +1984,7 @@
     };
 
     window.editFouoEvent = function(id) {
+      if (!currentUser) return;
       const ev = fouoEventsData[id];
       if (!ev) return;
       
@@ -2000,6 +2010,7 @@
     };
 
     window.toggleEventParticipation = async function(id) {
+      if (!currentUser) { alert('Необходимо авторизоваться.'); return; }
       const ev = fouoEventsData[id];
       if (!ev) return;
       
@@ -2049,6 +2060,7 @@
     };
 
     window.deleteFouoEvent = async function(id) {
+      if (!currentUser) return;
       const ev = fouoEventsData[id];
       if (!ev) return;
       const canDelete = currentUser.uid === ev.organizerUid || currentUser.role === 'admin';
@@ -2072,24 +2084,28 @@
           const coOrgUser = ev.coOrganizerUid ? allUsersData[ev.coOrganizerUid] : null;
           
           const orgName = orgUser ? orgUser.name : 'Неизвестно';
-          const coOrgName = coOrgUser ? `, Соорг: ${coOrgUser.name}` : '';
           const orgDisplay = `<strong>${orgName}</strong>${coOrgUser ? `<br><span style="font-size:11px;color:#666;">Соорг: ${coOrgUser.name}</span>` : ''}`;
           
-          const isParticipating = ev.participants && ev.participants[currentUser.uid];
+          // Защита от null при загрузке страницы
+          const isParticipating = currentUser && ev.participants && ev.participants[currentUser.uid];
           const partCount = ev.participants ? Object.keys(ev.participants).length : 0;
           
-          const canEdit = currentUser.uid === ev.organizerUid || currentUser.uid === ev.coOrganizerUid || rolesFouoAdmin.includes(currentUser.role);
-          const canDelete = currentUser.uid === ev.organizerUid || currentUser.role === 'admin';
+          const canEdit = currentUser && (currentUser.uid === ev.organizerUid || currentUser.uid === ev.coOrganizerUid || rolesFouoAdmin.includes(currentUser.role));
+          const canDelete = currentUser && (currentUser.uid === ev.organizerUid || currentUser.role === 'admin');
           
           let actionsHtml = '';
           if (canEdit) actionsHtml += `<button class="btn-edit-row" onclick="editFouoEvent('${id}')" title="Редактировать">✎</button>`;
           if (canDelete) actionsHtml += `<button class="btn-del-row" onclick="deleteFouoEvent('${id}')" title="Удалить">×</button>`;
           
           let partBtn = '';
-          if (isParticipating) {
-              partBtn = `<button class="btn-edit" style="background:var(--danger); color:white; border-color:var(--danger); width:100%; padding:4px;" onclick="toggleEventParticipation('${id}')">Отказаться</button>`;
+          if (currentUser) {
+              if (isParticipating) {
+                  partBtn = `<button class="btn-edit" style="background:var(--danger); color:white; border-color:var(--danger); width:100%; padding:4px;" onclick="toggleEventParticipation('${id}')">Отказаться</button>`;
+              } else {
+                  partBtn = `<button class="btn-view" style="background:var(--success); width:100%; padding:4px;" onclick="toggleEventParticipation('${id}')">Участвовать</button>`;
+              }
           } else {
-              partBtn = `<button class="btn-view" style="background:var(--success); width:100%; padding:4px;" onclick="toggleEventParticipation('${id}')">Участвовать</button>`;
+              partBtn = `<button class="btn-view" style="background:#ccc; width:100%; padding:4px;" disabled>Участвовать</button>`;
           }
           
           const shortInfoHtml = (canEdit && ev.shortInfo) ? `<div style="font-size:12px; color:var(--danger); margin-top:5px;"><strong>Инфо для орг.:</strong> ${escapeHtml(ev.shortInfo)}</div>` : '';

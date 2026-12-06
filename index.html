@@ -2006,4 +2006,53 @@
       if (!routes[route]) route = 'home';
       if (route === 'cabinet' && !currentUser) route = 'login';
       if (route === 'admin' && (!currentUser || currentUser.role !== 'admin')) { alert('Доступ запрещен.'); route = 'home'; }
-      if ((route === 'personnel' || route === 'personnel-view') && (!currentUser || !rolesAllowedPersonnel.includes(currentUser.role)))
+      if ((route === 'personnel' || route === 'personnel-view') && (!currentUser || !rolesAllowedPersonnel.includes(currentUser.role))) { alert('Доступ к личным делам запрещен.'); route = 'home'; }
+      
+      if (route === 'fouo' && (!currentUser || currentUser.role === 'user')) {
+        alert('Доступ запрещен. Раздел только для госслужащих.');
+        route = 'home';
+      }
+      if (route === 'edo' && (!currentUser || !rolesFouoAdmin.includes(currentUser.role))) {
+        alert('Доступ запрещен. Раздел только для руководства.');
+        route = 'home';
+      }
+
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + route);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('#navMenu a').forEach(a => { a.classList.toggle('active', a.dataset.route === route); });
+
+      if (route === 'cabinet' && currentUser) {
+        document.getElementById('cabinetName').textContent = currentUser.name;
+        document.getElementById('cabinetEmail').textContent = currentUser.email;
+        document.getElementById('cabinetEditName').value = currentUser.name || '';
+        
+        document.getElementById('cabinetDept').textContent = currentUser.department || 'Не назначено';
+        document.getElementById('cabinetPos').textContent = currentUser.position || 'Не назначена';
+        
+        const statusEl = document.getElementById('cabinetStatus');
+        statusEl.textContent = 'Статус: ' + currentUser.status;
+        statusEl.classList.toggle('approved', currentUser.status === 'Подтвержден');
+        document.getElementById('cabinetRole').textContent = roleNames[currentUser.role || 'user'];
+        document.getElementById('cabinetAvatar').textContent = currentUser.name ? currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'Г';
+      }
+
+      if (route === 'admin') renderAdminPanel();
+      if (route === 'fouo') renderFouoPermissions();
+      if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
+      if (route === 'edo') { loadUsersForSelect(); }
+
+      if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('#navMenu a').forEach(a => {
+      a.addEventListener('click', (e) => { e.preventDefault(); navigate(a.dataset.route); });
+    });
+
+    window.addEventListener('popstate', () => navigate(location.hash.replace('#', '') || 'home'));
+    window.addEventListener('DOMContentLoaded', () => navigate(location.hash.replace('#', '') || 'home'));
+  </script>
+</body>
+</html>

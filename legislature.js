@@ -1,44 +1,15 @@
 // legislature.js
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, set, get, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getDatabase, ref, set, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-// Инициализация Firebase (чтобы модуль работал независимо)
-// Внимание: мы берем конфиг из глобальной области, если он там есть, иначе дублируем
-const firebaseConfig = {
-  apiKey: "AIzaSyCDJv6kjyTqpPjJ8eTjiPN1VFDeDPZ-_RM",
-  authDomain: "mnp-gov-project.firebaseapp.com",
-  databaseURL: "https://mnp-gov-project-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "mnp-gov-project",
-  storageBucket: "mnp-gov-project.firebasestorage.app",
-  messagingSenderId: "219231877119",
-  appId: "1:219231877119:web:b4be1c0a535d7f847cd9ca",
-  measurementId: "G-BWQY4XZ012"
-};
-
-const app = initializeApp(firebaseConfig, "legislatureApp");
-const db = getDatabase(app);
-const auth = getAuth(app);
+// Используем базу данных, которая уже инициализирована в index.html
+const db = getDatabase();
 
 let currentUser = null;
 let legisChairmanData = {};
 let legisDeputiesData = {};
 let legisCommitteesData = {};
 let legisSessionsData = {};
-
-// Слушатель авторизации (чтобы знать, кто зашел)
-auth.onAuthStateChanged(user => {
-  if (user) {
-    get(ref(db, 'users/' + user.uid)).then(snap => {
-      if (snap.exists()) {
-        currentUser = { uid: user.uid, ...snap.val() };
-      }
-    });
-  } else {
-    currentUser = null;
-  }
-});
 
 // Проверка прав: Админ или руководство Заксобрания
 function canManageLegislature() {
@@ -52,7 +23,10 @@ function canManageLegislature() {
 }
 
 // Инициализация и загрузка данных
-export function renderLegislature() {
+export function renderLegislature(user) {
+  // Обновляем данные о текущем пользователе каждый раз, когда открываем вкладку
+  if (user) currentUser = user;
+
   const container = document.getElementById('page-legislature');
   if (!container) return;
 
@@ -67,7 +41,7 @@ export function renderLegislature() {
           <button class="tab-btn" id="tabLegisDeputies" onclick="window.switchLegisTab('deputies')">Депутаты</button>
           <button class="tab-btn" id="tabLegisCommittees" onclick="window.switchLegisTab('committees')">Комитеты</button>
           <button class="tab-btn" id="tabLegisSessions" onclick="window.switchLegisTab('sessions')">Заседания</button>
-          <button class="tab-btn" id="tabLegisManage" style="display: none; color: var(--danger);" onclick="window.switchLegisTab('manage')">⚙ Управление</button>
+          <button class="tab-btn" id="tabLegisManage" style="display: none; color: var(--danger); font-weight: bold;" onclick="window.switchLegisTab('manage')">⚙ Управление</button>
         </div>
 
         <div id="legisSection-chairman" class="legis-section"></div>
@@ -88,30 +62,27 @@ export function renderLegislature() {
     onValue(ref(db, 'legislature/deputies'), snap => {
       legisDeputiesData = snap.exists() ? snap.val() : {};
       renderLegisDeputies();
-      renderManagePanel();
     });
 
     onValue(ref(db, 'legislature/committees'), snap => {
       legisCommitteesData = snap.exists() ? snap.val() : {};
       renderLegisCommittees();
-      renderManagePanel();
     });
 
     onValue(ref(db, 'legislature/sessions'), snap => {
       legisSessionsData = snap.exists() ? snap.val() : {};
       renderLegisSessions();
-      renderManagePanel();
     });
   }
 
-  // Проверяем права при каждом открытии
-  if (canManageLegislature()) {
-    document.getElementById('tabLegisManage').style.display = 'inline-block';
-    if (document.getElementById('legisSection-manage').classList.contains('active-section')) {
-      renderManagePanel();
+  // Проверяем права при каждом открытии и показываем/скрываем кнопку управления
+  const manageBtn = document.getElementById('tabLegisManage');
+  if (manageBtn) {
+    if (canManageLegislature()) {
+      manageBtn.style.display = 'inline-block';
+    } else {
+      manageBtn.style.display = 'none';
     }
-  } else {
-    document.getElementById('tabLegisManage').style.display = 'none';
   }
 }
 
@@ -150,7 +121,9 @@ function renderLegisDeputies() {
   if (!el) return;
   let html = '<p style="color: var(--text-gray); margin-bottom: 20px;">Список депутатов Законодательного Собрания.</p><div class="staff-grid">';
   
+  let hasData = false;
   for (const id in legisDeputiesData) {
+    hasData = true;
     const dep = legisDeputiesData[id];
     html += `
       <div class="staff-card">
@@ -162,6 +135,7 @@ function renderLegisDeputies() {
       </div>
     `;
   }
+  if (!hasData) html += '<p style="color: var(--text-gray);">Депутаты пока не добавлены.</p>';
   html += '</div>';
   el.innerHTML = html;
 }
@@ -171,7 +145,9 @@ function renderLegisCommittees() {
   if (!el) return;
   let html = '<p style="color: var(--text-gray); margin-bottom: 20px;">Список комитетов и их состав.</p>';
   
+  let hasData = false;
   for (const id in legisCommitteesData) {
+    hasData = true;
     const comm = legisCommitteesData[id];
     html += `
       <div class="structure-list">
@@ -182,6 +158,7 @@ function renderLegisCommittees() {
       </div>
     `;
   }
+  if (!hasData) html += '<p style="color: var(--text-gray);">Комитеты пока не добавлены.</p>';
   el.innerHTML = html;
 }
 
@@ -269,7 +246,7 @@ function renderManagePanel() {
           <div class="form-group"><label>Дата</label><input type="date" id="mgSessDate"></div>
           <div class="form-group" style="grid-column: 1 / -1;"><label>Тема заседания</label><input type="text" id="mgSessTopic" placeholder="Об утверждении бюджета..."></div>
         </div>
-        <button class="auth-submit" onclick="window.saveMgSess()" style="width: 200px;">Опубликовать (и добавить в календарь)</button>
+        <button class="auth-submit" onclick="window.saveMgSess()" style="width: 250px;">Опубликовать (и добавить в календарь)</button>
       </div>
     </div>
   `;
@@ -334,7 +311,7 @@ window.saveMgSess = async function() {
     const sessId = newRef.key;
     await set(newRef, { date, topic, status: 'Запланировано' });
 
-    // 2. Синхронизируем с общим календарем мероприятий
+    // 2. Синхронизируем с общим календарем мероприятий (fouo/events)
     await set(ref(db, 'fouo/events/' + sessId), {
       date: date,
       dept: 'Законодательное Собрание',
@@ -361,4 +338,9 @@ window.switchLegisTab = function(tab) {
   
   if (section) section.style.display = 'block';
   if (button) button.classList.add('active');
+
+  // Если открыли вкладку "Управление" - перерисовываем её (на случай, если данные изменились)
+  if (tab === 'manage') {
+    renderManagePanel();
+  }
 };

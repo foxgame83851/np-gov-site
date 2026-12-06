@@ -707,7 +707,7 @@
       </div>
     </div>
 
-    <div class="page" id="page-cabinet">
+     <div class="page" id="page-cabinet">
       <div class="cabinet-header">
         <div class="avatar-circle" id="cabinetAvatar">ИИ</div>
         <div>
@@ -716,56 +716,65 @@
           <span class="status-badge" id="cabinetStatus">Статус: Ожидает</span>
         </div>
       </div>
+      
       <div class="cabinet-grid">
-        <div class="card" style="border-top-color: var(--accent-blue);">
-          <h3>Мои данные</h3>
-          <p style="margin-top:15px; margin-bottom:5px;">Подразделение: <br><strong id="cabinetDept" style="color: var(--primary-blue); font-size: 15px;">Не назначено</strong></p>
-          <p style="margin-bottom:15px;">Должность: <br><strong id="cabinetPos" style="color: var(--primary-blue); font-size: 15px;">Не назначена</strong></p>
-        </div>
-        <div class="card" style="border-top-color: var(--primary-blue);">
-          <h3>Настройки профиля</h3>
+        <!-- ЛЕВАЯ КОЛОНКА (Мои данные, Награды, Мероприятия) -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
           
-          <div class="form-group" style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
-            <label>Изменить ФИО</label>
-            <input type="text" id="cabinetEditName" placeholder="Фамилия Имя Отчество">
-            <button class="auth-btn" onclick="saveCabinetName()" style="width: 100%; margin-top: 10px; background: var(--primary-blue);">Сохранить ФИО</button>
+          <div class="card" style="border-top-color: var(--accent-blue); margin-bottom: 0;">
+            <h3>Мои данные</h3>
+            <p style="margin-top:15px; margin-bottom:5px;">Подразделение: <br><strong id="cabinetDept" style="color: var(--primary-blue); font-size: 15px;">Не назначено</strong></p>
+            <p style="margin-bottom:5px;">Должность: <br><strong id="cabinetPos" style="color: var(--primary-blue); font-size: 15px;">Не назначена</strong></p>
           </div>
 
-          <div class="form-group" style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
-            <label>Nick_Name</label>
-            <input type="text" id="cabinetEditNickname" placeholder="nickname">
-            <label style="margin-top: 10px;">Номер телефона</label>
-            <input type="text" id="cabinetEditPhone" placeholder="1234 (2-4 цифры)">
-            <label style="margin-top: 10px;">Ссылка на VK</label>
-            <input type="text" id="cabinetEditVk" placeholder="username или https://vk.com/username">
-            <button class="auth-btn" onclick="saveCabinetContacts()" style="width: 100%; margin-top: 10px; background: var(--primary-blue);">Сохранить контакты</button>
-          </div>
-
-          <div style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
-            <h4 style="margin-bottom: 10px; font-size: 15px;">Электронная подпись</h4>
-            <div id="cabinetSignatureInfo" style="font-size: 13px; color: var(--text-gray); margin-bottom: 10px;">
-              У вас еще нет ЭП.
+          <div class="card" style="border-top-color: var(--gold); margin-bottom: 0;">
+            <h3>Ведомственные награды и поощрения</h3>
+            <div id="cabinetAwardsContent">
+              <p style="color: var(--text-gray);">Загрузка...</p>
             </div>
-            <button class="auth-btn" id="btnGenerateSignature" onclick="generateSignature()" style="width: 100%; background: var(--primary-blue); padding: 8px;">Создать ЭП</button>
           </div>
 
-          <button class="auth-submit" id="btnGoToPersonnel" onclick="navigate('personnel')" style="display: none; margin-top: 15px; background: var(--success);">📂 Управление личными делами</button>
-          <button class="auth-btn" onclick="logout()" style="width: 100%; background: var(--danger); margin-top: 15px;">Выйти из аккаунта</button>
-        </div>
-      </div>
+          <div class="card" style="border-top-color: var(--primary-blue); margin-bottom: 0;">
+            <h3>Мои мероприятия</h3>
+            <div id="cabinetEventsContent">
+              <p style="color: var(--text-gray);">Загрузка...</p>
+            </div>
+          </div>
 
-      <div class="card" style="border-top-color: var(--gold); margin-top: 20px;">
-        <h3>Ведомственные награды и поощрения</h3>
-        <div id="cabinetAwardsContent">
-          <p style="color: var(--text-gray);">Загрузка...</p>
         </div>
-      </div>
 
-      <!-- Мои мероприятия -->
-      <div class="card" style="border-top-color: var(--primary-blue); margin-top: 20px;">
-        <h3>Мои мероприятия</h3>
-        <div id="cabinetEventsContent">
-          <p style="color: var(--text-gray);">Загрузка...</p>
+        <!-- ПРАВАЯ КОЛОНКА (Настройки профиля) -->
+        <div>
+          <div class="card" style="border-top-color: var(--primary-blue); margin-bottom: 0;">
+            <h3>Настройки профиля</h3>
+            
+            <div class="form-group" style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
+              <label>Изменить ФИО</label>
+              <input type="text" id="cabinetEditName" placeholder="Фамилия Имя Отчество">
+              <button class="auth-btn" onclick="saveCabinetName()" style="width: 100%; margin-top: 10px; background: var(--primary-blue);">Сохранить ФИО</button>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
+              <label>Nick_Name</label>
+              <input type="text" id="cabinetEditNickname" placeholder="nickname">
+              <label style="margin-top: 10px;">Номер телефона</label>
+              <input type="text" id="cabinetEditPhone" placeholder="1234 (2-4 цифры)">
+              <label style="margin-top: 10px;">Ссылка на VK</label>
+              <input type="text" id="cabinetEditVk" placeholder="username или https://vk.com/username">
+              <button class="auth-btn" onclick="saveCabinetContacts()" style="width: 100%; margin-top: 10px; background: var(--primary-blue);">Сохранить контакты</button>
+            </div>
+
+            <div style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
+              <h4 style="margin-bottom: 10px; font-size: 15px;">Электронная подпись</h4>
+              <div id="cabinetSignatureInfo" style="font-size: 13px; color: var(--text-gray); margin-bottom: 10px;">
+                У вас еще нет ЭП.
+              </div>
+              <button class="auth-btn" id="btnGenerateSignature" onclick="generateSignature()" style="width: 100%; background: var(--primary-blue); padding: 8px;">Создать ЭП</button>
+            </div>
+
+            <button class="auth-submit" id="btnGoToPersonnel" onclick="navigate('personnel')" style="display: none; margin-top: 15px; background: var(--success);">📂 Управление личными делами</button>
+            <button class="auth-btn" onclick="logout()" style="width: 100%; background: var(--danger); margin-top: 15px;">Выйти из аккаунта</button>
+          </div>
         </div>
       </div>
     </div>

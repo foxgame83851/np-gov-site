@@ -110,8 +110,8 @@
     .auth-container { max-width: 420px; margin: 40px auto; background: var(--white); padding: 40px; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 4px solid var(--primary-blue); }
     .form-group { margin-bottom: 20px; }
     .form-group label { display: block; font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
-    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 15px; font-family: var(--font-main); outline: none; transition: border 0.2s; }
-    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary-blue); }
+    .form-group input[type="text"], .form-group input[type="date"], .form-group input[type="email"], .form-group input[type="password"], .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 15px; font-family: var(--font-main); outline: none; transition: border 0.2s; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--primary-blue); }
     .auth-submit { width: 100%; padding: 14px; background: var(--primary-blue); color: #fff; border: none; border-radius: 4px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
     .auth-submit:hover { background: var(--accent-blue); }
 
@@ -471,6 +471,25 @@
             <input type="date" id="persDob">
           </div>
           <div class="form-group">
+            <label>Серия и номер паспорта</label>
+            <input type="text" id="persPassport" placeholder="0000 000000">
+          </div>
+          
+          <!-- Чекбокс военного билета -->
+          <div class="form-group" style="display: flex; align-items: center; gap: 10px; background: var(--light-blue); padding: 12px; border-radius: 4px; border: 1px solid var(--border-color);">
+            <input type="checkbox" id="persMilitary" style="width: 18px; height: 18px; cursor: pointer;">
+            <label for="persMilitary" style="margin-bottom: 0; cursor: pointer; font-size: 15px;">Наличие военного билета</label>
+          </div>
+
+          <div class="form-group">
+            <label>Образование</label>
+            <input type="text" id="persEducation" placeholder="ННГУ им. Лобачевского, Юриспруденция">
+          </div>
+          <div class="form-group">
+            <label>Предыдущее место работы (службы)</label>
+            <input type="text" id="persPrevJob" placeholder="ООО Ромашка, Юрист">
+          </div>
+          <div class="form-group">
             <label>Дата приёма на госслужбу</label>
             <input type="date" id="persHireDate">
           </div>
@@ -480,11 +499,11 @@
           </div>
           <div class="form-group">
             <label>Награды и поощрения</label>
-            <textarea id="persAwards" rows="3" placeholder="Орден... Медаль..."></textarea>
+            <textarea id="persAwards" rows="2" placeholder="Орден... Медаль..."></textarea>
           </div>
           <div class="form-group">
             <label>Дополнительные сведения</label>
-            <textarea id="persNotes" rows="3" placeholder="Образование, семейное положение и т.д."></textarea>
+            <textarea id="persNotes" rows="2" placeholder="Семейное положение, судимости и т.д."></textarea>
           </div>
           <button class="auth-submit" onclick="savePersonnelFile()">Сохранить дело</button>
         </div>
@@ -568,7 +587,6 @@
     let globalNewsData = [];
     let allUsersData = {}; 
     
-    // Данные личных дел
     let activePersonnelData = {};
     let archivePersonnelData = {};
     let currentViewingUid = null;
@@ -715,7 +733,6 @@
     const activePersonnelRef = ref(db, 'personnel/active');
     const archivePersonnelRef = ref(db, 'personnel/archive');
 
-    // Загрузка пользователей для выпадающего списка
     async function loadUsersForSelect() {
       const snapshot = await get(ref(db, 'users'));
       const select = document.getElementById('persUserSelect');
@@ -760,6 +777,10 @@
 
       document.getElementById('persFullName').value = file.fullName || user.name;
       document.getElementById('persDob').value = file.dob || '';
+      document.getElementById('persPassport').value = file.passport || '';
+      document.getElementById('persMilitary').checked = (file.military === 'Да');
+      document.getElementById('persEducation').value = file.education || '';
+      document.getElementById('persPrevJob').value = file.prevJob || '';
       document.getElementById('persHireDate').value = file.hireDate || '';
       document.getElementById('persPosition').value = file.position || roleNames[user.role] || '';
       document.getElementById('persAwards').value = file.awards || '';
@@ -771,6 +792,10 @@
     function clearPersonnelForm() {
       document.getElementById('persFullName').value = '';
       document.getElementById('persDob').value = '';
+      document.getElementById('persPassport').value = '';
+      document.getElementById('persMilitary').checked = false;
+      document.getElementById('persEducation').value = '';
+      document.getElementById('persPrevJob').value = '';
       document.getElementById('persHireDate').value = '';
       document.getElementById('persPosition').value = '';
       document.getElementById('persAwards').value = '';
@@ -785,6 +810,10 @@
       const data = {
         fullName: document.getElementById('persFullName').value.trim(),
         dob: document.getElementById('persDob').value,
+        passport: document.getElementById('persPassport').value.trim(),
+        military: document.getElementById('persMilitary').checked ? 'Да' : 'Нет',
+        education: document.getElementById('persEducation').value.trim(),
+        prevJob: document.getElementById('persPrevJob').value.trim(),
         hireDate: document.getElementById('persHireDate').value,
         position: document.getElementById('persPosition').value.trim(),
         awards: document.getElementById('persAwards').value.trim(),
@@ -802,7 +831,6 @@
       } catch (error) { alert('Ошибка при сохранении: ' + error.message); }
     };
 
-    // Отрисовка списков
     function renderPersonnelLists() {
       // Активные
       const activeContainer = document.getElementById('activeListContainer');
@@ -849,7 +877,6 @@
     }
 
     window.editPersonnelFile = function(uid) {
-      // Если редактируем из архива, сначала переключаем на вкладку активных (или можно сделать редактирование архива, но пока просто не дадим редактировать уволенных)
       if (archivePersonnelData[uid]) {
         alert('Нельзя редактировать дело уволенного сотрудника. Сначала восстановите его.');
         return;
@@ -859,13 +886,12 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Просмотр дела
     window.viewPersonnelFile = function(uid, isArchive) {
       currentViewingUid = uid;
       currentViewingIsArchive = isArchive;
       
       const file = isArchive ? archivePersonnelData[uid] : activePersonnelData[uid];
-      const user = allUsersData[uid] || { name: file.fullName, email: 'Нет данных', role: 'user' };
+      const user = allUsersData[uid] || { name: file.fullName, email: 'Нет данных' };
       
       const dobStr = file.dob ? new Date(file.dob).toLocaleDateString('ru-RU') : 'Не указана';
       const hireStr = file.hireDate ? new Date(file.hireDate).toLocaleDateString('ru-RU') : 'Не указана';
@@ -897,6 +923,22 @@
           <div class="doc-field">
             <div class="doc-label">Дата рождения</div>
             <div class="doc-value">${dobStr}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Серия и номер паспорта</div>
+            <div class="doc-value">${file.passport || 'Нет данных'}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Военный билет</div>
+            <div class="doc-value">${file.military || 'Нет'}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Образование</div>
+            <div class="doc-value">${file.education || 'Нет данных'}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Предыдущее место работы</div>
+            <div class="doc-value">${file.prevJob || 'Нет данных'}</div>
           </div>
           <div class="doc-field">
             <div class="doc-label">Дата приёма на службу</div>
@@ -934,7 +976,6 @@
       navigate('personnel-view');
     };
 
-    // Увольнение
     window.dismissEmployee = async function() {
       if (!confirm('Вы уверены, что хотите уволить сотрудника? Дело переместится в архив.')) return;
       
@@ -943,14 +984,9 @@
       if (!file) return;
 
       try {
-        // 1. Добавляем дату увольнения и переносим в архив
         const archiveData = { ...file, dismissalDate: new Date().toLocaleDateString('ru-RU') };
         await set(ref(db, 'personnel/archive/' + uid), archiveData);
-        
-        // 2. Удаляем из активных
         await remove(ref(db, 'personnel/active/' + uid));
-        
-        // 3. Меняем статус пользователя на "Уволен" и сбрасываем роль
         await update(ref(db, 'users/' + uid), { status: 'Уволен', role: 'user' });
         
         alert('Сотрудник уволен, дело в архиве.');
@@ -958,7 +994,6 @@
       } catch (error) { alert('Ошибка при увольнении: ' + error.message); }
     };
 
-    // Восстановление
     window.restoreEmployee = async function() {
       if (!confirm('Восстановить сотрудника на службе?')) return;
       
@@ -967,13 +1002,9 @@
       if (!file) return;
 
       try {
-        // Убираем дату увольнения
         const { dismissalDate, ...restoreData } = file;
-        
         await set(ref(db, 'personnel/active/' + uid), restoreData);
         await remove(ref(db, 'personnel/archive/' + uid));
-        
-        // Возвращаем статус
         await update(ref(db, 'users/' + uid), { status: 'Подтвержден' });
         
         alert('Сотрудник восстановлен!');
@@ -981,7 +1012,6 @@
       } catch (error) { alert('Ошибка при восстановлении: ' + error.message); }
     };
 
-    // Слушатели Firebase для дел
     onValue(activePersonnelRef, (snapshot) => {
       activePersonnelData = snapshot.exists() ? snapshot.val() : {};
       renderPersonnelLists();

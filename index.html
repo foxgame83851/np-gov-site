@@ -6,7 +6,6 @@
   <title>Правительство Нижегородской области — MOTION PROJECT</title>
   
   <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <!-- Скрипт для скачивания документа в JPG -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   
   <style>
@@ -113,7 +112,7 @@
     .auth-container { max-width: 420px; margin: 40px auto; background: var(--white); padding: 40px; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 4px solid var(--primary-blue); }
     .form-group { margin-bottom: 20px; }
     .form-group label { display: block; font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
-    .form-group input[type="text"], .form-group input[type="date"], .form-group input[type="email"], .form-group input[type="password"], .form-group input[type="tel"], .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 15px; font-family: var(--font-main); outline: none; transition: border 0.2s; }
+    .form-group input[type="text"], .form-group input[type="date"], .form-group input[type="email"], .form-group input[type="password"], .form-group input[type="tel"], .form-group input[type="number"], .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 15px; font-family: var(--font-main); outline: none; transition: border 0.2s; }
     .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--primary-blue); }
     .auth-submit { width: 100%; padding: 14px; background: var(--primary-blue); color: #fff; border: none; border-radius: 4px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
     .auth-submit:hover { background: var(--accent-blue); }
@@ -185,72 +184,32 @@
     .fouo-form { background: var(--white); padding: 20px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--primary-blue); margin-bottom: 20px; display: none; }
     .fouo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
 
-    /* === СТИЛИ ДЛЯ ДОКУМЕНТООБОРОТА === */
+    /* Документооборот */
     .edo-layout { display: grid; grid-template-columns: 350px 1fr; gap: 30px; margin-top: 20px; }
     @media (max-width: 1000px) { .edo-layout { grid-template-columns: 1fr; } }
-    
     .doc-form-card { background: var(--white); padding: 25px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--primary-blue); height: fit-content; }
-    
-    /* А4 Бланк */
     .a4-wrapper { background: #ccc; padding: 20px; border-radius: 4px; display: flex; justify-content: center; overflow-x: auto; }
-    .a4-page { 
-      width: 210mm; min-height: 297mm; background: white; padding: 20mm; 
-      box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
-      font-family: 'Times New Roman', Times, serif; 
-      color: #000; font-size: 14pt; line-height: 1.4; 
-      position: relative; overflow: hidden;
-    }
-    
-    /* Шапки */
+    .a4-page { width: 210mm; min-height: 297mm; background: white; padding: 20mm; box-shadow: 0 5px 15px rgba(0,0,0,0.3); font-family: 'Times New Roman', Times, serif; color: #000; font-size: 14pt; line-height: 1.4; position: relative; overflow: hidden; }
     .doc-herb { text-align: center; margin-bottom: 15px; }
     .doc-herb img { height: 80px; }
-    
     .doc-header-red { color: #8b0000; text-align: center; margin-bottom: 20px; }
     .doc-header-red h1 { font-size: 24pt; font-weight: bold; margin-bottom: 5px; font-family: 'Times New Roman', serif; }
     .doc-header-red h2 { font-size: 20pt; font-weight: normal; letter-spacing: 4px; text-transform: uppercase; }
-    
-    .doc-header-blue { color: #000080; text-align: center; margin-bottom: 30px; }
-    .doc-header-blue h1 { font-size: 20pt; font-weight: bold; margin-bottom: 5px; }
-    .doc-header-blue h2 { font-size: 18pt; font-weight: bold; }
-    
     .doc-header-letter { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
     .doc-header-letter .left { color: #000080; text-align: center; }
     .doc-header-letter .left h1 { font-size: 20pt; font-weight: bold; margin-bottom: 5px; }
     .doc-header-letter .left h2 { font-size: 18pt; font-weight: bold; }
     .doc-header-letter .left p { font-size: 10pt; color: #000080; margin-top: 10px; line-height: 1.2; }
     .doc-header-letter .right { text-align: right; font-size: 12pt; margin-top: 20px; }
-    
-    /* Дата и номер */
     .doc-meta { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 14pt; }
     .doc-meta-line { border-bottom: 1px solid #000; width: 180px; text-align: center; }
-    .doc-meta-line-sm { border-bottom: 1px solid #000; width: 100px; text-align: center; }
-    
-    /* Заголовок документа */
     .doc-title { text-align: center; font-weight: bold; margin-bottom: 20px; font-size: 12pt; }
-    
-    /* Текст */
     .doc-text { text-align: justify; text-indent: 30px; margin-bottom: 15px; }
-    .doc-text-list { margin-left: 30px; margin-bottom: 15px; }
-    .doc-text-list li { margin-bottom: 10px; text-indent: 0; text-align: justify; }
-    
-    /* Подпись и печать */
     .doc-footer { margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end; position: relative; }
     .doc-signature { font-size: 14pt; display: flex; align-items: flex-end; gap: 20px; }
     .doc-signature-img { font-family: 'Brush Script MT', cursive; font-size: 28pt; color: #000080; line-height: 0.5; transform: rotate(-5deg); }
-    
-    /* Имитация печати */
-    .doc-stamp {
-      position: absolute; right: 50px; bottom: -20px;
-      width: 160px; height: 160px; border-radius: 50%;
-      border: 3px solid #4a148c; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; color: #4a148c;
-      transform: rotate(-15deg); opacity: 0.8; text-align: center;
-      font-family: sans-serif; font-weight: bold; font-size: 8px; letter-spacing: 1px;
-      box-shadow: inset 0 0 0 2px white, inset 0 0 0 4px #4a148c;
-      pointer-events: none;
-    }
+    .doc-stamp { position: absolute; right: 50px; bottom: -20px; width: 160px; height: 160px; border-radius: 50%; border: 3px solid #4a148c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #4a148c; transform: rotate(-15deg); opacity: 0.8; text-align: center; font-family: sans-serif; font-weight: bold; font-size: 8px; letter-spacing: 1px; box-shadow: inset 0 0 0 2px white, inset 0 0 0 4px #4a148c; pointer-events: none; }
     .doc-stamp-inner { position: absolute; width: 100px; height: 100px; border: 1px solid #4a148c; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-    
     .doc-disclaimer { position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; }
     
     /* Подвал */
@@ -832,10 +791,8 @@
         btn.textContent = `Кабинет (${currentUser.name ? currentUser.name.split(' ')[0] : 'Гражданин'})`;
         btn.classList.add('logged-in');
         
-        // Проверка на админа для отображения меню
         adminNav.style.display = currentUser.role === 'admin' ? 'block' : 'none';
         
-        // Показ ДСП всем, кроме граждан
         if (currentUser.role && currentUser.role !== 'user') {
           fouoNav.style.display = 'block';
         } else {
@@ -898,16 +855,14 @@
         if (snapshot.exists()) {
           currentUser = { uid: user.uid, ...snapshot.val() };
         } else {
-          currentUser = null; // Если записи в БД нет, сбрасываем сессию
+          currentUser = null;
         }
       } else {
         currentUser = null;
       }
       
-      // Принудительное обновление интерфейса
       updateAuthUI();
       
-      // Отображение кнопки в кабинете
       const btnPersonnel = document.getElementById('btnGoToPersonnel');
       if (currentUser && rolesAllowedPersonnel.includes(currentUser.role)) {
         btnPersonnel.style.display = 'block';
@@ -928,8 +883,587 @@
       }
     });
 
-    // --- ЭЛЕКТРОННЫЙ ДОКУМЕНТООБОРОТ ---
+    // --- АДМИН ПАНЕЛЬ ---
+    window.renderAdminPanel = async function() {
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr>';
+      
+      try {
+        const snapshot = await get(ref(db, 'users'));
+        tbody.innerHTML = '';
+        
+        if (snapshot.exists()) {
+          const users = snapshot.val();
+          let hasUsers = false;
+
+          for (const uid in users) {
+            const user = users[uid];
+            if (uid === currentUser.uid) continue; 
+            
+            hasUsers = true;
+            const isApproved = user.status === 'Подтвержден';
+            const currentRole = user.role || 'user';
+            
+            let optionsHtml = '';
+            for (const [key, value] of Object.entries(roleNames)) {
+              optionsHtml += `<option value="${key}" ${currentRole === key ? 'selected' : ''}>${value}</option>`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><strong>${user.name}</strong></td>
+              <td>${user.email}</td>
+              <td><span class="status-badge ${isApproved ? 'approved' : ''}" style="margin:0;">${user.status}</span></td>
+              <td><select class="role-select ${currentRole}" onchange="changeUserRole('${uid}', this)">${optionsHtml}</select></td>
+              <td>${isApproved ? '<button class="btn-approve" disabled>Одобрен</button>' : `<button class="btn-approve" onclick="approveUser('${uid}')">Подтвердить</button>`}</td>
+            `;
+            tbody.appendChild(tr);
+          }
+          if (!hasUsers) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Нет других пользователей</td></tr>';
+        } else {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">База данных пуста</td></tr>';
+        }
+      } catch (error) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Ошибка загрузки данных</td></tr>'; }
+    }
+
+    window.approveUser = async function(uid) {
+      try { await update(ref(db, 'users/' + uid), { status: 'Подтвержден' }); renderAdminPanel(); } catch (error) { alert(error.message); }
+    };
+
+    window.changeUserRole = async function(uid, selectElement) {
+      try { await update(ref(db, 'users/' + uid), { role: selectElement.value }); selectElement.className = `role-select ${selectElement.value}`; } catch (error) { alert(error.message); }
+    };
+
+    // --- КАДРОВЫЙ УЧЕТ (HR) ---
+    const activePersonnelRef = ref(db, 'personnel/active');
+    const archivePersonnelRef = ref(db, 'personnel/archive');
+
+    async function loadUsersForSelect() {
+      const snapshot = await get(ref(db, 'users'));
+      const select = document.getElementById('persUserSelect');
+      select.innerHTML = '<option value="">-- Выберите пользователя --</option>';
+      allUsersData = {};
+      
+      if (snapshot.exists()) {
+        const users = snapshot.val();
+        for (const uid in users) {
+          if (users[uid].status === 'Подтвержден') {
+            allUsersData[uid] = users[uid];
+            const opt = document.createElement('option');
+            opt.value = uid;
+            opt.textContent = `${users[uid].name} (${users[uid].email})`;
+            select.appendChild(opt);
+          }
+        }
+      }
+    }
+
+    window.switchPersonnelTab = function(tab) {
+      currentPersonnelTab = tab;
+      if (tab === 'active') {
+        document.getElementById('tabActive').classList.add('active');
+        document.getElementById('tabArchive').classList.remove('active');
+        document.getElementById('activeListContainer').style.display = 'block';
+        document.getElementById('archiveListContainer').style.display = 'none';
+      } else {
+        document.getElementById('tabActive').classList.remove('active');
+        document.getElementById('tabArchive').classList.add('active');
+        document.getElementById('activeListContainer').style.display = 'none';
+        document.getElementById('archiveListContainer').style.display = 'block';
+      }
+    };
+
+    window.fillPersonnelForm = function() {
+      const uid = document.getElementById('persUserSelect').value;
+      if (!uid) { clearPersonnelForm(); return; }
+      
+      const user = allUsersData[uid];
+      const file = activePersonnelData[uid] || {};
+
+      document.getElementById('persFullName').value = file.fullName || user.name;
+      document.getElementById('persDob').value = file.dob || '';
+      document.getElementById('persPassport').value = file.passport || '';
+      document.getElementById('persMilitary').checked = (file.military === 'Да');
+      document.getElementById('persEducation').value = file.education || '';
+      document.getElementById('persPrevJob').value = file.prevJob || '';
+      document.getElementById('persHireDate').value = file.hireDate || '';
+      document.getElementById('persPosition').value = file.position || roleNames[user.role] || '';
+      document.getElementById('persAwards').value = file.awards || '';
+      document.getElementById('persNotes').value = file.notes || '';
+
+      document.getElementById('personnelFormTitle').textContent = file.fullName ? 'Редактировать дело' : 'Создать новое дело';
+    }
+
+    function clearPersonnelForm() {
+      document.getElementById('persFullName').value = '';
+      document.getElementById('persDob').value = '';
+      document.getElementById('persPassport').value = '';
+      document.getElementById('persMilitary').checked = false;
+      document.getElementById('persEducation').value = '';
+      document.getElementById('persPrevJob').value = '';
+      document.getElementById('persHireDate').value = '';
+      document.getElementById('persPosition').value = '';
+      document.getElementById('persAwards').value = '';
+      document.getElementById('persNotes').value = '';
+      document.getElementById('personnelFormTitle').textContent = 'Создать новое дело';
+    }
+
+    window.savePersonnelFile = async function() {
+      const uid = document.getElementById('persUserSelect').value;
+      if (!uid) { alert('Выберите сотрудника!'); return; }
+
+      const data = {
+        fullName: document.getElementById('persFullName').value.trim(),
+        dob: document.getElementById('persDob').value,
+        passport: document.getElementById('persPassport').value.trim(),
+        military: document.getElementById('persMilitary').checked ? 'Да' : 'Нет',
+        education: document.getElementById('persEducation').value.trim(),
+        prevJob: document.getElementById('persPrevJob').value.trim(),
+        hireDate: document.getElementById('persHireDate').value,
+        position: document.getElementById('persPosition').value.trim(),
+        awards: document.getElementById('persAwards').value.trim(),
+        notes: document.getElementById('persNotes').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      if (!data.fullName || !data.position) { alert('Заполните ФИО и Должность!'); return; }
+
+      try {
+        await update(ref(db, 'personnel/active/' + uid), data);
+        alert('Личное дело сохранено!');
+        document.getElementById('persUserSelect').value = '';
+        clearPersonnelForm();
+      } catch (error) { alert('Ошибка при сохранении: ' + error.message); }
+    };
+
+    function renderPersonnelLists() {
+      const activeContainer = document.getElementById('activeListContainer');
+      if (activeContainer) {
+        activeContainer.innerHTML = '';
+        let activeCount = 0;
+        for (const uid in activePersonnelData) {
+          const file = activePersonnelData[uid];
+          activeCount++;
+          activeContainer.innerHTML += `
+            <div class="file-card">
+              <div class="file-card-info">
+                <h4>${file.fullName}</h4>
+                <p>${file.position}</p>
+              </div>
+              <div class="file-actions">
+                <button class="btn-view" onclick="viewPersonnelFile('${uid}', false)">Смотреть</button>
+                <button class="btn-edit" onclick="editPersonnelFile('${uid}')">Ред.</button>
+              </div>
+            </div>
+          `;
+        }
+        if (activeCount === 0) activeContainer.innerHTML = '<p style="color: var(--text-gray);">Активных дел нет.</p>';
+      }
+
+      const archiveContainer = document.getElementById('archiveListContainer');
+      if (archiveContainer) {
+        archiveContainer.innerHTML = '';
+        let archiveCount = 0;
+        for (const uid in archivePersonnelData) {
+          const file = archivePersonnelData[uid];
+          archiveCount++;
+          archiveContainer.innerHTML += `
+            <div class="file-card" style="border-left-color: var(--danger);">
+              <div class="file-card-info">
+                <h4>${file.fullName}</h4>
+                <p style="color: var(--danger);">Уволен: ${file.dismissalDate || ''}</p>
+              </div>
+              <div class="file-actions">
+                <button class="btn-view" style="background: var(--text-gray);" onclick="viewPersonnelFile('${uid}', true)">Смотреть</button>
+              </div>
+            </div>
+          `;
+        }
+        if (archiveCount === 0) archiveContainer.innerHTML = '<p style="color: var(--text-gray);">Архив пуст.</p>';
+      }
+    }
+
+    window.editPersonnelFile = function(uid) {
+      if (archivePersonnelData[uid]) {
+        alert('Нельзя редактировать дело уволенного сотрудника. Сначала восстановите его.');
+        return;
+      }
+      document.getElementById('persUserSelect').value = uid;
+      fillPersonnelForm();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.viewPersonnelFile = function(uid, isArchive) {
+      currentViewingUid = uid;
+      currentViewingIsArchive = isArchive;
+      
+      const file = isArchive ? archivePersonnelData[uid] : activePersonnelData[uid];
+      const user = allUsersData[uid] || { name: file.fullName, email: 'Нет данных' };
+      
+      const dobStr = file.dob ? new Date(file.dob).toLocaleDateString('ru-RU') : 'Не указана';
+      const hireStr = file.hireDate ? new Date(file.hireDate).toLocaleDateString('ru-RU') : 'Не указана';
+
+      let actionBtn = '';
+      let stampHtml = '';
+      if (isArchive) {
+        stampHtml = `<div class="stamp-dismissed">УВОЛЕН</div>`;
+        actionBtn = `<button class="auth-submit" style="background: var(--success);" onclick="restoreEmployee()">Восстановить на службе</button>`;
+      } else {
+        actionBtn = `<button class="auth-submit" style="background: var(--danger);" onclick="dismissEmployee()">Уволить сотрудника</button>`;
+      }
+
+      document.getElementById('docViewContainer').innerHTML = `
+        ${stampHtml}
+        <div class="doc-header">
+          <div class="doc-title">
+            <h2>Личное дело</h2>
+            <p>ПРАВИТЕЛЬСТВО НИЖЕГОРОДСКОЙ ОБЛАСТИ</p>
+          </div>
+          <div class="doc-photo">${file.fullName.split(' ').map(n=>n[0]).join('').substring(0,2)}</div>
+        </div>
+        
+        <div class="doc-grid">
+          <div class="doc-field">
+            <div class="doc-label">ФИО</div>
+            <div class="doc-value">${file.fullName}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Дата рождения</div>
+            <div class="doc-value">${dobStr}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Серия и номер паспорта</div>
+            <div class="doc-value">${file.passport || 'Нет данных'}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Военный билет</div>
+            <div class="doc-value">${file.military || 'Нет'}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Образование</div>
+            <div class="doc-value">${file.education || 'Нет данных'}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Предыдущее место работы</div>
+            <div class="doc-value">${file.prevJob || 'Нет данных'}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Дата приёма на службу</div>
+            <div class="doc-value">${hireStr}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Должность</div>
+            <div class="doc-value">${file.position}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Email (учетная запись)</div>
+            <div class="doc-value">${user.email}</div>
+          </div>
+          <div class="doc-field">
+            <div class="doc-label">Статус в системе</div>
+            <div class="doc-value" style="color: ${isArchive ? 'var(--danger)' : 'var(--success)'};">${isArchive ? 'Уволен' : 'Действующий'}</div>
+          </div>
+        </div>
+
+        <div class="doc-block">
+          <div class="doc-block-title">Награды и поощрения</div>
+          <div class="doc-text">${file.awards || 'Отсутствуют'}</div>
+        </div>
+
+        <div class="doc-block">
+          <div class="doc-block-title">Дополнительные сведения</div>
+          <div class="doc-text">${file.notes || 'Нет дополнительных сведений.'}</div>
+        </div>
+        
+        <div style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+          ${actionBtn}
+        </div>
+      `;
+      
+      navigate('personnel-view');
+    };
+
+    window.dismissEmployee = async function() {
+      if (!confirm('Вы уверены, что хотите уволить сотрудника? Дело переместится в архив.')) return;
+      
+      const uid = currentViewingUid;
+      const file = activePersonnelData[uid];
+      if (!file) return;
+
+      try {
+        const archiveData = { ...file, dismissalDate: new Date().toLocaleDateString('ru-RU') };
+        await set(ref(db, 'personnel/archive/' + uid), archiveData);
+        await remove(ref(db, 'personnel/active/' + uid));
+        await update(ref(db, 'users/' + uid), { status: 'Уволен', role: 'user' });
+        
+        alert('Сотрудник уволен, дело в архиве.');
+        navigate('personnel');
+      } catch (error) { alert('Ошибка при увольнении: ' + error.message); }
+    };
+
+    window.restoreEmployee = async function() {
+      if (!confirm('Восстановить сотрудника на службе?')) return;
+      
+      const uid = currentViewingUid;
+      const file = archivePersonnelData[uid];
+      if (!file) return;
+
+      try {
+        const { dismissalDate, ...restoreData } = file;
+        await set(ref(db, 'personnel/active/' + uid), restoreData);
+        await remove(ref(db, 'personnel/archive/' + uid));
+        await update(ref(db, 'users/' + uid), { status: 'Подтвержден' });
+        
+        alert('Сотрудник восстановлен!');
+        navigate('personnel');
+      } catch (error) { alert('Ошибка при восстановлении: ' + error.message); }
+    };
+
+    onValue(activePersonnelRef, (snapshot) => {
+      activePersonnelData = snapshot.exists() ? snapshot.val() : {};
+      renderPersonnelLists();
+    });
+    onValue(archivePersonnelRef, (snapshot) => {
+      archivePersonnelData = snapshot.exists() ? snapshot.val() : {};
+      renderPersonnelLists();
+    });
+
+    // --- ДСП ЛОГИКА ---
+    window.toggleFouoForm = function(formId) {
+      const form = document.getElementById(formId);
+      form.style.display = form.style.display === 'block' ? 'none' : 'block';
+    };
+
+    // 1. Календарь
+    const fouoEventsRef = ref(db, 'fouo/events');
+    window.saveFouoEvent = async function() {
+      const date = document.getElementById('eventDate').value;
+      const dept = document.getElementById('eventDept').value.trim();
+      const resp = document.getElementById('eventResp').value.trim();
+      const info = document.getElementById('eventInfo').value.trim();
+      
+      if (!date || !info || !resp) { alert('Заполните обязательные поля (Дата, Инфо, Ответственный)'); return; }
+      
+      try {
+        await set(push(fouoEventsRef), { date, dept, resp, info });
+        document.getElementById('eventDate').value = '';
+        document.getElementById('eventInfo').value = '';
+        document.getElementById('eventResp').value = '';
+        toggleFouoForm('eventForm');
+      } catch (e) { alert('Ошибка: ' + e.message); }
+    };
     
+    window.deleteFouoEvent = async function(id) {
+      if (confirm('Удалить мероприятие?')) {
+        try { await remove(ref(db, 'fouo/events/' + id)); } catch (e) { alert(e.message); }
+      }
+    };
+
+    onValue(fouoEventsRef, (snapshot) => {
+      const tbody = document.getElementById('fouoEventsBody');
+      tbody.innerHTML = '';
+      if (snapshot.exists()) {
+        fouoEventsData = snapshot.val();
+        const sorted = Object.entries(fouoEventsData).sort((a,b) => new Date(a[1].date) - new Date(b[1].date));
+        sorted.forEach(([id, ev]) => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${new Date(ev.date).toLocaleDateString('ru-RU')}</td>
+              <td>${ev.dept}</td>
+              <td>${ev.resp}</td>
+              <td>${ev.info}</td>
+              <td><button class="btn-del-row" onclick="deleteFouoEvent('${id}')">×</button></td>
+            </tr>
+          `;
+        });
+      } else {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Мероприятий нет</td></tr>';
+      }
+    });
+
+    // 2. Сотрудники (ДСП)
+    const fouoEmployeesRef = ref(db, 'fouo/employees');
+
+    window.openAddEmployeeForm = function() {
+      editingEmployeeId = null;
+      document.getElementById('empName').value = '';
+      document.getElementById('empPos').value = '';
+      document.getElementById('empDept').value = '';
+      document.getElementById('empNick').value = '';
+      document.getElementById('empRep').value = '0';
+      document.getElementById('empPhone').value = '';
+      document.getElementById('employeeForm').style.display = 'block';
+      document.getElementById('employeeForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.editFouoEmployee = function(id) {
+      const emp = fouoEmployeesData[id];
+      if (!emp) return;
+      document.getElementById('empName').value = emp.name;
+      document.getElementById('empPos').value = emp.pos;
+      document.getElementById('empDept').value = emp.dept;
+      document.getElementById('empNick').value = emp.nick;
+      document.getElementById('empRep').value = emp.rep;
+      document.getElementById('empPhone').value = emp.phone;
+      editingEmployeeId = id;
+      document.getElementById('employeeForm').style.display = 'block';
+      document.getElementById('employeeForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.saveFouoEmployee = async function() {
+      const name = document.getElementById('empName').value.trim();
+      const pos = document.getElementById('empPos').value.trim();
+      const dept = document.getElementById('empDept').value.trim();
+      const nick = document.getElementById('empNick').value.trim();
+      const rep = document.getElementById('empRep').value;
+      const phone = document.getElementById('empPhone').value.trim();
+      
+      if (!name || !pos) { alert('Заполните ФИО и Должность'); return; }
+      
+      const data = { name, pos, dept, nick, rep, phone };
+      
+      try {
+        if (editingEmployeeId) {
+          await update(ref(db, 'fouo/employees/' + editingEmployeeId), data);
+          editingEmployeeId = null;
+        } else {
+          await set(push(fouoEmployeesRef), data);
+        }
+        document.getElementById('empName').value = '';
+        document.getElementById('empPos').value = '';
+        document.getElementById('empDept').value = '';
+        document.getElementById('empNick').value = '';
+        document.getElementById('empRep').value = '0';
+        document.getElementById('empPhone').value = '';
+        document.getElementById('employeeForm').style.display = 'none';
+      } catch (e) { alert('Ошибка: ' + e.message); }
+    };
+    
+    window.deleteFouoEmployee = async function(id) {
+      if (confirm('Удалить сотрудника из списка?')) {
+        try { await remove(ref(db, 'fouo/employees/' + id)); } catch (e) { alert(e.message); }
+      }
+    };
+
+    onValue(fouoEmployeesRef, (snapshot) => {
+      const tbody = document.getElementById('fouoEmployeesBody');
+      tbody.innerHTML = '';
+      if (snapshot.exists()) {
+        fouoEmployeesData = snapshot.val();
+        Object.entries(fouoEmployeesData).forEach(([id, emp]) => {
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${emp.name}</strong></td>
+              <td>${emp.pos}</td>
+              <td>${emp.dept}</td>
+              <td>${emp.nick}</td>
+              <td><span class="status-badge" style="margin:0; background: #ffeeba; color: #856404;">${emp.rep} / 3</span></td>
+              <td>${emp.phone}</td>
+              <td>
+                <button class="btn-edit-row" onclick="editFouoEmployee('${id}')">✎</button>
+                <button class="btn-del-row" onclick="deleteFouoEmployee('${id}')">×</button>
+              </td>
+            </tr>
+          `;
+        });
+      } else {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Сотрудников нет</td></tr>';
+      }
+    });
+
+    // 3. Автопарк (ДСП)
+    const fouoVehiclesRef = ref(db, 'fouo/vehicles');
+
+    window.openAddVehicleForm = function() {
+      editingVehicleId = null;
+      document.getElementById('vehDept').value = '';
+      document.getElementById('vehPos').value = '';
+      document.getElementById('vehModel').value = '';
+      document.getElementById('vehPlate').value = '';
+      document.getElementById('vehSiren').value = 'Да';
+      document.getElementById('vehicleForm').style.display = 'block';
+      document.getElementById('vehicleForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.editFouoVehicle = function(id) {
+      const veh = fouoVehiclesData[id];
+      if (!veh) return;
+      document.getElementById('vehDept').value = veh.dept;
+      document.getElementById('vehPos').value = veh.pos;
+      document.getElementById('vehModel').value = veh.model;
+      document.getElementById('vehPlate').value = veh.plate;
+      document.getElementById('vehSiren').value = veh.siren;
+      editingVehicleId = id;
+      document.getElementById('vehicleForm').style.display = 'block';
+      document.getElementById('vehicleForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.saveFouoVehicle = async function() {
+      const dept = document.getElementById('vehDept').value.trim();
+      const pos = document.getElementById('vehPos').value.trim();
+      const model = document.getElementById('vehModel').value.trim();
+      const plate = document.getElementById('vehPlate').value.trim();
+      const siren = document.getElementById('vehSiren').value;
+      
+      if (!model || !plate) { alert('Заполните Марку и Номер'); return; }
+      
+      const data = { dept, pos, model, plate, siren };
+      
+      try {
+        if (editingVehicleId) {
+          await update(ref(db, 'fouo/vehicles/' + editingVehicleId), data);
+          editingVehicleId = null;
+        } else {
+          await set(push(fouoVehiclesRef), data);
+        }
+        document.getElementById('vehDept').value = '';
+        document.getElementById('vehPos').value = '';
+        document.getElementById('vehModel').value = '';
+        document.getElementById('vehPlate').value = '';
+        document.getElementById('vehSiren').value = 'Да';
+        document.getElementById('vehicleForm').style.display = 'none';
+      } catch (e) { alert('Ошибка: ' + e.message); }
+    };
+    
+    window.deleteFouoVehicle = async function(id) {
+      if (confirm('Удалить автомобиль?')) {
+        try { await remove(ref(db, 'fouo/vehicles/' + id)); } catch (e) { alert(e.message); }
+      }
+    };
+
+    onValue(fouoVehiclesRef, (snapshot) => {
+      const tbody = document.getElementById('fouoVehiclesBody');
+      tbody.innerHTML = '';
+      if (snapshot.exists()) {
+        fouoVehiclesData = snapshot.val();
+        Object.entries(fouoVehiclesData).forEach(([id, veh]) => {
+          const sirenHtml = veh.siren === 'Да' ? '<span style="color:var(--danger); font-weight:bold;">Да</span>' : '—';
+          tbody.innerHTML += `
+            <tr>
+              <td>${veh.dept}</td>
+              <td>${veh.pos}</td>
+              <td><strong>${veh.model}</strong></td>
+              <td><span style="font-family:monospace; font-weight:bold;">${veh.plate}</span></td>
+              <td>${sirenHtml}</td>
+              <td>
+                <button class="btn-edit-row" onclick="editFouoVehicle('${id}')">✎</button>
+                <button class="btn-del-row" onclick="deleteFouoVehicle('${id}')">×</button>
+              </td>
+            </tr>
+          `;
+        });
+      } else {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Автомобилей нет</td></tr>';
+      }
+    });
+
+    window.renderFouoPermissions = function() {
+      const isAdmin = currentUser && rolesFouoAdmin.includes(currentUser.role);
+      document.getElementById('btnAddEmployee').style.display = isAdmin ? 'block' : 'none';
+      document.getElementById('btnAddVehicle').style.display = isAdmin ? 'block' : 'none';
+    };
+
+    // --- ДОКУМЕНТООБОРОТ ---
     window.updateEdoForm = function() {
       const type = document.getElementById('edoType').value;
       document.getElementById('edoRecipientGroup').style.display = (type === 'pismo') ? 'block' : 'none';
@@ -1043,6 +1577,7 @@
 
     onValue(ref(db, 'public_documents'), (snapshot) => {
       const container = document.getElementById('publicDocsContainer');
+      if (!container) return;
       container.innerHTML = '';
       if (snapshot.exists()) {
         const docs = Object.entries(snapshot.val()).sort((a,b) => b[1].date - a[1].date);
@@ -1072,242 +1607,6 @@
       if (confirm('Удалить документ с сайта?')) {
         try { await remove(ref(db, 'public_documents/' + id)); } catch (e) { alert(e.message); }
       }
-    };
-
-    // --- ДСП ЛОГИКА ---
-    window.toggleFouoForm = function(formId) {
-      const form = document.getElementById(formId);
-      form.style.display = form.style.display === 'block' ? 'none' : 'block';
-    };
-
-    // 1. Календарь
-    const fouoEventsRef = ref(db, 'fouo/events');
-    window.saveFouoEvent = async function() {
-      const date = document.getElementById('eventDate').value;
-      const dept = document.getElementById('eventDept').value.trim();
-      const resp = document.getElementById('eventResp').value.trim();
-      const info = document.getElementById('eventInfo').value.trim();
-      
-      if (!date || !info || !resp) { alert('Заполните обязательные поля (Дата, Инфо, Ответственный)'); return; }
-      
-      try {
-        await set(push(fouoEventsRef), { date, dept, resp, info });
-        document.getElementById('eventDate').value = '';
-        document.getElementById('eventInfo').value = '';
-        document.getElementById('eventResp').value = '';
-        toggleFouoForm('eventForm');
-      } catch (e) { alert('Ошибка: ' + e.message); }
-    };
-    
-    window.deleteFouoEvent = async function(id) {
-      if (confirm('Удалить мероприятие?')) {
-        try { await remove(ref(db, 'fouo/events/' + id)); } catch (e) { alert(e.message); }
-      }
-    };
-
-    onValue(fouoEventsRef, (snapshot) => {
-      const tbody = document.getElementById('fouoEventsBody');
-      tbody.innerHTML = '';
-      if (snapshot.exists()) {
-        fouoEventsData = snapshot.val();
-        const sorted = Object.entries(fouoEventsData).sort((a,b) => new Date(a[1].date) - new Date(b[1].date));
-        sorted.forEach(([id, ev]) => {
-          tbody.innerHTML += `
-            <tr>
-              <td>${new Date(ev.date).toLocaleDateString('ru-RU')}</td>
-              <td>${ev.dept}</td>
-              <td>${ev.resp}</td>
-              <td>${ev.info}</td>
-              <td><button class="btn-del-row" onclick="deleteFouoEvent('${id}')">×</button></td>
-            </tr>
-          `;
-        });
-      } else {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Мероприятий нет</td></tr>';
-      }
-    });
-
-    // 2. Сотрудники
-    const fouoEmployeesRef = ref(db, 'fouo/employees');
-
-    window.openAddEmployeeForm = function() {
-      editingEmployeeId = null;
-      document.getElementById('empName').value = '';
-      document.getElementById('empPos').value = '';
-      document.getElementById('empDept').value = '';
-      document.getElementById('empNick').value = '';
-      document.getElementById('empRep').value = '0';
-      document.getElementById('empPhone').value = '';
-      document.getElementById('employeeForm').style.display = 'block';
-      document.getElementById('employeeForm').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    window.editFouoEmployee = function(id) {
-      const emp = fouoEmployeesData[id];
-      if (!emp) return;
-      document.getElementById('empName').value = emp.name;
-      document.getElementById('empPos').value = emp.pos;
-      document.getElementById('empDept').value = emp.dept;
-      document.getElementById('empNick').value = emp.nick;
-      document.getElementById('empRep').value = emp.rep;
-      document.getElementById('empPhone').value = emp.phone;
-      editingEmployeeId = id;
-      document.getElementById('employeeForm').style.display = 'block';
-      document.getElementById('employeeForm').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    window.saveFouoEmployee = async function() {
-      const name = document.getElementById('empName').value.trim();
-      const pos = document.getElementById('empPos').value.trim();
-      const dept = document.getElementById('empDept').value.trim();
-      const nick = document.getElementById('empNick').value.trim();
-      const rep = document.getElementById('empRep').value;
-      const phone = document.getElementById('empPhone').value.trim();
-      
-      if (!name || !pos) { alert('Заполните ФИО и Должность'); return; }
-      
-      const data = { name, pos, dept, nick, rep, phone };
-      
-      try {
-        if (editingEmployeeId) {
-          await update(ref(db, 'fouo/employees/' + editingEmployeeId), data);
-          editingEmployeeId = null;
-        } else {
-          await set(push(fouoEmployeesRef), data);
-        }
-        document.getElementById('empName').value = '';
-        document.getElementById('empPos').value = '';
-        document.getElementById('empDept').value = '';
-        document.getElementById('empNick').value = '';
-        document.getElementById('empRep').value = '0';
-        document.getElementById('empPhone').value = '';
-        document.getElementById('employeeForm').style.display = 'none';
-      } catch (e) { alert('Ошибка: ' + e.message); }
-    };
-    
-    window.deleteFouoEmployee = async function(id) {
-      if (confirm('Удалить сотрудника из списка?')) {
-        try { await remove(ref(db, 'fouo/employees/' + id)); } catch (e) { alert(e.message); }
-      }
-    };
-
-    onValue(fouoEmployeesRef, (snapshot) => {
-      const tbody = document.getElementById('fouoEmployeesBody');
-      tbody.innerHTML = '';
-      if (snapshot.exists()) {
-        fouoEmployeesData = snapshot.val();
-        Object.entries(fouoEmployeesData).forEach(([id, emp]) => {
-          tbody.innerHTML += `
-            <tr>
-              <td><strong>${emp.name}</strong></td>
-              <td>${emp.pos}</td>
-              <td>${emp.dept}</td>
-              <td>${emp.nick}</td>
-              <td><span class="status-badge" style="margin:0; background: #ffeeba; color: #856404;">${emp.rep} / 3</span></td>
-              <td>${emp.phone}</td>
-              <td>
-                <button class="btn-edit-row" onclick="editFouoEmployee('${id}')">✎</button>
-                <button class="btn-del-row" onclick="deleteFouoEmployee('${id}')">×</button>
-              </td>
-            </tr>
-          `;
-        });
-      } else {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Сотрудников нет</td></tr>';
-      }
-    });
-
-    // 3. Автопарк
-    const fouoVehiclesRef = ref(db, 'fouo/vehicles');
-
-    window.openAddVehicleForm = function() {
-      editingVehicleId = null;
-      document.getElementById('vehDept').value = '';
-      document.getElementById('vehPos').value = '';
-      document.getElementById('vehModel').value = '';
-      document.getElementById('vehPlate').value = '';
-      document.getElementById('vehSiren').value = 'Да';
-      document.getElementById('vehicleForm').style.display = 'block';
-      document.getElementById('vehicleForm').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    window.editFouoVehicle = function(id) {
-      const veh = fouoVehiclesData[id];
-      if (!veh) return;
-      document.getElementById('vehDept').value = veh.dept;
-      document.getElementById('vehPos').value = veh.pos;
-      document.getElementById('vehModel').value = veh.model;
-      document.getElementById('vehPlate').value = veh.plate;
-      document.getElementById('vehSiren').value = veh.siren;
-      editingVehicleId = id;
-      document.getElementById('vehicleForm').style.display = 'block';
-      document.getElementById('vehicleForm').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    window.saveFouoVehicle = async function() {
-      const dept = document.getElementById('vehDept').value.trim();
-      const pos = document.getElementById('vehPos').value.trim();
-      const model = document.getElementById('vehModel').value.trim();
-      const plate = document.getElementById('vehPlate').value.trim();
-      const siren = document.getElementById('vehSiren').value;
-      
-      if (!model || !plate) { alert('Заполните Марку и Номер'); return; }
-      
-      const data = { dept, pos, model, plate, siren };
-      
-      try {
-        if (editingVehicleId) {
-          await update(ref(db, 'fouo/vehicles/' + editingVehicleId), data);
-          editingVehicleId = null;
-        } else {
-          await set(push(fouoVehiclesRef), data);
-        }
-        document.getElementById('vehDept').value = '';
-        document.getElementById('vehPos').value = '';
-        document.getElementById('vehModel').value = '';
-        document.getElementById('vehPlate').value = '';
-        document.getElementById('vehSiren').value = 'Да';
-        document.getElementById('vehicleForm').style.display = 'none';
-      } catch (e) { alert('Ошибка: ' + e.message); }
-    };
-    
-    window.deleteFouoVehicle = async function(id) {
-      if (confirm('Удалить автомобиль?')) {
-        try { await remove(ref(db, 'fouo/vehicles/' + id)); } catch (e) { alert(e.message); }
-      }
-    };
-
-    onValue(fouoVehiclesRef, (snapshot) => {
-      const tbody = document.getElementById('fouoVehiclesBody');
-      tbody.innerHTML = '';
-      if (snapshot.exists()) {
-        fouoVehiclesData = snapshot.val();
-        Object.entries(fouoVehiclesData).forEach(([id, veh]) => {
-          const sirenHtml = veh.siren === 'Да' ? '<span style="color:var(--danger); font-weight:bold;">Да</span>' : '—';
-          tbody.innerHTML += `
-            <tr>
-              <td>${veh.dept}</td>
-              <td>${veh.pos}</td>
-              <td><strong>${veh.model}</strong></td>
-              <td><span style="font-family:monospace; font-weight:bold;">${veh.plate}</span></td>
-              <td>${sirenHtml}</td>
-              <td>
-                <button class="btn-edit-row" onclick="editFouoVehicle('${id}')">✎</button>
-                <button class="btn-del-row" onclick="deleteFouoVehicle('${id}')">×</button>
-              </td>
-            </tr>
-          `;
-        });
-      } else {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Автомобилей нет</td></tr>';
-      }
-    });
-
-    // Управление доступом к кнопкам ДСП
-    window.renderFouoPermissions = function() {
-      const isAdmin = currentUser && rolesFouoAdmin.includes(currentUser.role);
-      document.getElementById('btnAddEmployee').style.display = isAdmin ? 'block' : 'none';
-      document.getElementById('btnAddVehicle').style.display = isAdmin ? 'block' : 'none';
     };
 
     // --- РОУТИНГ ---
@@ -1352,6 +1651,9 @@
 
       if (route === 'admin') renderAdminPanel();
       if (route === 'fouo') renderFouoPermissions();
+      
+      // Восстановленная логика для кадрового учета
+      if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
 
       if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
       window.scrollTo({ top: 0, behavior: 'smooth' });

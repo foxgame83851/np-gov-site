@@ -985,7 +985,6 @@
 
   <script type="module">
     window.onerror = function(msg, url, line) { alert("ОШИБКА:\n" + msg + "\nСтрока: " + line); return false; };
-    import { renderLegislature } from './legislature.js';
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, set, get, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -3049,8 +3048,6 @@
       if (route === 'cabinet' && !currentUser) route = 'login';
       if (route === 'admin' && (!currentUser || currentUser.role !== 'admin')) { alert('Доступ запрещен.'); route = 'home'; }
       if ((route === 'personnel' || route === 'personnel-view') && (!currentUser || !rolesAllowedPersonnel.includes(currentUser.role))) { alert('Доступ к личным делам запрещен.'); route = 'home'; }
-      if (route === 'legislature') renderLegislature(); 
-      if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
       
       if (route === 'fouo' && (!currentUser || currentUser.role === 'user')) {
         alert('Доступ запрещен. Раздел только для госслужащих.');
@@ -3061,12 +3058,15 @@
         route = 'home';
       }
 
+      // Скрываем все страницы и показываем нужную
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       const target = document.getElementById('page-' + route);
       if (target) target.classList.add('active');
 
+      // Обновляем активную ссылку в меню
       document.querySelectorAll('#navMenu a').forEach(a => { a.classList.toggle('active', a.dataset.route === route); });
 
+      // Специфическая логика для разных страниц
       if (route === 'cabinet' && currentUser) {
         document.getElementById('cabinetName').textContent = currentUser.name;
         document.getElementById('cabinetEmail').textContent = currentUser.email;
@@ -3091,13 +3091,16 @@
       }
 
       if (route === 'admin') renderAdminPanel();
+      
       if (route === 'fouo') { 
           loadUsersForSelect();
           renderFouoPermissions(); 
           renderFouoSyncEmployees(); 
           renderFouoEvents();
       }
+      
       if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
+      
       if (route === 'edo') { 
           if (canCreateEdo(currentUser)) {
              document.getElementById('tabEdoCreate').style.display = 'inline-block';
@@ -3110,15 +3113,32 @@
           updateEdoForm();
           renderEdoArchive();
       }
+
       if (route === 'news') updateNewsCreatorVisibility();
+      
       if (route === 'home' || route === 'governor' || route === 'government' || route === 'deputy-kolesnikov' || route === 'deputy-pokrovsky') {
           renderOrgStructure();
       }
 
+      // ВОТ ЗДЕСЬ БЕЗОПАСНО ВСТАВЛЕН МОДУЛЬ ЗАКСОБРАНИЯ
+      if (route === 'legislature') {
+          import('./legislature.js')
+            .then(module => {
+                module.renderLegislature();
+            })
+            .catch(err => {
+                console.error('Ошибка загрузки модуля Заксобрания:', err);
+                const container = document.getElementById('page-legislature');
+                if (container) {
+                    container.innerHTML = '<h2 class="section-title">Законодательное Собрание</h2><p style="color: red;">Раздел находится в разработке (модуль legislature.js не найден или содержит ошибку).</p>';
+                }
+            });
+      }
+
+      // И только в самом конце меняем URL и скроллим наверх
       if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
     document.querySelectorAll('#navMenu a').forEach(a => {
       a.addEventListener('click', (e) => { e.preventDefault(); navigate(a.dataset.route); });
     });

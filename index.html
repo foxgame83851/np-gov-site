@@ -3133,7 +3133,7 @@
       if (route === 'legislature') {
           import('./legislature.js')
             .then(module => {
-                module.renderLegislature();
+            module.renderLegislature(currentUser);
             })
             .catch(err => {
                 console.error('Ошибка загрузки модуля Заксобрания:', err);

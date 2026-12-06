@@ -26,21 +26,14 @@ let legisSessionsData = {};
 let legisDocumentsData = {};
 let legisHistoryData = {};
 
-// Состояние текущего заседания
 let meetingData = { 
-  status: 'idle', // idle, active, voting
-  topic: '', 
-  protocol: '',
-  attendance: {}, 
-  agenda: {}, 
-  currentBill: '', 
-  votes: {}, 
-  processedBills: {} 
+  status: 'idle', topic: '', protocol: '', attendance: {}, agenda: {}, currentBill: '', votes: {}, processedBills: {} 
 };
 
 let editingCommitteeId = null;
-let viewingArchiveMode = false; // Флаг: показываем ли мы список архива
-let editingArchiveId = null; // ID заседания, которое редактируем
+let viewingArchiveMode = false;
+let editingArchiveId = null;
+let currentDocTypeUI = 'letter'; // 'letter' или 'bill'
 
 function canManageLegislature() {
   if (!currentUser) return false;
@@ -92,10 +85,7 @@ export function renderLegislature(user) {
     `;
     container.dataset.rendered = 'true';
 
-    // Слушатель пользователей (для вывода ФИО в архиве)
-    onValue(ref(db, 'users'), snap => {
-      allUsersData = snap.exists() ? snap.val() : {};
-    });
+    onValue(ref(db, 'users'), snap => { allUsersData = snap.exists() ? snap.val() : {}; });
 
     onValue(ref(db, 'legislature/chairman'), snap => {
       legisChairmanData = snap.exists() ? snap.val() : { name: 'Не назначен', position: 'Председатель ЗС', initials: 'ЗС', bio: 'Информация отсутствует', awards: '' };
@@ -132,14 +122,9 @@ export function renderLegislature(user) {
       if (snap.exists()) {
         const data = snap.val();
         meetingData = { 
-          status: data.status || 'idle', 
-          topic: data.topic || '', 
-          protocol: data.protocol || '',
-          attendance: data.attendance || {}, 
-          agenda: data.agenda || {}, 
-          currentBill: data.currentBill || '', 
-          votes: data.votes || {}, 
-          processedBills: data.processedBills || {} 
+          status: data.status || 'idle', topic: data.topic || '', protocol: data.protocol || '',
+          attendance: data.attendance || {}, agenda: data.agenda || {}, 
+          currentBill: data.currentBill || '', votes: data.votes || {}, processedBills: data.processedBills || {} 
         };
       } else {
         meetingData = { status: 'idle', topic: '', protocol: '', attendance: {}, agenda: {}, currentBill: '', votes: {}, processedBills: {} };
@@ -196,7 +181,6 @@ function renderLegisDeputies() {
   const el = document.getElementById('legisSection-deputies');
   if (!el) return;
   let html = '<p style="color: var(--text-gray); margin-bottom: 20px;">Список депутатов Законодательного Собрания.</p><div class="staff-grid">';
-  
   let hasData = false;
   for (const id in legisDeputiesData) {
     hasData = true;
@@ -220,7 +204,6 @@ function renderLegisCommittees() {
   const el = document.getElementById('legisSection-committees');
   if (!el) return;
   let html = '<p style="color: var(--text-gray); margin-bottom: 20px;">Список комитетов и их состав.</p>';
-  
   let hasData = false;
   for (const id in legisCommitteesData) {
     hasData = true;
@@ -253,13 +236,7 @@ function renderLegisSessions() {
     html += '<tr><td colspan="3" style="text-align:center;">Заседаний нет</td></tr>';
   } else {
     sorted.forEach(([id, s]) => {
-      html += `
-        <tr>
-          <td>${new Date(s.date).toLocaleDateString('ru-RU')}</td>
-          <td>${s.topic}</td>
-          <td><span style="color:var(--primary-blue); font-weight:bold;">${s.status || 'Запланировано'}</span></td>
-        </tr>
-      `;
+      html += `<tr><td>${new Date(s.date).toLocaleDateString('ru-RU')}</td><td>${s.topic}</td><td><span style="color:var(--primary-blue); font-weight:bold;">${s.status || 'Запланировано'}</span></td></tr>`;
     });
   }
   html += '</tbody></table></div>';
@@ -271,6 +248,7 @@ function renderLegisCabinet() {
   const el = document.getElementById('legisSection-cabinet');
   if (!el) return;
 
+  // Мои документы
   let docsHtml = '';
   const myDocs = Object.entries(legisDocumentsData)
     .filter(([id, doc]) => doc.authorUid === currentUser.uid)
@@ -295,27 +273,43 @@ function renderLegisCabinet() {
     docsHtml = '<p style="color: var(--text-gray);">Вы еще не создавали документов.</p>';
   }
 
+  // Поступившие законопроекты (для Председателя/Админа)
+  let incomingBillsHtml = '';
+  if (canManageLegislature()) {
+    const bills = Object.entries(legisDocumentsData)
+      .filter(([id, doc]) => doc.type === 'Законопроект')
+      .sort((a,b) => b[1].date - a[1].date);
+      
+    if (bills.length > 0) {
+      incomingBillsHtml = '<div style="margin-top: 30px; border-top: 2px dashed #ccc; padding-top: 20px;">';
+      incomingBillsHtml += '<h3 style="color: var(--danger); margin-bottom: 15px;">Поступившие законопроекты</h3>';
+      bills.forEach(([id, doc]) => {
+        const dateStr = new Date(doc.date).toLocaleDateString('ru-RU');
+        incomingBillsHtml += `
+          <div class="file-card" style="margin-bottom: 10px; border-left-color: var(--danger);">
+            <div class="file-card-info">
+              <h4>${doc.title}</h4>
+              <p>Автор: ${doc.author} • от ${dateStr}</p>
+            </div>
+            <div class="file-actions">
+              <button class="btn-view" onclick="window.openLegisDocModal('${id}')">Смотреть</button>
+            </div>
+          </div>
+        `;
+      });
+      incomingBillsHtml += '</div>';
+    }
+  }
+
+  // История заседаний
   let historyHtml = '';
   const myHistory = Object.entries(legisHistoryData)
     .filter(([id, meet]) => meet.attendance && meet.attendance[currentUser.uid])
     .sort((a,b) => b[1].date - a[1].date);
-
   if (myHistory.length > 0) {
-    historyHtml = `
-      <table class="admin-table">
-        <thead><tr><th>Дата</th><th>Тема заседания</th><th>Рассмотрено вопросов</th></tr></thead>
-        <tbody>
-    `;
+    historyHtml = `<table class="admin-table"><thead><tr><th>Дата</th><th>Тема заседания</th></tr></thead><tbody>`;
     myHistory.forEach(([id, meet]) => {
-      const dateStr = new Date(meet.date).toLocaleDateString('ru-RU');
-      const billsCount = Object.keys(meet.processedBills || {}).length;
-      historyHtml += `
-        <tr>
-          <td>${dateStr}</td>
-          <td>${meet.topic}</td>
-          <td>${billsCount}</td>
-        </tr>
-      `;
+      historyHtml += `<tr><td>${new Date(meet.date).toLocaleDateString('ru-RU')}</td><td>${meet.topic}</td></tr>`;
     });
     historyHtml += `</tbody></table>`;
   } else {
@@ -324,43 +318,68 @@ function renderLegisCabinet() {
 
   el.innerHTML = `
     <div class="personnel-layout">
+      <!-- Форма создания -->
       <div class="card" style="border-top-color: var(--success);">
-        <h3>Создать документ</h3>
-        <div class="form-group" style="margin-top: 15px;">
-          <label>Тип документа</label>
-          <select id="legisDocType">
-            <option value="Письмо (запрос)">Письмо (запрос)</option>
-            <option value="Предложение">Предложение</option>
-            <option value="Законопроект">Законопроект</option>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+          <h3 style="margin:0;">Создать документ</h3>
+          <select id="docTypeSwitcher" onchange="window.switchDocTypeUI(this.value)" style="width:auto; padding:8px;">
+            <option value="letter">✉ Письмо (запрос)</option>
+            <option value="bill">⚖ Законопроект</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>Кому адресовано (для писем/запросов)</label>
-          <input type="text" id="legisDocRecipient" placeholder="В Правительство Нижегородской области">
+
+        <!-- Форма Письма -->
+        <div id="form-letter" style="display: block;">
+          <div class="form-group">
+            <label>Кому адресовано</label>
+            <input type="text" id="legisDocRecipient" placeholder="В Правительство Нижегородской области">
+          </div>
+          <div class="form-group">
+            <label>Дата</label>
+            <input type="text" id="legisDocDate" value="${new Date().toLocaleDateString('ru-RU')}">
+          </div>
+          <div class="form-group">
+            <label>Исходящий номер</label>
+            <input type="text" id="legisDocNumber" placeholder="105">
+          </div>
+          <div class="form-group">
+            <label>Заголовок</label>
+            <input type="text" id="legisDocTitle" placeholder="О предоставлении информации...">
+          </div>
+          <div class="form-group">
+            <label>Текст</label>
+            <textarea id="legisDocBody" rows="6" placeholder="Правительством Нижегородской области..."></textarea>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Дата</label>
-          <input type="text" id="legisDocDate" value="${new Date().toLocaleDateString('ru-RU')}">
+
+        <!-- Форма Законопроекта -->
+        <div id="form-bill" style="display: none;">
+          <div class="form-group">
+            <label>Название законопроекта (Заголовок)</label>
+            <input type="text" id="billTitle" placeholder="О внесении изменений в Закон Нижегородской области...">
+          </div>
+          <div class="form-group">
+            <label>Текст Закона (Статьи)</label>
+            <textarea id="billText" rows="6" placeholder="Статья 1. Внести в Закон...&#10;Статья 2. Настоящий Закон вступает в силу..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Пояснительная записка</label>
+            <textarea id="billNote" rows="5" placeholder="Подготовка проекта закона обусловлена необходимостью..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Финансово-экономическое обоснование</label>
+            <textarea id="billFin" rows="5" placeholder="Реализация проекта закона не потребует дополнительных расходов..."></textarea>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Исходящий номер</label>
-          <input type="text" id="legisDocNumber" placeholder="105">
-        </div>
-        <div class="form-group">
-          <label>Заголовок (кратко о чем)</label>
-          <input type="text" id="legisDocTitle" placeholder="О предоставлении информации...">
-        </div>
-        <div class="form-group">
-          <label>Текст документа</label>
-          <textarea id="legisDocBody" rows="8" placeholder="Правительством Нижегородской области в июле 2022 года..."></textarea>
-        </div>
+
         <button class="auth-submit" onclick="window.previewLegisDoc()" style="margin-bottom: 10px;">Сформировать бланк</button>
         <button class="auth-submit" id="btnPublishLegisDoc" onclick="window.publishLegisDoc()" style="background: var(--success); display: none;">Опубликовать</button>
       </div>
 
+      <!-- Правая колонка: Предпросмотр и списки -->
       <div>
-        <div class="a4-wrapper" style="margin-bottom: 20px;">
-          <div class="a4-page" id="legisDocPreview" style="font-family: 'Times New Roman', Times, serif; padding: 20mm; font-size: 14pt; color: #000; background: white;">
+        <div class="a4-wrapper" style="margin-bottom: 20px; background: #555; overflow-x: auto;">
+          <div class="a4-page" id="legisDocPreview" style="font-family: 'Times New Roman', Times, serif; padding: 20mm; font-size: 14pt; color: #000; background: white; min-width: 210mm;">
             <div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif; font-size: 12pt;">
               Заполните форму и нажмите «Сформировать бланк»
             </div>
@@ -370,6 +389,8 @@ function renderLegisCabinet() {
         <h3 style="margin-bottom: 15px; color: var(--primary-blue);">Мои документы</h3>
         ${docsHtml}
 
+        ${incomingBillsHtml}
+
         <h3 style="margin: 30px 0 15px 0; color: var(--primary-blue);">История заседаний (где я был)</h3>
         <div class="admin-table-wrapper">${historyHtml}</div>
       </div>
@@ -377,61 +398,157 @@ function renderLegisCabinet() {
   `;
 }
 
+window.switchDocTypeUI = function(type) {
+  currentDocTypeUI = type;
+  document.getElementById('form-letter').style.display = type === 'letter' ? 'block' : 'none';
+  document.getElementById('form-bill').style.display = type === 'bill' ? 'block' : 'none';
+  document.getElementById('legisDocPreview').innerHTML = '<div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif; font-size: 12pt;">Заполните форму и нажмите «Сформировать бланк»</div>';
+  document.getElementById('btnPublishLegisDoc').style.display = 'none';
+};
+
+// Генерация бланка
 window.previewLegisDoc = function() {
-  const type = document.getElementById('legisDocType').value;
-  const recipient = document.getElementById('legisDocRecipient').value;
-  const dateInput = document.getElementById('legisDocDate').value;
-  const number = document.getElementById('legisDocNumber').value || '___';
-  const title = document.getElementById('legisDocTitle').value;
-  const body = document.getElementById('legisDocBody').value;
+  const epBlock = currentUser.signature ? `
+    <div class="ep-block" style="border: 2px solid #000; border-radius: 6px; padding: 8px; font-family: Arial, sans-serif; font-size: 8pt; background: #fff; color: #000; display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: 20px;">
+      <div class="ep-header" style="display:flex; align-items:center; gap:10px;">
+        <div class="ep-icon" style="width:40px; height:40px; display:flex; align-items:center; justify-content:center;"><img src="logo.png" style="max-height:100%; max-width:100%; filter: grayscale(100%) contrast(200%);"></div>
+        <div class="ep-text-top" style="font-size: 7pt; line-height: 1.1;">Подлинник электронного документа, подписанного ЭП,<br>хранится в системе электронного документооборота</div>
+      </div>
+      <div class="ep-black-bar" style="background: #000; color: #fff; text-align: center; padding: 2px; font-weight: bold; font-size: 7.5pt; letter-spacing: 1px; margin: 2px 0;">СВЕДЕНИЯ О СЕРТИФИКАТЕ ЭП</div>
+      <div class="ep-details" style="font-size: 7pt; line-height: 1.2;">
+        <strong>Сертификат:</strong> ${currentUser.signature.certId}<br>
+        <strong>Кому выдан:</strong> ${currentUser.signature.owner}<br>
+        <strong>Действителен:</strong> с ${currentUser.signature.validFrom} до ${currentUser.signature.validTo}
+      </div>
+    </div>
+  ` : '<p style="font-size:10pt; color:red;">(У вас не создана ЭП)</p>';
 
-  if (!title || !body) { alert('Заполните заголовок и текст'); return; }
+  if (currentDocTypeUI === 'letter') {
+    const recipient = document.getElementById('legisDocRecipient').value;
+    const dateInput = document.getElementById('legisDocDate').value;
+    const number = document.getElementById('legisDocNumber').value || '___';
+    const title = document.getElementById('legisDocTitle').value;
+    const body = document.getElementById('legisDocBody').value;
 
-  let nameHtml = currentUser.name.trim();
-  const parts = nameHtml.split(/\s+/);
-  if (parts.length >= 3) nameHtml = `${parts[0]} ${parts[1][0]}.${parts[2][0]}.`;
-  else if (parts.length === 2) nameHtml = `${parts[0]} ${parts[1][0]}.`;
+    if (!title || !body) { alert('Заполните заголовок и текст'); return; }
 
-  const bodyHtml = body.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
+    let sigTitle = "Депутат";
+    if (currentUser.position === 'Председатель') sigTitle = "Председатель";
+    else if (currentUser.position === 'Заместитель председателя') sigTitle = "Заместитель Председателя";
 
-  let recipientHtml = recipient ? `<div style="text-align: right; width: 50%; font-size: 12pt;">${recipient.replace(/\n/g, '<br>')}</div>` : '<div></div>';
-  let metaHtml = '';
-  
-  if (type === 'Письмо (запрос)') {
-     metaHtml = `<div style="display:flex; justify-content:space-between; margin: 20px 0; font-size: 12pt;"><div>${dateInput} № ${number}</div><div>На № _______ от _________</div></div>`;
-  } else {
-     metaHtml = `<div style="margin: 20px 0; font-size: 12pt;"><strong>${type}:</strong> ${title}</div>`;
+    let nameHtml = currentUser.name.trim();
+    const parts = nameHtml.split(/\s+/);
+    if (parts.length >= 3) nameHtml = `${parts[0]} ${parts[1][0]}.${parts[2][0]}.`;
+    else if (parts.length === 2) nameHtml = `${parts[0]} ${parts[1][0]}.`;
+
+    const bodyHtml = body.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
+    let recipientHtml = recipient ? `<div style="text-align: right; width: 50%; font-size: 12pt;">${recipient.replace(/\n/g, '<br>')}</div>` : '<div></div>';
+
+    const html = `
+      <div style="text-align: center; margin-bottom: 20px;">
+        <img src="coat.png" style="height: 80px; margin-bottom: 10px;"><br>
+        <div style="font-size: 12pt; font-weight: bold;">ЗАКОНОДАТЕЛЬНОЕ СОБРАНИЕ НИЖЕГОРОДСКОЙ ОБЛАСТИ</div>
+        <div style="font-size: 10pt; font-weight: bold; margin-bottom: 15px;">ТРЕТЬЕГО СОЗЫВА</div>
+        <div style="font-size: 16pt; font-weight: bold; margin-bottom: 5px;">${sigTitle.toUpperCase()}<br>ЗАКОНОДАТЕЛЬНОГО СОБРАНИЯ</div>
+        <div style="font-size: 14pt; font-weight: bold;">${currentUser.name}</div>
+      </div>
+      <hr style="border-top: 2px solid #000; margin-bottom: 15px;">
+      <div style="display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 20px;">
+        <div>Кремль, корп. 2, Нижний Новгород, 603082<br>тел.: (831) 419-60-60, 419-38-25 (факс)</div>
+        ${recipientHtml}
+      </div>
+      <div style="display:flex; justify-content:space-between; margin: 20px 0; font-size: 12pt;">
+        <div>${dateInput} № ${number}</div>
+        <div>На № _______ от _________</div>
+      </div>
+      <div style="font-size: 14pt; line-height: 1.5;">${bodyHtml}</div>
+      <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end;">
+        <div style="font-size: 12pt; line-height: 1.2;">С уважением,<br>${sigTitle} Законодательного Собрания<br>Нижегородской области</div>
+        <div style="font-size: 12pt; font-weight: bold;">${nameHtml}</div>
+      </div>
+      ${epBlock}
+      <div style="position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; font-family: Arial, sans-serif;">Отношения к реальной жизни не имеет.</div>
+    `;
+    document.getElementById('legisDocPreview').innerHTML = html;
+    document.getElementById('btnPublishLegisDoc').style.display = 'block';
+  } 
+  else {
+    // Законопроект
+    const title = document.getElementById('billTitle').value;
+    const text = document.getElementById('billText').value;
+    const note = document.getElementById('billNote').value;
+    const fin = document.getElementById('billFin').value;
+
+    if (!title || !text || !note || !fin) { alert('Заполните все поля законопроекта'); return; }
+
+    const formattedText = text.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
+    const formattedNote = note.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
+    const formattedFin = fin.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
+
+    const html = `
+      <!-- СТРАНИЦА 1: ЗАКОН -->
+      <div class="a4-page" style="page-break-after: always; position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white;">
+        <div style="text-align: right; font-size: 11pt; line-height: 1.2; margin-bottom: 50px;">
+          Внесен Губернатором области<br>Проект № ____
+        </div>
+        <div style="text-align: center; margin-bottom: 20px;">
+          <div style="font-size: 14pt; font-weight: bold; letter-spacing: 1px;">НИЖЕГОРОДСКАЯ ОБЛАСТЬ</div>
+          <div style="font-size: 24pt; font-weight: bold; letter-spacing: 5px; margin: 15px 0;">З А К О Н</div>
+          <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase; margin-bottom: 30px;">${title}</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size: 12pt; margin-bottom: 40px; padding: 0 10%;">
+          <div>Принят Законодательным Собранием</div>
+          <div>«___» _________ 2026 года</div>
+        </div>
+        <div style="font-size: 14pt; line-height: 1.5; text-align: justify; flex-grow: 1;">
+          ${formattedText}
+        </div>
+        <div style="margin-top: 60px; display: flex; justify-content: space-between; align-items: flex-end;">
+          <div style="font-size: 12pt; line-height: 1.2;">Губернатор<br>Нижегородской области</div>
+          <div style="font-size: 12pt; font-weight: bold;">И.В. Шаповал</div>
+        </div>
+        <div style="margin-top: 30px; font-size: 12pt;">Нижний Новгород<br>«___» _________ 2026 года<br>№ ____</div>
+      </div>
+
+      <!-- СТРАНИЦА 2: ПОЯСНИТЕЛЬНАЯ ЗАПИСКА -->
+      <div class="a4-page" style="page-break-after: always; position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white;">
+        <div style="text-align: center; margin-bottom: 30px;">
+          <div style="font-size: 14pt; font-weight: bold; margin-bottom: 20px;">ПОЯСНИТЕЛЬНАЯ ЗАПИСКА</div>
+          <div style="font-size: 12pt;">к проекту закона Нижегородской области «${title}»</div>
+        </div>
+        <div style="font-size: 14pt; line-height: 1.5; text-align: justify;">
+          ${formattedNote}
+        </div>
+      </div>
+
+      <!-- СТРАНИЦА 3: ФИНАНСОВО-ЭКОНОМИЧЕСКОЕ ОБОСНОВАНИЕ -->
+      <div class="a4-page" style="position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white;">
+        <div style="text-align: center; margin-bottom: 30px;">
+          <div style="font-size: 14pt; font-weight: bold; margin-bottom: 20px;">ФИНАНСОВО-ЭКОНОМИЧЕСКОЕ ОБОСНОВАНИЕ</div>
+          <div style="font-size: 12pt;">проекта закона Нижегородской области «${title}»</div>
+        </div>
+        <div style="font-size: 14pt; line-height: 1.5; text-align: justify;">
+          ${formattedFin}
+        </div>
+      </div>
+    `;
+    document.getElementById('legisDocPreview').innerHTML = html;
+    document.getElementById('btnPublishLegisDoc').style.display = 'block';
   }
-
-  const html = `
-    <div style="text-align: center; margin-bottom: 20px;">
-      <img src="coat.png" style="height: 80px; margin-bottom: 10px;"><br>
-      <div style="font-size: 12pt; font-weight: bold;">ЗАКОНОДАТЕЛЬНОЕ СОБРАНИЕ НИЖЕГОРОДСКОЙ ОБЛАСТИ</div>
-      <div style="font-size: 10pt; font-weight: bold; margin-bottom: 15px;">СЕДЬМОГО СОЗЫВА</div>
-      <div style="font-size: 16pt; font-weight: bold; margin-bottom: 5px;">ДЕПУТАТ<br>ЗАКОНОДАТЕЛЬНОГО СОБРАНИЯ</div>
-      <div style="font-size: 14pt; font-weight: bold;">${currentUser.name}</div>
-    </div>
-    <hr style="border-top: 2px solid #000; margin-bottom: 15px;">
-    <div style="display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 20px;">
-      <div>Кремль, корп. 2, Нижний Новгород, 603082<br>тел.: (831) 419-60-60, 419-38-25 (факс)</div>
-      ${recipientHtml}
-    </div>
-    ${metaHtml}
-    <div style="font-size: 14pt; line-height: 1.5;">${bodyHtml}</div>
-    <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end;">
-      <div style="font-size: 12pt; line-height: 1.2;">С уважением,<br>Депутат Законодательного Собрания<br>Нижегородской области</div>
-      <div style="font-size: 12pt; font-weight: bold;">${nameHtml}</div>
-    </div>
-    <div style="position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; font-family: Arial, sans-serif;">Отношения к реальной жизни не имеет.</div>
-  `;
-
-  document.getElementById('legisDocPreview').innerHTML = html;
-  document.getElementById('btnPublishLegisDoc').style.display = 'block';
 };
 
 window.publishLegisDoc = async function() {
-  const type = document.getElementById('legisDocType').value;
-  const title = document.getElementById('legisDocTitle').value;
+  let title = '';
+  let type = '';
+  
+  if (currentDocTypeUI === 'letter') {
+    type = 'Письмо (запрос)';
+    title = document.getElementById('legisDocTitle').value;
+  } else {
+    type = 'Законопроект';
+    title = document.getElementById('billTitle').value;
+  }
+  
   const htmlContent = document.getElementById('legisDocPreview').innerHTML;
 
   try {
@@ -445,8 +562,6 @@ window.publishLegisDoc = async function() {
     });
     alert('Документ успешно опубликован!');
     document.getElementById('btnPublishLegisDoc').style.display = 'none';
-    document.getElementById('legisDocTitle').value = '';
-    document.getElementById('legisDocBody').value = '';
     document.getElementById('legisDocPreview').innerHTML = '<div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif; font-size: 12pt;">Заполните форму и нажмите «Сформировать бланк»</div>';
   } catch(e) { alert('Ошибка: ' + e.message); }
 };
@@ -461,11 +576,13 @@ window.openLegisDocModal = function(id) {
     modal.id = 'legisDocModal';
     modal.className = 'doc-modal-overlay';
     modal.style.display = 'none';
+    modal.style.cssText = 'display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: flex-start; padding: 40px 20px; overflow-y: auto;';
+    
     modal.innerHTML = `
-      <div class="doc-modal-content">
-        <button class="btn-close-modal" onclick="document.getElementById('legisDocModal').style.display='none'">✖</button>
-        <div class="a4-page" id="legisDocModalContent"></div>
-        <button class="btn-download-modal" onclick="window.downloadLegisDoc()">Скачать в JPG</button>
+      <div class="doc-modal-content" style="position:relative; background:#ccc; padding:20px; border-radius:8px; display:flex; flex-direction:column; align-items:center;">
+        <button class="btn-close-modal" style="position:absolute; top:-15px; right:-15px; background:var(--danger); color:#fff; border:none; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; font-weight:bold; box-shadow:0 2px 5px rgba(0,0,0,0.3); z-index:10000;" onclick="document.getElementById('legisDocModal').style.display='none'">✖</button>
+        <div class="a4-page" id="legisDocModalContent" style="background:white; padding:20mm; font-family:'Times New Roman', serif; font-size:14pt; color:#000; box-shadow:0 5px 15px rgba(0,0,0,0.3);"></div>
+        <button class="btn-download-modal" style="margin-top:15px; background:var(--accent-blue); color:#fff; border:none; padding:10px 20px; border-radius:4px; font-size:15px; font-weight:bold; cursor:pointer;" onclick="window.downloadLegisDoc()">Скачать в JPG</button>
       </div>
     `;
     document.body.appendChild(modal);
@@ -486,26 +603,22 @@ window.downloadLegisDoc = function() {
 };
 
 // --- ЗАСЕДАНИЕ ЗСНО ---
-
 function renderLegisMeeting() {
   const el = document.getElementById('legisSection-meeting');
   if (!el) return;
 
   const isChairman = canManageLegislature();
   
-  // Если мы в режиме просмотра архива
   if (viewingArchiveMode) {
     renderMeetingArchive();
     return;
   }
 
-  // Если идет редактирование из архива
   if (editingArchiveId) {
     renderEditArchiveForm();
     return;
   }
 
-  // Статус IDLE
   if (meetingData.status === 'idle') {
     el.innerHTML = `
       <div class="grid-3">
@@ -529,7 +642,6 @@ function renderLegisMeeting() {
     return;
   }
 
-  // --- АКТИВНОЕ ЗАСЕДАНИЕ ---
   const isPresent = meetingData.attendance && meetingData.attendance[currentUser.uid];
   const myVote = meetingData.votes && meetingData.votes[currentUser.uid];
   
@@ -603,15 +715,7 @@ function renderLegisMeeting() {
     processedHtml += '<div class="card" style="margin-top: 20px;"><h4>Рассмотренные вопросы:</h4><div class="admin-table-wrapper" style="margin-top:10px;"><table class="admin-table"><thead><tr><th>Вопрос</th><th>За</th><th>Против</th><th>Воздерж.</th><th>Результат</th></tr></thead><tbody>';
     for (const [id, bill] of Object.entries(meetingData.processedBills)) {
       const resColor = bill.result === 'Принят' ? 'var(--success)' : 'var(--danger)';
-      processedHtml += `
-        <tr>
-          <td><strong>${bill.text}</strong></td>
-          <td>${bill.for}</td>
-          <td>${bill.against}</td>
-          <td>${bill.abstain}</td>
-          <td style="color: ${resColor}; font-weight: bold;">${bill.result}</td>
-        </tr>
-      `;
+      processedHtml += `<tr><td><strong>${bill.text}</strong></td><td>${bill.for}</td><td>${bill.against}</td><td>${bill.abstain}</td><td style="color: ${resColor}; font-weight: bold;">${bill.result}</td></tr>`;
     }
     processedHtml += '</tbody></table></div></div>';
   }
@@ -641,7 +745,6 @@ function renderLegisMeeting() {
           `}
         </div>
 
-        <!-- Ввод протокола -->
         <div class="card" style="border-top: 3px solid #2c3e50; grid-column: 1 / -1;">
           <h4>Протокол заседания</h4>
           <div class="form-group" style="margin-top:15px;">
@@ -656,19 +759,8 @@ function renderLegisMeeting() {
   el.innerHTML = html + agendaHtml + attendanceHtml + votingHtml + processedHtml + chairmanPanel;
 }
 
-// --- АРХИВ ЗАСЕДАНИЙ ---
-
-window.openMeetingArchive = function() {
-  viewingArchiveMode = true;
-  editingArchiveId = null;
-  renderMeetingArchive();
-};
-
-window.closeMeetingArchive = function() {
-  viewingArchiveMode = false;
-  editingArchiveId = null;
-  renderLegisMeeting();
-};
+window.openMeetingArchive = function() { viewingArchiveMode = true; editingArchiveId = null; renderMeetingArchive(); };
+window.closeMeetingArchive = function() { viewingArchiveMode = false; editingArchiveId = null; renderLegisMeeting(); };
 
 function renderMeetingArchive() {
   const el = document.getElementById('legisSection-meeting');
@@ -683,7 +775,6 @@ function renderMeetingArchive() {
   `;
 
   const sorted = Object.entries(legisHistoryData).sort((a,b) => b[1].date - a[1].date);
-  
   if (sorted.length === 0) {
     html += '<p style="color: var(--text-gray); text-align:center; padding: 30px;">Архив пуст.</p>';
   } else {
@@ -691,26 +782,21 @@ function renderMeetingArchive() {
     sorted.forEach(([id, meet]) => {
       const dateStr = new Date(meet.date).toLocaleDateString('ru-RU');
       const presentCount = Object.keys(meet.attendance || {}).length;
-      
-      // Кнопки управления для Председателя
       const mgmtBtns = isChairman ? `
         <div style="display:flex; gap:10px; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px;">
           <button class="btn-edit" onclick="window.editArchiveMeeting('${id}')" style="flex:1;">✎ Ред.</button>
           <button class="btn-del-row" onclick="window.deleteArchiveMeeting('${id}')" style="flex:1; border: 1px solid var(--danger); border-radius:4px;">Удалить</button>
         </div>
       ` : '';
-
       html += `
         <div class="card" style="border-top-color: var(--primary-blue); display:flex; flex-direction:column;">
           <h4 style="color: var(--primary-blue); margin-bottom: 5px;">${meet.topic}</h4>
           <p style="font-size: 13px; color: var(--text-gray); margin-bottom: 15px;">${dateStr} • Присутствовало: ${presentCount} чел.</p>
-          
           <div style="flex-grow: 1;">
             <div style="background: var(--light-blue); padding: 10px; border-radius: 4px; font-size: 13px; max-height: 100px; overflow-y: auto;">
               <strong>Протокол:</strong><br>${(meet.protocol || 'Протокол не заполнен').replace(/\n/g, '<br>')}
             </div>
           </div>
-
           <button class="btn-view" style="width:100%; margin-top: 15px;" onclick="window.viewArchiveDetails('${id}')">Подробнее</button>
           ${mgmtBtns}
         </div>
@@ -725,32 +811,22 @@ window.viewArchiveDetails = function(id) {
   const meet = legisHistoryData[id];
   if (!meet) return;
 
-  let attendanceNames = Object.keys(meet.attendance || {}).map(uid => {
-    return allUsersData[uid] ? allUsersData[uid].name : 'Неизвестный';
-  });
-
+  let attendanceNames = Object.keys(meet.attendance || {}).map(uid => allUsersData[uid] ? allUsersData[uid].name : 'Неизвестный');
   let billsHtml = '';
   if (Object.keys(meet.processedBills || {}).length > 0) {
-    billsHtml = `<table class="admin-table" style="margin-top:10px;">
-      <thead><tr><th>Вопрос</th><th>За</th><th>Против</th><th>Воздерж.</th><th>Результат</th></tr></thead><tbody>`;
+    billsHtml = `<table class="admin-table" style="margin-top:10px;"><thead><tr><th>Вопрос</th><th>За</th><th>Против</th><th>Воздерж.</th><th>Результат</th></tr></thead><tbody>`;
     for (const [bid, b] of Object.entries(meet.processedBills)) {
       billsHtml += `<tr><td>${b.text}</td><td>${b.for}</td><td>${b.against}</td><td>${b.abstain}</td><td style="font-weight:bold; color:${b.result==='Принят'?'var(--success)':'var(--danger)'}">${b.result}</td></tr>`;
     }
     billsHtml += `</tbody></table>`;
-  } else {
-    billsHtml = '<p style="color: var(--text-gray);">Голосований не проводилось.</p>';
-  }
+  } else { billsHtml = '<p style="color: var(--text-gray);">Голосований не проводилось.</p>'; }
 
   let agendaHtml = '';
   if (Object.keys(meet.agenda || {}).length > 0) {
     agendaHtml = '<ul style="padding-left: 20px; margin-top: 5px;">';
-    for (const [aid, item] of Object.entries(meet.agenda)) {
-      agendaHtml += `<li style="margin-bottom:5px;">${item.done ? '✅' : '⏳'} ${item.text}</li>`;
-    }
+    for (const [aid, item] of Object.entries(meet.agenda)) { agendaHtml += `<li style="margin-bottom:5px;">${item.done ? '✅' : '⏳'} ${item.text}</li>`; }
     agendaHtml += '</ul>';
-  } else {
-    agendaHtml = '<p style="color: var(--text-gray);">Повестка пуста.</p>';
-  }
+  } else { agendaHtml = '<p style="color: var(--text-gray);">Повестка пуста.</p>'; }
 
   let modal = document.getElementById('legisArchiveModal');
   if (!modal) {
@@ -758,74 +834,41 @@ window.viewArchiveDetails = function(id) {
     modal.id = 'legisArchiveModal';
     modal.className = 'doc-modal-overlay';
     modal.style.display = 'none';
-    modal.innerHTML = `
-      <div class="doc-modal-content" style="background: white; width: 800px; max-width: 95vw; padding: 30px; align-items: stretch;">
-        <button class="btn-close-modal" onclick="document.getElementById('legisArchiveModal').style.display='none'">✖</button>
-        <h2 style="color: var(--primary-blue); margin-bottom: 20px; border-bottom: 2px solid #ccc; padding-bottom: 10px;">Заседание: ${meet.topic}</h2>
-        
-        <h4>Присутствовали:</h4>
-        <p style="font-size: 14px; color: #444; margin-bottom: 20px;">${attendanceNames.length > 0 ? attendanceNames.join(', ') : 'Никто не отметился'}</p>
-        
-        <h4>Повестка дня:</h4>
-        ${agendaHtml}
-        
-        <h4 style="margin-top: 20px;">Результаты голосования:</h4>
-        ${billsHtml}
-      </div>
-    `;
+    modal.style.cssText = 'display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: flex-start; padding: 40px 20px; overflow-y: auto;';
+    modal.innerHTML = `<div class="doc-modal-content" style="background: white; width: 800px; max-width: 95vw; padding: 30px; align-items: stretch; position:relative; border-radius:8px;"><button class="btn-close-modal" style="position:absolute; top:-15px; right:-15px; background:var(--danger); color:#fff; border:none; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; font-weight:bold;" onclick="document.getElementById('legisArchiveModal').style.display='none'">✖</button><div id="archDetailBody"></div></div>`;
     document.body.appendChild(modal);
-  } else {
-    // Обновляем контент, если модалка уже создана
-    modal.querySelector('.doc-modal-content').innerHTML = `
-      <button class="btn-close-modal" onclick="document.getElementById('legisArchiveModal').style.display='none'">✖</button>
-      <h2 style="color: var(--primary-blue); margin-bottom: 20px; border-bottom: 2px solid #ccc; padding-bottom: 10px;">Заседание: ${meet.topic}</h2>
-      
-      <h4>Присутствовали:</h4>
-      <p style="font-size: 14px; color: #444; margin-bottom: 20px;">${attendanceNames.length > 0 ? attendanceNames.join(', ') : 'Никто не отметился'}</p>
-      
-      <h4>Повестка дня:</h4>
-      ${agendaHtml}
-      
-      <h4 style="margin-top: 20px;">Результаты голосования:</h4>
-      ${billsHtml}
-    `;
   }
+  document.getElementById('archDetailBody').innerHTML = `
+    <h2 style="color: var(--primary-blue); margin-bottom: 20px; border-bottom: 2px solid #ccc; padding-bottom: 10px;">Заседание: ${meet.topic}</h2>
+    <h4>Присутствовали:</h4>
+    <p style="font-size: 14px; color: #444; margin-bottom: 20px;">${attendanceNames.length > 0 ? attendanceNames.join(', ') : 'Никто не отметился'}</p>
+    <h4>Повестка дня:</h4>
+    ${agendaHtml}
+    <h4 style="margin-top: 20px;">Результаты голосования:</h4>
+    ${billsHtml}
+  `;
   modal.style.display = 'flex';
 };
 
 window.deleteArchiveMeeting = async function(id) {
   if (!confirm('Удалить запись о заседании из архива навсегда?')) return;
-  try {
-    await remove(ref(db, 'legislature/history/' + id));
-    renderMeetingArchive();
-  } catch(e) { alert(e.message); }
+  try { await remove(ref(db, 'legislature/history/' + id)); renderMeetingArchive(); } catch(e) { alert(e.message); }
 };
 
-window.editArchiveMeeting = function(id) {
-  viewingArchiveMode = false;
-  editingArchiveId = id;
-  renderEditArchiveForm();
-};
+window.editArchiveMeeting = function(id) { viewingArchiveMode = false; editingArchiveId = id; renderEditArchiveForm(); };
 
 function renderEditArchiveForm() {
   const el = document.getElementById('legisSection-meeting');
   if (!el) return;
-
   const meet = legisHistoryData[editingArchiveId];
   if (!meet) return;
 
-  // Генерируем чекбоксы для всех депутатов (отметить присутствие)
   let attendanceCheckboxes = '';
   for (const id in allUsersData) {
     const u = allUsersData[id];
     if (u.department === 'Законодательное Собрание Нижегородской области' || u.role === 'admin') {
       const isChecked = meet.attendance && meet.attendance[id] ? 'checked' : '';
-      attendanceCheckboxes += `
-        <label style="display:flex; align-items:center; gap:10px; margin-bottom: 8px; cursor:pointer;">
-          <input type="checkbox" class="arch-att-checkbox" value="${id}" ${isChecked} style="width:18px; height:18px;"> 
-          ${u.name} (${u.position || 'Депутат'})
-        </label>
-      `;
+      attendanceCheckboxes += `<label style="display:flex; align-items:center; gap:10px; margin-bottom: 8px; cursor:pointer;"><input type="checkbox" class="arch-att-checkbox" value="${id}" ${isChecked} style="width:18px; height:18px;"> ${u.name} (${u.position || 'Депутат'})</label>`;
     }
   }
 
@@ -834,149 +877,79 @@ function renderEditArchiveForm() {
       <h3 style="color: var(--danger); margin: 0;">Редактирование заседания</h3>
       <button class="auth-btn" onclick="window.cancelEditArchive()">← Отмена</button>
     </div>
-    
     <div class="card" style="border-top-color: var(--danger);">
-      <div class="form-group">
-        <label>Тема заседания</label>
-        <input type="text" id="archTopic" value="${meet.topic}">
-      </div>
-      
-      <div class="form-group">
-        <label>Протокол</label>
-        <textarea id="archProtocol" rows="5">${meet.protocol || ''}</textarea>
-      </div>
-      
-      <div class="form-group">
-        <label>Отметка о присутствии:</label>
-        <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; max-height: 200px; overflow-y: auto; border: 1px solid #ddd;">
-          ${attendanceCheckboxes || '<p>Нет зарегистрированных депутатов</p>'}
-        </div>
-      </div>
-
+      <div class="form-group"><label>Тема заседания</label><input type="text" id="archTopic" value="${meet.topic}"></div>
+      <div class="form-group"><label>Протокол</label><textarea id="archProtocol" rows="5">${meet.protocol || ''}</textarea></div>
+      <div class="form-group"><label>Отметка о присутствии:</label><div style="background: #f9f9f9; padding: 15px; border-radius: 4px; max-height: 200px; overflow-y: auto; border: 1px solid #ddd;">${attendanceCheckboxes || '<p>Нет зарегистрированных депутатов</p>'}</div></div>
       <button class="auth-submit" onclick="window.saveEditedArchive()">Сохранить изменения</button>
     </div>
   `;
 }
 
-window.cancelEditArchive = function() {
-  editingArchiveId = null;
-  viewingArchiveMode = true;
-  renderMeetingArchive();
-};
+window.cancelEditArchive = function() { editingArchiveId = null; viewingArchiveMode = true; renderMeetingArchive(); };
 
 window.saveEditedArchive = async function() {
   if (!editingArchiveId) return;
-  
   const newTopic = document.getElementById('archTopic').value.trim();
   const newProtocol = document.getElementById('archProtocol').value.trim();
-  
-  // Собираем новых присутствующих
   const newAttendance = {};
-  document.querySelectorAll('.arch-att-checkbox:checked').forEach(cb => {
-    newAttendance[cb.value] = true;
-  });
+  document.querySelectorAll('.arch-att-checkbox:checked').forEach(cb => { newAttendance[cb.value] = true; });
 
   try {
-    await update(ref(db, 'legislature/history/' + editingArchiveId), {
-      topic: newTopic,
-      protocol: newProtocol,
-      attendance: newAttendance
-    });
+    await update(ref(db, 'legislature/history/' + editingArchiveId), { topic: newTopic, protocol: newProtocol, attendance: newAttendance });
     alert('Заседание обновлено!');
-    editingArchiveId = null;
-    viewingArchiveMode = true;
-    renderMeetingArchive();
+    editingArchiveId = null; viewingArchiveMode = true; renderMeetingArchive();
   } catch(e) { alert(e.message); }
 };
 
 // --- УПРАВЛЕНИЕ ТЕКУЩИМ ЗАСЕДАНИЕМ ---
-
 window.startMeeting = async function() {
   const topic = document.getElementById('meetTopicInput').value.trim();
   if (!topic) { alert('Введите тему заседания'); return; }
-  try {
-    await set(ref(db, 'legislature/meeting'), { 
-      status: 'active', 
-      topic: topic, 
-      protocol: '',
-      attendance: {}, 
-      agenda: {}, 
-      currentBill: '', 
-      votes: {}, 
-      processedBills: {} 
-    });
-  } catch(e) { alert('Ошибка БД: ' + e.message); }
+  try { await set(ref(db, 'legislature/meeting'), { status: 'active', topic: topic, protocol: '', attendance: {}, agenda: {}, currentBill: '', votes: {}, processedBills: {} }); } catch(e) { alert('Ошибка БД: ' + e.message); }
 };
 
 window.saveProtocol = async function() {
   const protocol = document.getElementById('meetProtocolInput').value;
-  try {
-    await update(ref(db, 'legislature/meeting'), { protocol: protocol });
-    alert('Протокол сохранен!');
-  } catch(e) { alert(e.message); }
+  try { await update(ref(db, 'legislature/meeting'), { protocol: protocol }); alert('Протокол сохранен!'); } catch(e) { alert(e.message); }
 };
 
 window.endMeeting = async function() {
   if (!confirm('Завершить заседание? Оно переместится в историю.')) return;
-  
   try {
-    // Сохраняем в историю
-    const meetHistory = { 
-      topic: meetingData.topic, 
-      protocol: meetingData.protocol || '',
-      date: Date.now(), 
-      attendance: meetingData.attendance || {},
-      agenda: meetingData.agenda || {},
-      processedBills: meetingData.processedBills || {}
-    };
+    const meetHistory = { topic: meetingData.topic, protocol: meetingData.protocol || '', date: Date.now(), attendance: meetingData.attendance || {}, agenda: meetingData.agenda || {}, processedBills: meetingData.processedBills || {} };
     await push(ref(db, 'legislature/history'), meetHistory);
-    
-    // Очищаем текущее
     await set(ref(db, 'legislature/meeting'), { status: 'idle', topic: '', protocol: '', attendance: {}, agenda: {}, currentBill: '', votes: {}, processedBills: {} });
-    
-    viewingArchiveMode = false;
-    alert('Заседание завершено и сохранено в историю.');
+    viewingArchiveMode = false; alert('Заседание завершено и сохранено в историю.');
   } catch(e) { alert(e.message); }
 };
 
 window.toggleAttendance = async function() {
   const isPresent = meetingData.attendance && meetingData.attendance[currentUser.uid];
   try {
-    if (isPresent) {
-      await remove(ref(db, 'legislature/meeting/attendance/' + currentUser.uid));
-    } else {
-      await set(ref(db, 'legislature/meeting/attendance/' + currentUser.uid), true);
-    }
+    if (isPresent) await remove(ref(db, 'legislature/meeting/attendance/' + currentUser.uid));
+    else await set(ref(db, 'legislature/meeting/attendance/' + currentUser.uid), true);
   } catch(e) { alert(e.message); }
 };
 
 window.addAgendaItem = async function() {
   const text = document.getElementById('meetAgendaInput').value.trim();
   if (!text) return;
-  try {
-    await push(ref(db, 'legislature/meeting/agenda'), { text: text, done: false });
-    document.getElementById('meetAgendaInput').value = '';
-  } catch(e) { alert(e.message); }
+  try { await push(ref(db, 'legislature/meeting/agenda'), { text: text, done: false }); document.getElementById('meetAgendaInput').value = ''; } catch(e) { alert(e.message); }
 };
 
 window.toggleAgendaItem = async function(id, isChecked) {
-  try {
-    await update(ref(db, 'legislature/meeting/agenda/' + id), { done: isChecked });
-  } catch(e) { alert(e.message); }
+  try { await update(ref(db, 'legislature/meeting/agenda/' + id), { done: isChecked }); } catch(e) { alert(e.message); }
 };
 
 window.startVoting = async function() {
   const bill = document.getElementById('meetBillInput').value.trim();
   if (!bill) { alert('Введите вопрос на голосование'); return; }
-  try {
-    await update(ref(db, 'legislature/meeting'), { status: 'voting', currentBill: bill, votes: {} });
-  } catch(e) { alert(e.message); }
+  try { await update(ref(db, 'legislature/meeting'), { status: 'voting', currentBill: bill, votes: {} }); } catch(e) { alert(e.message); }
 };
 
 window.castVote = async function(voteType) {
-  try {
-    await set(ref(db, 'legislature/meeting/votes/' + currentUser.uid), voteType);
-  } catch(e) { alert(e.message); }
+  try { await set(ref(db, 'legislature/meeting/votes/' + currentUser.uid), voteType); } catch(e) { alert(e.message); }
 };
 
 window.finishVoting = async function() {
@@ -985,51 +958,25 @@ window.finishVoting = async function() {
     const forVotes = votes.filter(v => v === 'for').length;
     const againstVotes = votes.filter(v => v === 'against').length;
     const abstainVotes = votes.filter(v => v === 'abstain').length;
-    
     const result = forVotes > againstVotes ? 'Принят' : 'Не принят';
-    
     const newBillRef = push(ref(db, 'legislature/meeting/processedBills'));
-    
-    const updates = {
-      status: 'active',
-      currentBill: '',
-      votes: {},
-      ['processedBills/' + newBillRef.key]: {
-        text: meetingData.currentBill,
-        for: forVotes,
-        against: againstVotes,
-        abstain: abstainVotes,
-        result: result
-      }
-    };
-    
+    const updates = { status: 'active', currentBill: '', votes: {}, ['processedBills/' + newBillRef.key]: { text: meetingData.currentBill, for: forVotes, against: againstVotes, abstain: abstainVotes, result: result } };
     await update(ref(db, 'legislature/meeting'), updates);
   } catch(e) { alert(e.message); }
 };
 
-
-// --- ПАНЕЛЬ УПРАВЛЕНИЯ (ГЛАВНАЯ) ---
+// --- ПАНЕЛЬ УПРАВЛЕНИЯ ---
 function renderManagePanel() {
   const el = document.getElementById('legisSection-manage');
   if (!el) return;
 
   let depOptions = '';
-  for (const id in legisDeputiesData) {
-    depOptions += `<option value="${id}">${legisDeputiesData[id].name}</option>`;
-  }
+  for (const id in legisDeputiesData) { depOptions += `<option value="${id}">${legisDeputiesData[id].name}</option>`; }
 
   let commListHtml = '';
   for (const id in legisCommitteesData) {
     const comm = legisCommitteesData[id];
-    commListHtml += `
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ddd; padding: 8px 0;">
-        <span style="font-size: 14px; font-weight: bold;">${comm.name}</span>
-        <div>
-          <button class="btn-edit-row" onclick="window.editMgComm('${id}')" title="Редактировать" style="color:var(--primary-blue); font-size:16px; background:none; border:none; cursor:pointer;">✎</button>
-          <button class="btn-del-row" onclick="window.deleteMgComm('${id}')" title="Удалить" style="color:var(--danger); font-size:18px; background:none; border:none; cursor:pointer; font-weight:bold;">×</button>
-        </div>
-      </div>
-    `;
+    commListHtml += `<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ddd; padding: 8px 0;"><span style="font-size: 14px; font-weight: bold;">${comm.name}</span><div><button class="btn-edit-row" onclick="window.editMgComm('${id}')" title="Редактировать" style="color:var(--primary-blue); font-size:16px; background:none; border:none; cursor:pointer;">✎</button><button class="btn-del-row" onclick="window.deleteMgComm('${id}')" title="Удалить" style="color:var(--danger); font-size:18px; background:none; border:none; cursor:pointer; font-weight:bold;">×</button></div></div>`;
   }
 
   el.innerHTML = `
@@ -1037,10 +984,10 @@ function renderManagePanel() {
       <div class="card" style="border-top-color: var(--danger);">
         <h3>Редактировать Председателя</h3>
         <div class="form-group"><label>ФИО</label><input type="text" id="mgChairName" value="${legisChairmanData.name || ''}"></div>
-        <div class="form-group"><label>Инициалы (2 буквы)</label><input type="text" id="mgChairInit" maxlength="2" value="${legisChairmanData.initials || ''}"></div>
+        <div class="form-group"><label>Инициалы</label><input type="text" id="mgChairInit" maxlength="2" value="${legisChairmanData.initials || ''}"></div>
         <div class="form-group"><label>Должность</label><input type="text" id="mgChairPos" value="${legisChairmanData.position || ''}"></div>
         <div class="form-group"><label>Биография</label><textarea id="mgChairBio" rows="3">${legisChairmanData.bio || ''}</textarea></div>
-        <div class="form-group"><label>Награды (с новой строки)</label><textarea id="mgChairAwards" rows="3">${legisChairmanData.awards || ''}</textarea></div>
+        <div class="form-group"><label>Награды</label><textarea id="mgChairAwards" rows="3">${legisChairmanData.awards || ''}</textarea></div>
         <button class="auth-submit" onclick="window.saveMgChair()">Сохранить</button>
       </div>
 
@@ -1048,28 +995,22 @@ function renderManagePanel() {
         <h3>Добавить депутата</h3>
         <div class="form-group"><label>ФИО</label><input type="text" id="mgDepName" placeholder="Иванов И.И."></div>
         <div class="form-group"><label>Округ</label><input type="number" id="mgDepDist" placeholder="1"></div>
-        <div class="form-group"><label>Краткая биография</label><input type="text" id="mgDepBio" placeholder="Партия, фракция..."></div>
+        <div class="form-group"><label>Биография</label><input type="text" id="mgDepBio" placeholder="Партия..."></div>
         <button class="auth-submit" onclick="window.saveMgDep()">Добавить</button>
-        
         <div style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
-          <select id="mgDepDelSelect" style="margin-bottom: 10px; width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;">
-            <option value="">-- Удалить депутата --</option>
-            ${depOptions}
-          </select>
+          <select id="mgDepDelSelect" style="margin-bottom: 10px; width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;"><option value="">-- Удалить --</option>${depOptions}</select>
           <button class="auth-btn" style="background: var(--danger); width: 100%;" onclick="window.deleteMgDep()">Удалить</button>
         </div>
       </div>
 
       <div class="card" style="border-top-color: var(--success);">
         <h3 id="mgCommTitle">Добавить Комитет</h3>
-        <div class="form-group"><label>Название комитета</label><input type="text" id="mgCommName" placeholder="Комитет по бюджету"></div>
-        <div class="form-group"><label>Состав (каждый с новой строки)</label><textarea id="mgCommMembers" rows="3" placeholder="Иванов И.И. (Председатель)&#10;Петров П.П."></textarea></div>
-        
+        <div class="form-group"><label>Название</label><input type="text" id="mgCommName" placeholder="Комитет по бюджету"></div>
+        <div class="form-group"><label>Состав</label><textarea id="mgCommMembers" rows="3" placeholder="Иванов И.И.&#10;Петров П.П."></textarea></div>
         <button class="auth-submit" id="mgCommSaveBtn" onclick="window.saveMgComm()">Добавить</button>
         <button class="auth-btn" id="mgCommCancelBtn" style="display:none; background:#ccc; color:#333; margin-top:10px;" onclick="window.cancelMgCommEdit()">Отмена</button>
-
         <div style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px; max-height: 200px; overflow-y: auto;">
-          <h4 style="margin-bottom: 10px; font-size: 14px; color: var(--text-dark);">Существующие комитеты:</h4>
+          <h4 style="margin-bottom: 10px; font-size: 14px; color: var(--text-dark);">Существующие:</h4>
           ${commListHtml || '<span style="color:gray; font-size:13px;">Комитетов пока нет</span>'}
         </div>
       </div>
@@ -1078,123 +1019,22 @@ function renderManagePanel() {
         <h3>Добавить Заседание (в расписание)</h3>
         <div class="fouo-grid">
           <div class="form-group"><label>Дата</label><input type="date" id="mgSessDate"></div>
-          <div class="form-group" style="grid-column: 1 / -1;"><label>Тема заседания</label><input type="text" id="mgSessTopic" placeholder="Об утверждении бюджета..."></div>
+          <div class="form-group" style="grid-column: 1 / -1;"><label>Тема</label><input type="text" id="mgSessTopic" placeholder="Об утверждении..."></div>
         </div>
-        <button class="auth-submit" onclick="window.saveMgSess()" style="width: 250px;">Опубликовать (и добавить в календарь)</button>
+        <button class="auth-submit" onclick="window.saveMgSess()" style="width: 250px;">Опубликовать</button>
       </div>
     </div>
   `;
 }
 
-window.saveMgChair = async function() {
-  const data = {
-    name: document.getElementById('mgChairName').value,
-    initials: document.getElementById('mgChairInit').value.toUpperCase(),
-    position: document.getElementById('mgChairPos').value,
-    bio: document.getElementById('mgChairBio').value,
-    awards: document.getElementById('mgChairAwards').value
-  };
-  try { await set(ref(db, 'legislature/chairman'), data); alert('Сохранено!'); } catch(e) { alert(e.message); }
-};
-
-window.saveMgDep = async function() {
-  const name = document.getElementById('mgDepName').value.trim();
-  const district = document.getElementById('mgDepDist').value.trim();
-  const bio = document.getElementById('mgDepBio').value.trim();
-  if (!name || !district) { alert('Заполните ФИО и Округ'); return; }
-  
-  try {
-    await push(ref(db, 'legislature/deputies'), { name, district, bio });
-    document.getElementById('mgDepName').value = '';
-    document.getElementById('mgDepDist').value = '';
-    document.getElementById('mgDepBio').value = '';
-    alert('Депутат добавлен!');
-    renderManagePanel();
-  } catch(e) { alert(e.message); }
-};
-
-window.deleteMgDep = async function() {
-  const id = document.getElementById('mgDepDelSelect').value;
-  if (!id) return;
-  if (!confirm('Удалить депутата?')) return;
-  try { 
-    await remove(ref(db, 'legislature/deputies/' + id)); 
-    renderManagePanel();
-  } catch(e) { alert(e.message); }
-};
-
-window.saveMgComm = async function() {
-  const name = document.getElementById('mgCommName').value.trim();
-  const members = document.getElementById('mgCommMembers').value;
-  if (!name) { alert('Введите название комитета'); return; }
-  
-  try {
-    if (editingCommitteeId) {
-      await update(ref(db, 'legislature/committees/' + editingCommitteeId), { name, members });
-      alert('Комитет обновлен!');
-    } else {
-      await push(ref(db, 'legislature/committees'), { name, members });
-      alert('Комитет добавлен!');
-    }
-    window.cancelMgCommEdit();
-    renderManagePanel();
-  } catch(e) { alert(e.message); }
-};
-
-window.editMgComm = function(id) {
-  const comm = legisCommitteesData[id];
-  if (!comm) return;
-  editingCommitteeId = id;
-  document.getElementById('mgCommName').value = comm.name;
-  document.getElementById('mgCommMembers').value = comm.members || '';
-  document.getElementById('mgCommTitle').textContent = 'Редактировать Комитет';
-  document.getElementById('mgCommSaveBtn').textContent = 'Сохранить изменения';
-  document.getElementById('mgCommCancelBtn').style.display = 'block';
-  document.getElementById('mgCommTitle').scrollIntoView({ behavior: 'smooth' });
-};
-
-window.cancelMgCommEdit = function() {
-  editingCommitteeId = null;
-  document.getElementById('mgCommName').value = '';
-  document.getElementById('mgCommMembers').value = '';
-  document.getElementById('mgCommTitle').textContent = 'Добавить Комитет';
-  document.getElementById('mgCommSaveBtn').textContent = 'Добавить';
-  document.getElementById('mgCommCancelBtn').style.display = 'none';
-};
-
-window.deleteMgComm = async function(id) {
-  if (!confirm('Вы уверены, что хотите удалить этот комитет?')) return;
-  try { 
-    await remove(ref(db, 'legislature/committees/' + id)); 
-    renderManagePanel();
-  } catch(e) { alert(e.message); }
-};
-
-window.saveMgSess = async function() {
-  const date = document.getElementById('mgSessDate').value;
-  const topic = document.getElementById('mgSessTopic').value.trim();
-  if (!date || !topic) { alert('Заполните дату и тему'); return; }
-  
-  try {
-    const newRef = push(ref(db, 'legislature/sessions'));
-    const sessId = newRef.key;
-    await set(newRef, { date, topic, status: 'Запланировано' });
-
-    await set(ref(db, 'fouo/events/' + sessId), {
-      date: date,
-      dept: 'Законодательное Собрание',
-      organizerUid: currentUser.uid,
-      coOrganizerUid: '',
-      info: 'Заседание ЗС: ' + topic,
-      shortInfo: 'Создано автоматически из модуля Заксобрания.',
-      participants: {}
-    });
-
-    document.getElementById('mgSessDate').value = '';
-    document.getElementById('mgSessTopic').value = '';
-    alert('Заседание добавлено и синхронизировано с календарем!');
-  } catch(e) { alert(e.message); }
-};
+window.saveMgChair = async function() { const data = { name: document.getElementById('mgChairName').value, initials: document.getElementById('mgChairInit').value.toUpperCase(), position: document.getElementById('mgChairPos').value, bio: document.getElementById('mgChairBio').value, awards: document.getElementById('mgChairAwards').value }; try { await set(ref(db, 'legislature/chairman'), data); alert('Сохранено!'); } catch(e) { alert(e.message); } };
+window.saveMgDep = async function() { const name = document.getElementById('mgDepName').value.trim(); const district = document.getElementById('mgDepDist').value.trim(); const bio = document.getElementById('mgDepBio').value.trim(); if (!name || !district) { alert('Заполните ФИО и Округ'); return; } try { await push(ref(db, 'legislature/deputies'), { name, district, bio }); document.getElementById('mgDepName').value = ''; document.getElementById('mgDepDist').value = ''; document.getElementById('mgDepBio').value = ''; alert('Депутат добавлен!'); renderManagePanel(); } catch(e) { alert(e.message); } };
+window.deleteMgDep = async function() { const id = document.getElementById('mgDepDelSelect').value; if (!id) return; if (!confirm('Удалить депутата?')) return; try { await remove(ref(db, 'legislature/deputies/' + id)); renderManagePanel(); } catch(e) { alert(e.message); } };
+window.saveMgComm = async function() { const name = document.getElementById('mgCommName').value.trim(); const members = document.getElementById('mgCommMembers').value; if (!name) { alert('Введите название'); return; } try { if (editingCommitteeId) { await update(ref(db, 'legislature/committees/' + editingCommitteeId), { name, members }); alert('Комитет обновлен!'); } else { await push(ref(db, 'legislature/committees'), { name, members }); alert('Комитет добавлен!'); } window.cancelMgCommEdit(); renderManagePanel(); } catch(e) { alert(e.message); } };
+window.editMgComm = function(id) { const comm = legisCommitteesData[id]; if (!comm) return; editingCommitteeId = id; document.getElementById('mgCommName').value = comm.name; document.getElementById('mgCommMembers').value = comm.members || ''; document.getElementById('mgCommTitle').textContent = 'Редактировать'; document.getElementById('mgCommSaveBtn').textContent = 'Сохранить'; document.getElementById('mgCommCancelBtn').style.display = 'block'; document.getElementById('mgCommTitle').scrollIntoView({ behavior: 'smooth' }); };
+window.cancelMgCommEdit = function() { editingCommitteeId = null; document.getElementById('mgCommName').value = ''; document.getElementById('mgCommMembers').value = ''; document.getElementById('mgCommTitle').textContent = 'Добавить Комитет'; document.getElementById('mgCommSaveBtn').textContent = 'Добавить'; document.getElementById('mgCommCancelBtn').style.display = 'none'; };
+window.deleteMgComm = async function(id) { if (!confirm('Удалить комитет?')) return; try { await remove(ref(db, 'legislature/committees/' + id)); renderManagePanel(); } catch(e) { alert(e.message); } };
+window.saveMgSess = async function() { const date = document.getElementById('mgSessDate').value; const topic = document.getElementById('mgSessTopic').value.trim(); if (!date || !topic) { alert('Заполните дату и тему'); return; } try { const newRef = push(ref(db, 'legislature/sessions')); const sessId = newRef.key; await set(newRef, { date, topic, status: 'Запланировано' }); await set(ref(db, 'fouo/events/' + sessId), { date: date, dept: 'Законодательное Собрание', organizerUid: currentUser.uid, coOrganizerUid: '', info: 'Заседание ЗС: ' + topic, shortInfo: 'Создано автоматически.', participants: {} }); document.getElementById('mgSessDate').value = ''; document.getElementById('mgSessTopic').value = ''; alert('Заседание добавлено!'); } catch(e) { alert(e.message); } };
 
 window.switchLegisTab = function(tab) {
   document.querySelectorAll('.legis-section').forEach(el => el.style.display = 'none');
@@ -1206,7 +1046,6 @@ window.switchLegisTab = function(tab) {
   if (section) section.style.display = 'block';
   if (button) button.classList.add('active');
 
-  // Сбрасываем режимы архива при переключении вкладок
   if (tab === 'meeting') {
       viewingArchiveMode = false;
       editingArchiveId = null;

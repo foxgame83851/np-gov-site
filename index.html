@@ -353,6 +353,7 @@
       <li><a data-route="home" class="active">Главная</a></li>
       <li><a data-route="governor">Губернатор</a></li>
       <li><a data-route="government">Правительство</a></li>
+      <li><a data-route="legislature">Заксобрание</a></li>
       <li><a data-route="region">О регионе</a></li>
       <li><a data-route="news">Новости</a></li>
       <li><a data-route="docs">Документы</a></li>
@@ -497,6 +498,10 @@
         <ul class="awards-list" id="depPAwardsPage"></ul>
       </div>
     </div>
+    
+    <div class="page" id="page-legislature">
+  <!-- Содержимое будет сгенерировано через legislature.js -->
+</div>
 
     <!-- ДИНАМИЧЕСКАЯ СТРАНИЦА МИНИСТЕРСТВА -->
     <div class="page" id="page-ministry">
@@ -980,7 +985,7 @@
 
   <script type="module">
     window.onerror = function(msg, url, line) { alert("ОШИБКА:\n" + msg + "\nСтрока: " + line); return false; };
-
+    import { renderLegislature } from './legislature.js';
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, set, get, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -3036,6 +3041,7 @@
       'deputy-kolesnikov': 'Колесников Н.В.', 'deputy-pokrovsky': 'Покровский А.А.',
       ministry: 'Министерство',
       personnel: 'Кадровый учет', 'personnel-view': 'Просмотр дела', fouo: 'ДСП', edo: 'Документооборот'
+      legislature: 'Заксобрание'
     };
 
     window.navigate = function(route) {
@@ -3043,6 +3049,8 @@
       if (route === 'cabinet' && !currentUser) route = 'login';
       if (route === 'admin' && (!currentUser || currentUser.role !== 'admin')) { alert('Доступ запрещен.'); route = 'home'; }
       if ((route === 'personnel' || route === 'personnel-view') && (!currentUser || !rolesAllowedPersonnel.includes(currentUser.role))) { alert('Доступ к личным делам запрещен.'); route = 'home'; }
+      if (route === 'legislature') renderLegislature(); 
+      if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
       
       if (route === 'fouo' && (!currentUser || currentUser.role === 'user')) {
         alert('Доступ запрещен. Раздел только для госслужащих.');

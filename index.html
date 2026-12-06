@@ -82,11 +82,26 @@
     .clickable-name:hover { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
 
     .staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; margin-bottom: 40px; }
-    .staff-card { background: var(--white); border-radius: 4px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 20px; border-left: 3px solid var(--accent-blue); }
-    .staff-avatar { width: 60px; height: 60px; border-radius: 50%; background: #e3f2fd; color: #0d47a1; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex-shrink: 0; }
+    .staff-card { background: var(--white); border-radius: 4px; padding: 25px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 20px; border-left: 4px solid var(--accent-blue); cursor: pointer; transition: 0.2s; }
+    .staff-card:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); border-left-color: var(--primary-blue); }
+    .staff-avatar { width: 65px; height: 65px; border-radius: 50%; background: #e3f2fd; color: #0d47a1; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; flex-shrink: 0; }
     .staff-info { display: flex; flex-direction: column; }
-    .staff-role { font-size: 12px; color: var(--text-gray); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; }
-    .staff-name { font-size: 17px; color: var(--text-dark); font-weight: 700; }
+    .staff-role { font-size: 13px; color: var(--text-gray); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .staff-name { font-size: 19px; color: var(--text-dark); font-weight: 700; }
+
+    /* Стили для страницы Министерства / Заместителей */
+    .min-header { display: flex; gap: 40px; background: var(--white); border-radius: 4px; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 30px; border-top: 4px solid var(--primary-blue); flex-wrap: wrap; }
+    .min-photo-large { width: 220px; height: 300px; background: linear-gradient(135deg, #e3f2fd, #bbdefb); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 70px; font-weight: 700; color: #0d47a1; box-shadow: 0 4px 10px rgba(0,0,0,0.1); flex-shrink: 0; }
+    .min-info { flex: 1; min-width: 300px; }
+    .min-info h1 { font-size: 32px; color: var(--primary-blue); margin-bottom: 10px; line-height: 1.2; }
+    .min-info .min-post { font-size: 18px; color: var(--text-gray); font-weight: 700; margin-bottom: 20px; display: block; }
+    .min-bio-block { margin-top: 20px; }
+    .min-bio-block h3 { font-size: 20px; color: var(--text-dark); margin-bottom: 10px; border-bottom: 1px dashed var(--border-color); padding-bottom: 5px; }
+    .min-bio-block p { font-size: 15px; color: var(--text-dark); line-height: 1.6; }
+
+    .min-desc-block { background: var(--white); padding: 35px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 30px; border-left: 4px solid var(--accent-blue); }
+    .min-desc-block h3 { font-size: 22px; color: var(--primary-blue); margin-bottom: 15px; }
+    .min-desc-block p { font-size: 15px; color: var(--text-gray); line-height: 1.6; margin-bottom: 10px; }
 
     .back-btn { display: inline-flex; align-items: center; background: none; border: none; color: var(--text-gray); cursor: pointer; font-size: 15px; font-weight: 700; margin-bottom: 25px; font-family: var(--font-main); transition: color 0.2s; }
     .back-btn:hover { color: var(--primary-blue); }
@@ -351,10 +366,10 @@
     
     <div class="page active" id="page-home">
       <section class="governor-block">
-        <div class="avatar-circle">ШИ</div>
+        <div class="avatar-circle" id="homeGovInitials">ШИ</div>
         <div class="governor-info">
-          <h2>Шаповал Иван Владимирович</h2>
-          <p>Губернатор Нижегородской области, Председатель Правительства</p>
+          <h2 id="homeGovName">Шаповал Иван Владимирович</h2>
+          <p id="homeGovPosition">Губернатор Нижегородской области, Председатель Правительства</p>
         </div>
       </section>
       
@@ -375,20 +390,20 @@
     <div class="page" id="page-governor">
       <h2 class="section-title">Губернатор</h2>
       <div class="governor-block">
-        <div class="avatar-circle">ШИ</div>
+        <div class="avatar-circle" id="govInitialsPage">ШИ</div>
         <div class="governor-info">
-          <h2>Шаповал Иван Владимирович</h2>
-          <p>Губернатор Нижегородской области, Председатель Правительства</p>
+          <h2 id="govNamePage">Шаповал Иван Владимирович</h2>
+          <p id="govPositionPage">Губернатор Нижегородской области, Председатель Правительства</p>
         </div>
       </div>
       <div class="grid-3">
         <div class="card" style="grid-column: 1 / -1;">
           <h3>Биография</h3>
-          <p>Родился в 1985 году в г. Горький. Окончил ННГУ им. Лобачевского по специальности «Государственное и муниципальное управление». Возглавляет Правительство, определяет курс социально-экономического развития региона.</p>
+          <p id="govBioPage">Родился в 1985 году в г. Горький. Окончил ННГУ им. Лобачевского по специальности «Государственное и муниципальное управление». Возглавляет Правительство, определяет курс социально-экономического развития региона.</p>
         </div>
         <div class="card" style="grid-column: 1 / -1;">
           <h3>Ведомственные награды</h3>
-          <ul class="awards-list">
+          <ul class="awards-list" id="govAwardsPage">
             <li>Орден «За заслуги перед Нижегородской областью» I степени</li>
             <li>Медаль «За укрепление государственности и развитие парламентаризма»</li>
             <li>Почетная грамота Правительства Российской Федерации</li>
@@ -401,19 +416,19 @@
       <h2 class="section-title">Состав Правительства</h2>
       
       <div class="governor-block" style="margin-bottom: 25px; border-left-color: var(--primary-blue);">
-        <div class="avatar-circle">ШИ</div>
+        <div class="avatar-circle" id="govInitialsGov">ШИ</div>
         <div class="governor-info">
-          <h2>Шаповал Иван Владимирович</h2>
-          <p>Губернатор Нижегородской области, Председатель Правительства</p>
+          <h2 id="govNameGov">Шаповал Иван Владимирович</h2>
+          <p id="govPositionGov">Губернатор Нижегородской области, Председатель Правительства</p>
         </div>
       </div>
 
       <div class="structure-list">
         <h3>Первый заместитель Губернатора</h3>
         <div style="display: flex; align-items: flex-start; gap: 20px; padding-top: 15px;">
-          <div class="avatar-circle" style="width: 80px; height: 80px; font-size: 28px; background: #e3f2fd; color: #0d47a1; border-color: #90caf9;">КН</div>
+          <div class="avatar-circle" style="width: 80px; height: 80px; font-size: 28px; background: #e3f2fd; color: #0d47a1; border-color: #90caf9;" id="depKInitialsGov">КН</div>
           <div>
-            <span class="clickable-name" onclick="navigate('deputy-kolesnikov')">Колесников Никита Валерьевич</span>
+            <span class="clickable-name" id="depKNameGov" onclick="navigate('deputy-kolesnikov')">Колесников Никита Валерьевич</span>
             <p style="color: var(--text-gray); font-size: 14px; margin-top: 5px;">Непосредственно курирует:</p>
             <ul class="deputy-list">
               <li><span>■</span> Министерство внутренней региональной и муниципальной политики</li>
@@ -426,9 +441,9 @@
       <div class="structure-list">
         <h3>Заместитель Губернатора</h3>
         <div style="display: flex; align-items: flex-start; gap: 20px; padding-top: 15px;">
-          <div class="avatar-circle" style="width: 80px; height: 80px; font-size: 28px; background: #e8f5e9; color: #1b5e20; border-color: #a5d6a7;">ПА</div>
+          <div class="avatar-circle" style="width: 80px; height: 80px; font-size: 28px; background: #e8f5e9; color: #1b5e20; border-color: #a5d6a7;" id="depPInitialsGov">ПА</div>
           <div>
-            <span class="clickable-name" onclick="navigate('deputy-pokrovsky')">Покровский Артур Алексеевич</span>
+            <span class="clickable-name" id="depPNameGov" onclick="navigate('deputy-pokrovsky')">Покровский Артур Алексеевич</span>
             <p style="color: var(--text-gray); font-size: 14px; margin-top: 5px;">Непосредственно курирует:</p>
             <ul class="deputy-list">
               <li><span>■</span> Министерство строительства и инфраструктуры</li>
@@ -446,58 +461,76 @@
       </div>
 
       <h2 class="sub-title">Министры Нижегородской области</h2>
-      <div class="staff-grid">
-        <div class="staff-card"><div class="staff-avatar">ШР</div><div class="staff-info"><span class="staff-role">Министр внутренней и муниципальной политики</span><span class="staff-name">Шилов Роман Георгиевич</span></div></div>
-        <div class="staff-card"><div class="staff-avatar">ШД</div><div class="staff-info"><span class="staff-role">Министр финансов и налогообложения</span><span class="staff-name">Шереметьев Добрыня Всеволодович</span></div></div>
-        <div class="staff-card"><div class="staff-avatar">МД</div><div class="staff-info"><span class="staff-role">Министр строительства и инфраструктуры</span><span class="staff-name">Малков Данила Анатольевич</span></div></div>
-        <div class="staff-card"><div class="staff-avatar">БА</div><div class="staff-info"><span class="staff-role">Министр культуры и инф. политики</span><span class="staff-name">Бурун Андрей Александрович</span></div></div>
+      <div class="staff-grid" id="governmentMinistersContainer">
+        <!-- Сюда будут рендериться карточки министров -->
       </div>
     </div>
 
     <div class="page" id="page-deputy-kolesnikov">
       <button class="back-btn" onclick="navigate('government')">← Назад к составу Правительства</button>
       <div class="governor-block" style="border-left-color: #0d47a1;">
-        <div class="avatar-circle" style="background: #e3f2fd; color: #0d47a1; border-color: #90caf9;">КН</div>
-        <div class="governor-info"><h2>Колесников Никита Валерьевич</h2><p>Первый заместитель Губернатора</p></div>
+        <div class="avatar-circle" style="background: #e3f2fd; color: #0d47a1; border-color: #90caf9;" id="depKInitialsPage">КН</div>
+        <div class="governor-info"><h2 id="depKNamePage">Колесников Никита Валерьевич</h2><p id="depKPositionPage">Первый заместитель Губернатора</p></div>
       </div>
       <div class="card">
         <h3>Краткая биография</h3>
-        <p>Родился в 1982 году в г. Нижний Новгород. В 2004 году окончил ННГУ им. Лобачевского. С 2005 работал на руководящих должностях. В 2023 году назначен Первым заместителем Губернатора.</p>
+        <p id="depKBioPage"></p>
       </div>
       <div class="card">
         <h3>Ведомственные награды</h3>
-        <ul class="awards-list">
-          <li>Медаль «За заслуги перед Нижегородской областью» II степени</li>
-          <li>Почетная грамота Министерства финансов РФ</li>
-        </ul>
+        <ul class="awards-list" id="depKAwardsPage"></ul>
       </div>
     </div>
 
     <div class="page" id="page-deputy-pokrovsky">
       <button class="back-btn" onclick="navigate('government')">← Назад к составу Правительства</button>
       <div class="governor-block" style="border-left-color: #1b5e20;">
-        <div class="avatar-circle" style="background: #e8f5e9; color: #1b5e20; border-color: #a5d6a7;">ПА</div>
-        <div class="governor-info"><h2>Покровский Артур Алексеевич</h2><p>Заместитель Губернатора</p></div>
+        <div class="avatar-circle" style="background: #e8f5e9; color: #1b5e20; border-color: #a5d6a7;" id="depPInitialsPage">ПА</div>
+        <div class="governor-info"><h2 id="depPNamePage">Покровский Артур Алексеевич</h2><p id="depPPositionPage">Заместитель Губернатора</p></div>
       </div>
       <div class="card">
         <h3>Краткая биография</h3>
-        <p>Родился в 1986 году в г. Дзержинск. Окончил ННГАСУ. Работал в сфере ЖКХ. С 2024 года занимает пост Заместителя Губернатора.</p>
+        <p id="depPBioPage"></p>
       </div>
       <div class="card">
         <h3>Ведомственные награды</h3>
-        <ul class="awards-list">
-          <li>Орден «За доблестный труд»</li>
-          <li>Благодарственное письмо Министерства строительства и ЖКХ РФ</li>
-        </ul>
+        <ul class="awards-list" id="depPAwardsPage"></ul>
       </div>
     </div>
 
-    <div class="page" id="page-region">
-      <h2 class="section-title">О регионе</h2>
-      <div class="grid-3">
-        <div class="card"><h3>География</h3><p>Центр Восточно-Европейской равнины. Площадь 76,6 тыс. км².</p></div>
-        <div class="card"><h3>Экономика</h3><p>Машиностроение, металлургия, ИТ-сектор.</p></div>
-        <div class="card"><h3>Население</h3><p>Около 3,2 млн человек.</p></div>
+    <!-- ДИНАМИЧЕСКАЯ СТРАНИЦА МИНИСТЕРСТВА -->
+    <div class="page" id="page-ministry">
+      <button class="back-btn" onclick="navigate('government')">← Назад к составу Правительства</button>
+      <div class="min-header">
+        <div class="min-photo-large" id="dynMinInitials">ШР</div>
+        <div class="min-info">
+          <h1 id="dynMinName">Шилов Роман Георгиевич</h1>
+          <span class="min-post" id="dynMinTitle">Министр внутренней региональной и муниципальной политики</span>
+          <div class="min-bio-block">
+            <h3>Краткая биография</h3>
+            <p id="dynMinBio"></p>
+          </div>
+          <div class="min-bio-block">
+            <h3>Ведомственные награды</h3>
+            <ul class="awards-list" id="dynMinAwards"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="min-desc-block">
+        <h3>О Министерстве</h3>
+        <p id="dynMinDesc"></p>
+        <p><strong>Адрес:</strong> <span id="dynMinAddress"></span></p>
+      </div>
+    </div>
+
+    <div class="page" id="page-contacts">
+      <h2 class="section-title">Контакты</h2>
+      <div class="card">
+        <h3>Приёмная</h3>
+        <p><strong>Адрес:</strong> 603092, г. Южный, ул. Карла Маркса, д. 2</p>
+        <p><strong>Телефон:</strong> +7 (888) 444-33-03</p>
+        <p><strong>Факс:</strong> +7 (888) 444-33-04</p>
+        <p><strong>Email:</strong> motion_priem@doc.nnov.ru</p>
       </div>
     </div>
 
@@ -516,17 +549,6 @@
       <h2 class="section-title">Официальные документы</h2>
       <div class="news-grid" id="publicDocsContainer">
         <p style="color: var(--text-gray);">Загрузка документов...</p>
-      </div>
-    </div>
-    
-    <div class="page" id="page-contacts">
-      <h2 class="section-title">Контакты</h2>
-      <div class="card">
-        <h3>Приёмная</h3>
-        <p><strong>Адрес:</strong> 603092, г. Южный, ул. Карла Маркса, д. 2</p>
-        <p><strong>Телефон:</strong> +7 (888) 444-33-03</p>
-        <p><strong>Факс:</strong> +7 (888) 444-33-04</p>
-        <p><strong>Email:</strong> motion_priem@doc.nnov.ru</p>
       </div>
     </div>
 
@@ -877,23 +899,67 @@
 
     <div class="page" id="page-admin">
       <h2 class="section-title">Панель администратора</h2>
-      <p style="margin-bottom: 20px; color: var(--text-gray);">Управление гражданами, назначение на должности и в подразделения.</p>
-      <div class="admin-table-wrapper">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th style="min-width: 180px;">ФИО (изменить)</th>
-              <th>Email</th>
-              <th>Nickname</th>
-              <th>VK</th>
-              <th>Подразделение</th>
-              <th>Должность</th>
-              <th>Статус</th>
-              <th>Подтверждение</th>
-            </tr>
-          </thead>
-          <tbody id="adminTableBody"><tr><td colspan="8" style="text-align:center;">Загрузка данных...</td></tr></tbody>
-        </table>
+      
+      <div class="tabs" style="margin-bottom: 20px;">
+        <button class="tab-btn active" id="tabAdminUsers" onclick="switchAdminTab('users')">Пользователи</button>
+        <button class="tab-btn" id="tabAdminOrg" onclick="switchAdminTab('org')">Структура Правительства</button>
+      </div>
+
+      <!-- Вкладка: Пользователи -->
+      <div id="adminUsersSection">
+        <p style="margin-bottom: 20px; color: var(--text-gray);">Управление гражданами, назначение на должности и в подразделения.</p>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th style="min-width: 180px;">ФИО (изменить)</th>
+                <th>Email</th>
+                <th>Nickname</th>
+                <th>VK</th>
+                <th>Подразделение</th>
+                <th>Должность</th>
+                <th>Статус</th>
+                <th>Подтверждение</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"><tr><td colspan="8" style="text-align:center;">Загрузка данных...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Вкладка: Структура Правительства -->
+      <div id="adminOrgSection" style="display: none;">
+        <div class="card">
+          <div class="form-group">
+            <label>Выберите субъект для редактирования</label>
+            <select id="adminOrgSelect" onchange="loadAdminOrgForm()">
+              <option value="governor">Губернатор</option>
+              <option value="deputy_kolesnikov">Первый заместитель Губернатора</option>
+              <option value="deputy_pokrovsky">Заместитель Губернатора</option>
+              <option value="min_internal">Мин. внутренней политики</option>
+              <option value="min_finance">Мин. финансов</option>
+              <option value="min_construction">Мин. строительства</option>
+              <option value="min_culture">Мин. культуры</option>
+            </select>
+          </div>
+          
+          <div class="form-group"><label>ФИО</label><input type="text" id="adminOrgName"></div>
+          <div class="form-group"><label>Должность</label><input type="text" id="adminOrgPosition"></div>
+          <div class="form-group"><label>Инициалы (2 буквы для аватарки)</label><input type="text" id="adminOrgInitials" maxlength="2"></div>
+          <div class="form-group"><label>Краткая биография</label><textarea id="adminOrgBio" rows="4"></textarea></div>
+          <div class="form-group"><label>Награды (каждая с новой строки)</label><textarea id="adminOrgAwards" rows="4"></textarea></div>
+          
+          <div class="form-group" id="adminOrgDescGroup">
+            <label>Описание министерства</label>
+            <textarea id="adminOrgDesc" rows="4"></textarea>
+          </div>
+          <div class="form-group" id="adminOrgAddressGroup">
+            <label>Адрес</label>
+            <input type="text" id="adminOrgAddress">
+          </div>
+
+          <button class="auth-submit" onclick="saveAdminOrg()" style="width: 250px;">Сохранить изменения</button>
+        </div>
       </div>
     </div>
   </main>
@@ -964,12 +1030,76 @@
       "Стажёр"
     ];
 
+    const DEFAULT_ORG = {
+      governor: {
+        name: "Шаповал Иван Владимирович",
+        position: "Губернатор Нижегородской области, Председатель Правительства",
+        initials: "ШИ",
+        bio: "Родился в 1985 году в г. Горький. Окончил ННГУ им. Лобачевского по специальности «Государственное и муниципальное управление». Возглавляет Правительство, определяет курс социально-экономического развития региона.",
+        awards: "Орден «За заслуги перед Нижегородской областью» I степени\nМедаль «За укрепление государственности и развитие парламентаризма»\nПочетная грамота Правительства Российской Федерации",
+        desc: "", address: ""
+      },
+      deputy_kolesnikov: {
+        name: "Колесников Никита Валерьевич",
+        position: "Первый заместитель Губернатора",
+        initials: "КН",
+        bio: "Родился в 1982 году в г. Нижний Новгород. В 2004 году окончил ННГУ им. Лобачевского. С 2005 работал на руководящих должностях. В 2023 году назначен Первым заместителем Губернатора.",
+        awards: "Медаль «За заслуги перед Нижегородской областью» II степени\nПочетная грамота Министерства финансов РФ",
+        desc: "", address: ""
+      },
+      deputy_pokrovsky: {
+        name: "Покровский Артур Алексеевич",
+        position: "Заместитель Губернатора",
+        initials: "ПА",
+        bio: "Родился в 1986 году в г. Дзержинск. Окончил ННГАСУ. Работал в сфере ЖКХ. С 2024 года занимает пост Заместителя Губернатора.",
+        awards: "Орден «За доблестный труд»\nБлагодарственное письмо Министерства строительства и ЖКХ РФ",
+        desc: "", address: ""
+      },
+      min_internal: {
+        name: "Шилов Роман Георгиевич",
+        position: "Министр внутренней региональной и муниципальной политики",
+        initials: "ШР",
+        bio: "Родился в 1984 году в г. Нижний Новгород. Окончил Нижегородский государственный университет им. Н.И. Лобачевского по специальности «Политология». С 2010 года работал на различных должностях в органах исполнительной власти. В 2024 году назначен министром внутренней региональной и муниципальной политики.",
+        awards: "Благодарность Губернатора Нижегородской области\nПочетная грамота Министерства внутренней политики",
+        desc: "Министерство внутренней региональной и муниципальной политики Нижегородской области является исполнительным органом Нижегородской области, осуществляющим реализацию государственных полномочий в сфере внутренней региональной и муниципальной политики. Основными задачами Министерства являются обеспечение взаимодействия Губернатора и Правительства области с органами местного самоуправления, политическими партиями и общественными объединениями, а также координация деятельности по развитию местного самоуправления на территории региона.",
+        address: "603082, г. Нижний Новгород, Кремль, корп. 2"
+      },
+      min_finance: {
+        name: "Шереметьев Добрыня Всеволодович",
+        position: "Министр финансов и налогообложения",
+        initials: "ШД",
+        bio: "Родился в 1980 году в г. Дзержинск. Окончил Финансовый университет при Правительстве РФ по специальности «Финансы и кредит». Более 15 лет проработал в финансовой сфере. С 2023 года занимает пост министра финансов и налогообложения Нижегородской области.",
+        awards: "Медаль «За заслуги в финансовой деятельности»\nБлагодарственное письмо Министерства финансов РФ",
+        desc: "Министерство финансов Нижегородской области входит в структуру органов исполнительной власти Нижегородской области. Это орган, обеспечивающий проведение единой финансовой, бюджетной и налоговой государственной политики. Министерство осуществляет функции по контролю и надзору в финансово-бюджетной сфере на территории Нижегородской области, а также контроль в сфере закупок. Обеспечивает составление и исполнение областного бюджета.",
+        address: "603082, г. Нижний Новгород, Кремль, корпус 14"
+      },
+      min_construction: {
+        name: "Малков Данила Анатольевич",
+        position: "Министр строительства и инфраструктуры",
+        initials: "МД",
+        bio: "Родился в 1983 году в г. Арзамас. Окончил Нижегородский государственный архитектурно-строительный университет. Работал на руководящих должностях в строительных компаниях региона. В 2024 году назначен министром строительства и инфраструктуры.",
+        awards: "Орден «За доблестный труд» III степени\nПочетная грамота Министерства строительства и ЖКХ РФ",
+        desc: "Министерство строительства и инфраструктуры Нижегородской области является органом исполнительной власти, осуществляющим реализацию государственной политики и нормативное правовое регулирование в сфере строительства и промышленности строительных материалов. Ведомство обеспечивает разработку и реализацию государственных программ в части развития строительства, выдачу разрешений на строительство и ввод объектов в эксплуатацию, а также содействует внедрению инноваций в строительной отрасли.",
+        address: "603115, г. Нижний Новгород, ул. Ошарская, д. 63"
+      },
+      min_culture: {
+        name: "Бурун Андрей Александрович",
+        position: "Министр культуры и информационной политики",
+        initials: "БА",
+        bio: "Родился в 1987 году в г. Выкса. Окончил Нижегородскую государственную консерваторию им. М.И. Глинки. Долгое время руководил культурными проектами и учреждениями. С 2024 года возглавляет министерство культуры и информационной политики.",
+        awards: "Благодарность Президента РФ\nМедаль «За вклад в развитие культуры»",
+        desc: "Министерство культуры и информационной политики Нижегородской области является исполнительным органом, проводящим государственную политику и осуществляющим управление в области профессионального искусства, социально-культурной деятельности, библиотечного и музейного дела, кинематографии, а также образования в сфере культуры и искусства. Министерство обеспечивает сохранение и развитие культурного наследия региона, поддерживает творческие инициативы и способствует формированию единого информационного пространства.",
+        address: "603082, г. Нижний Новгород, Кремль, корп. 14"
+      }
+    };
+
     const TOP_POSITIONS = ['Губернатор', 'Первый заместитель губернатора', 'Заместитель губернатора'];
 
     let currentUser = null;
     let globalNewsData = [];
     let globalPublicDocs = {};
     let allUsersData = {}; 
+    let orgStructureData = {};
     
     let activePersonnelData = {};
     let archivePersonnelData = {};
@@ -1071,6 +1201,159 @@
       if (user.position === 'Министр' || user.position === 'Заместитель министра') return true;
       return false;
     }
+
+    // ---------- ОРГСТРУКТУРА ----------
+    function renderOrgStructure() {
+      const gov = orgStructureData.governor || DEFAULT_ORG.governor;
+      const depK = orgStructureData.deputy_kolesnikov || DEFAULT_ORG.deputy_kolesnikov;
+      const depP = orgStructureData.deputy_pokrovsky || DEFAULT_ORG.deputy_pokrovsky;
+
+      // Домашняя страница
+      if(document.getElementById('homeGovInitials')) document.getElementById('homeGovInitials').textContent = gov.initials;
+      if(document.getElementById('homeGovName')) document.getElementById('homeGovName').textContent = gov.name;
+      if(document.getElementById('homeGovPosition')) document.getElementById('homeGovPosition').textContent = gov.position;
+
+      // Страница Губернатора
+      if(document.getElementById('govInitialsPage')) document.getElementById('govInitialsPage').textContent = gov.initials;
+      if(document.getElementById('govNamePage')) document.getElementById('govNamePage').textContent = gov.name;
+      if(document.getElementById('govPositionPage')) document.getElementById('govPositionPage').textContent = gov.position;
+      if(document.getElementById('govBioPage')) document.getElementById('govBioPage').textContent = gov.bio;
+      if(document.getElementById('govAwardsPage')) {
+        document.getElementById('govAwardsPage').innerHTML = (gov.awards || '').split('\n').filter(a => a.trim()).map(a => `<li>${escapeHtml(a)}</li>`).join('');
+      }
+
+      // Страница Правительства
+      if(document.getElementById('govInitialsGov')) document.getElementById('govInitialsGov').textContent = gov.initials;
+      if(document.getElementById('govNameGov')) document.getElementById('govNameGov').textContent = gov.name;
+      if(document.getElementById('govPositionGov')) document.getElementById('govPositionGov').textContent = gov.position;
+      
+      if(document.getElementById('depKInitialsGov')) document.getElementById('depKInitialsGov').textContent = depK.initials;
+      if(document.getElementById('depKNameGov')) document.getElementById('depKNameGov').textContent = depK.name;
+      
+      if(document.getElementById('depPInitialsGov')) document.getElementById('depPInitialsGov').textContent = depP.initials;
+      if(document.getElementById('depPNameGov')) document.getElementById('depPNameGov').textContent = depP.name;
+
+      // Страница Колесникова
+      if(document.getElementById('depKInitialsPage')) document.getElementById('depKInitialsPage').textContent = depK.initials;
+      if(document.getElementById('depKNamePage')) document.getElementById('depKNamePage').textContent = depK.name;
+      if(document.getElementById('depKPositionPage')) document.getElementById('depKPositionPage').textContent = depK.position;
+      if(document.getElementById('depKBioPage')) document.getElementById('depKBioPage').textContent = depK.bio;
+      if(document.getElementById('depKAwardsPage')) {
+        document.getElementById('depKAwardsPage').innerHTML = (depK.awards || '').split('\n').filter(a => a.trim()).map(a => `<li>${escapeHtml(a)}</li>`).join('');
+      }
+
+      // Страница Покровского
+      if(document.getElementById('depPInitialsPage')) document.getElementById('depPInitialsPage').textContent = depP.initials;
+      if(document.getElementById('depPNamePage')) document.getElementById('depPNamePage').textContent = depP.name;
+      if(document.getElementById('depPPositionPage')) document.getElementById('depPPositionPage').textContent = depP.position;
+      if(document.getElementById('depPBioPage')) document.getElementById('depPBioPage').textContent = depP.bio;
+      if(document.getElementById('depPAwardsPage')) {
+        document.getElementById('depPAwardsPage').innerHTML = (depP.awards || '').split('\n').filter(a => a.trim()).map(a => `<li>${escapeHtml(a)}</li>`).join('');
+      }
+
+      // Страница Правительства - Министры
+      const container = document.getElementById('governmentMinistersContainer');
+      if (container) {
+        container.innerHTML = '';
+        const mins = ['min_internal', 'min_finance', 'min_construction', 'min_culture'];
+        mins.forEach(key => {
+          const min = orgStructureData[key] || DEFAULT_ORG[key];
+          if (min) {
+            container.innerHTML += `
+              <div class="staff-card" onclick="openMinistryPage('${key}')">
+                <div class="staff-avatar">${min.initials}</div>
+                <div class="staff-info">
+                  <span class="staff-role">${min.position}</span>
+                  <span class="staff-name">${min.name}</span>
+                </div>
+              </div>
+            `;
+          }
+        });
+      }
+    }
+
+    window.openMinistryPage = function(key) {
+      const data = orgStructureData[key] || DEFAULT_ORG[key];
+      if (!data) return;
+      
+      document.getElementById('dynMinInitials').textContent = data.initials || 'МН';
+      document.getElementById('dynMinName').textContent = data.name;
+      document.getElementById('dynMinTitle').textContent = data.position;
+      document.getElementById('dynMinBio').textContent = data.bio;
+      document.getElementById('dynMinDesc').textContent = data.desc;
+      document.getElementById('dynMinAddress').textContent = data.address;
+      
+      const awardsList = document.getElementById('dynMinAwards');
+      awardsList.innerHTML = '';
+      if (data.awards) {
+        data.awards.split('\n').filter(a => a.trim()).forEach(a => {
+          awardsList.innerHTML += `<li>${escapeHtml(a)}</li>`;
+        });
+      }
+      
+      navigate('ministry');
+    };
+
+    function renderAdminOrgPanel() {
+      loadAdminOrgForm();
+    }
+
+    window.loadAdminOrgForm = function() {
+      const key = document.getElementById('adminOrgSelect').value;
+      const data = orgStructureData[key] || DEFAULT_ORG[key];
+      if (!data) return;
+
+      document.getElementById('adminOrgName').value = data.name || '';
+      document.getElementById('adminOrgPosition').value = data.position || '';
+      document.getElementById('adminOrgInitials').value = data.initials || '';
+      document.getElementById('adminOrgBio').value = data.bio || '';
+      document.getElementById('adminOrgAwards').value = data.awards || '';
+      
+      const isMinistry = key.startsWith('min_');
+      document.getElementById('adminOrgDescGroup').style.display = isMinistry ? 'block' : 'none';
+      document.getElementById('adminOrgAddressGroup').style.display = isMinistry ? 'block' : 'none';
+      
+      document.getElementById('adminOrgDesc').value = data.desc || '';
+      document.getElementById('adminOrgAddress').value = data.address || '';
+    };
+
+    window.saveAdminOrg = async function() {
+      const key = document.getElementById('adminOrgSelect').value;
+      const isMinistry = key.startsWith('min_');
+      
+      const data = {
+        name: document.getElementById('adminOrgName').value.trim(),
+        position: document.getElementById('adminOrgPosition').value.trim(),
+        initials: document.getElementById('adminOrgInitials').value.trim().toUpperCase(),
+        bio: document.getElementById('adminOrgBio').value.trim(),
+        awards: document.getElementById('adminOrgAwards').value.trim(),
+        desc: isMinistry ? document.getElementById('adminOrgDesc').value.trim() : '',
+        address: isMinistry ? document.getElementById('adminOrgAddress').value.trim() : ''
+      };
+
+      try {
+        await update(ref(db, 'org_structure/' + key), data);
+        alert('Изменения сохранены!');
+      } catch (e) {
+        alert('Ошибка при сохранении: ' + e.message);
+      }
+    };
+
+    window.switchAdminTab = function(tab) {
+      if (tab === 'users') {
+        document.getElementById('tabAdminUsers').classList.add('active');
+        document.getElementById('tabAdminOrg').classList.remove('active');
+        document.getElementById('adminUsersSection').style.display = 'block';
+        document.getElementById('adminOrgSection').style.display = 'none';
+      } else {
+        document.getElementById('tabAdminUsers').classList.remove('active');
+        document.getElementById('tabAdminOrg').classList.add('active');
+        document.getElementById('adminUsersSection').style.display = 'none';
+        document.getElementById('adminOrgSection').style.display = 'block';
+        renderAdminOrgPanel();
+      }
+    };
 
     // ---------- UI АВТОРИЗАЦИИ ----------
     window.updateAuthUI = function() {
@@ -1188,6 +1471,16 @@
       if (document.getElementById('page-edo').classList.contains('active')) {
           updateEdoForm();
       }
+    });
+
+    onValue(ref(db, 'org_structure'), (snapshot) => {
+      if (snapshot.exists()) {
+        orgStructureData = snapshot.val();
+      } else {
+        orgStructureData = DEFAULT_ORG;
+        set(ref(db, 'org_structure'), DEFAULT_ORG);
+      }
+      renderOrgStructure();
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -2741,6 +3034,7 @@
       region: 'О регионе', news: 'Новости', docs: 'Документы', contacts: 'Контакты', 
       register: 'Регистрация', login: 'Вход', cabinet: 'Личный кабинет', admin: 'Админ-панель',
       'deputy-kolesnikov': 'Колесников Н.В.', 'deputy-pokrovsky': 'Покровский А.А.',
+      ministry: 'Министерство',
       personnel: 'Кадровый учет', 'personnel-view': 'Просмотр дела', fouo: 'ДСП', edo: 'Документооборот'
     };
 
@@ -2809,6 +3103,9 @@
           renderEdoArchive();
       }
       if (route === 'news') updateNewsCreatorVisibility();
+      if (route === 'home' || route === 'governor' || route === 'government' || route === 'deputy-kolesnikov' || route === 'deputy-pokrovsky') {
+          renderOrgStructure();
+      }
 
       if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
       window.scrollTo({ top: 0, behavior: 'smooth' });

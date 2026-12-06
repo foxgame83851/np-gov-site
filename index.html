@@ -699,6 +699,12 @@
               <label>Заголовок (о чем документ)</label>
               <input type="text" id="edoTitle" placeholder="О выделении денежных средств">
             </div>
+
+            <div class="form-group">
+              <label>Обращение (Уважаемый...)</label>
+              <input type="text" id="edoGreeting" placeholder="Уважаемый Владимир Владимирович!">
+            </div>
+
             <div class="form-group">
               <label>Текст документа (каждый абзац с новой строки)</label>
               <textarea id="edoBody" rows="8" placeholder="В соответствии с..."></textarea>
@@ -2328,7 +2334,7 @@
       let validSigners = [];
       for (const uid in allUsersData) {
         const u = allUsersData[uid];
-        const userObj = { ...u, uid }; // Добавляем uid в объект, чтобы потом не было ошибки
+        const userObj = { ...u, uid };
         
         // Сначала фильтруем по ведомству
         let inDept = false;
@@ -2427,6 +2433,7 @@
       const title = document.getElementById('edoTitle').value;
       const body = document.getElementById('edoBody').value;
       const recipient = document.getElementById('edoRecipient').value;
+      const greeting = document.getElementById('edoGreeting').value;
 
       if (!title || !body) { alert('Заполните заголовок и текст!'); return; }
 
@@ -2507,26 +2514,27 @@
         } else {
           // Письмо (Губернатор или Заместители)
           let headerRole = 'Губернатор';
-          let headerRole2 = 'Нижегородской области';
-          if (signer.position === 'Первый заместитель губернатора' || signer.position === 'Заместитель губернатора') {
-             headerRole = signer.position;
+          if (signer.position === 'Первый заместитель губернатора') {
+             headerRole = 'Первый заместитель<br>губернатора';
+          } else if (signer.position === 'Заместитель губернатора') {
+             headerRole = 'Заместитель<br>губернатора';
           }
 
           html += `
-            <div style="text-align: center; margin-bottom: 20px;"><img src="${herbUrl}" style="height: 80px;"></div>
-            <div class="doc-header-letter">
-              <div class="left">
-                <h1>${headerRole}</h1>
-                <h2>${headerRole2}</h2>
-                <p>Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092<br>
+            <div style="text-align: center; margin-bottom: 30px;"><img src="${herbUrl}" style="height: 120px;"></div>
+            <div class="doc-header-letter" style="display:flex; justify-content:space-between; margin-bottom:20px;">
+              <div class="left" style="width:55%; text-align:center; color:#000080; font-family:'Times New Roman', serif;">
+                <h1 style="font-size:16pt; font-weight:bold; line-height:1.2; margin-bottom:10px;">${headerRole}<br>Нижегородской области</h1>
+                <p style="font-size:10pt; line-height:1.2;">Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092<br>
                 тел. 444-22-01, факс 444-22-02<br>
                 e-mail: government@nobl.mn-p.com</p>
               </div>
-              <div class="right">${escapeHtml(recipient).replace(/\n/g, '<br>')}</div>
+              <div class="right" style="width:40%; text-align:left; font-size:12pt; line-height:1.2; margin-top:10px; font-family:'Times New Roman', serif;">${escapeHtml(recipient).replace(/\n/g, '<br>')}</div>
             </div>
-            <div style="font-size: 11pt; margin-bottom: 20px;">Исх. № ${number} от ${ruDate}</div>
-            <div class="doc-title">${escapeHtml(title)}</div>
-            <div class="a4-body">${formattedBody}</div>
+            <div style="font-size: 12pt; margin-bottom: 30px; font-family:'Times New Roman', serif;">Исх. № ${number} от ${ruDate}</div>
+            ${greeting ? `<div style="text-align: center; font-weight: bold; font-size: 14pt; margin-bottom: 20px; font-family:'Times New Roman', serif;">${escapeHtml(greeting)}</div>` : ''}
+            <div class="doc-title" style="text-align:center; font-weight:bold; margin-bottom:20px; font-family:'Times New Roman', serif;">${escapeHtml(title)}</div>
+            <div class="a4-body" style="font-family:'Times New Roman', serif;">${formattedBody}</div>
             <div class="doc-footer">
               <div class="doc-signer-pos">${signer.position}</div>
               ${epBlock}
@@ -2564,24 +2572,22 @@
         } else {
           // Письмо Министерства
           html += `
-            <div style="text-align:center; margin-bottom:20px;"><img src="${herbUrl}" style="height:60px;"></div>
-            <div class="min-pismo-header">
-              <div class="min-pismo-left">
-                <h1>${ministryName}</h1>
-                <p>Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092<br>
+            <div style="text-align:center; margin-bottom:20px;"><img src="${herbUrl}" style="height:80px;"></div>
+            <div class="min-pismo-header" style="display:flex; justify-content:space-between; margin-bottom:20px; font-family:'Times New Roman', serif;">
+              <div class="min-pismo-left" style="width:60%; text-align:center; color:#000080;">
+                <h1 style="font-size:14pt; font-weight:bold; line-height:1.2;">${ministryName}</h1>
+                <p style="font-size:9pt; margin-top:5px; line-height:1.2;">Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092<br>
                 тел. 444-22-05, факс 444-22-06<br>
                 e-mail: mvp@nobl.mn-p.com</p>
-                <div style="display:flex; justify-content:space-between; margin-top:15px; font-size:11pt;">
-                  <div style="border-bottom:1px solid #000; width:80px;">${dateInput}</div>
-                  <div style="display:flex; align-items:flex-end;">№ <div style="border-bottom:1px solid #000; width:80px;">${number}</div></div>
-                </div>
               </div>
-              <div class="min-pismo-right">
+              <div class="min-pismo-right" style="width:35%; text-align:left; font-size:12pt; line-height:1.2; margin-top:10px;">
                 ${escapeHtml(recipient).replace(/\n/g, '<br>')}
               </div>
             </div>
-            <div style="margin-bottom: 20px; font-size: 12pt;">${escapeHtml(title)}</div>
-            <div class="a4-body">${formattedBody}</div>
+            <div style="font-size: 12pt; margin-bottom: 30px; font-family:'Times New Roman', serif;">Исх. № ${number} от ${ruDate}</div>
+            ${greeting ? `<div style="text-align: center; font-weight: bold; font-size: 14pt; margin-bottom: 20px; font-family:'Times New Roman', serif;">${escapeHtml(greeting)}</div>` : ''}
+            <div class="doc-title" style="text-align:center; font-weight:bold; margin-bottom:20px; font-family:'Times New Roman', serif;">${escapeHtml(title)}</div>
+            <div class="a4-body" style="font-family:'Times New Roman', serif;">${formattedBody}</div>
             <div class="doc-footer">
               <div class="doc-signer-pos">${signer.position}</div>
               ${epBlock}
@@ -2678,7 +2684,6 @@
       
       renderEdoArchive();
       
-      // Для главной страницы (если там есть публичные документы)
       const container = document.getElementById('publicDocsContainer');
       if (container) {
         container.innerHTML = '';

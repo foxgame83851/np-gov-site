@@ -463,17 +463,17 @@ window.previewLegisDoc = function() {
       </div>
       <div style="font-size: 14pt; line-height: 1.5; margin-bottom: 30px;">${bodyHtml}</div>
       
-      <!-- ИСПРАВЛЕННЫЙ БЛОК ПОДПИСИ (ЖЕСТКАЯ ТАБЛИЦА) -->
-      <table style="width: 100%; border: none; border-collapse: collapse; margin-top: 40px;">
+      <!-- ИСПРАВЛЕННЫЙ БЛОК ПОДПИСИ -->
+      <table style="border: none; border-collapse: collapse; margin-top: 40px; margin-left: 0;">
         <tr>
-          <td style="width: 60%; vertical-align: bottom;">
-            <div style="font-size: 12pt; line-height: 1.3; color: #333;">
+          <td style="vertical-align: bottom; padding-right: 60px;">
+            <div style="font-size: 12pt; line-height: 1.3; color: #000;">
               С уважением,<br>
               ${sigTitle} Законодательного Собрания<br>
               Нижегородской области
             </div>
           </td>
-          <td style="width: 40%; vertical-align: bottom; padding-left: 30px;">
+          <td style="vertical-align: bottom;">
             <div style="font-size: 12pt; font-weight: bold; color: #000;">
               ${nameHtml}
             </div>

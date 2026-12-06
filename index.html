@@ -137,7 +137,7 @@
     /* Таблицы */
     .admin-table-wrapper { overflow-x: auto; background: var(--white); border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 30px; }
     .admin-table { width: 100%; border-collapse: collapse; }
-    .admin-table th, .admin-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; vertical-align: middle; }
+    .admin-table th, .admin-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; vertical-align: middle; }
     .admin-table th { background: var(--light-blue); font-weight: 700; color: var(--primary-blue); white-space: nowrap; }
     .btn-approve { background: var(--success); color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
     .btn-approve:disabled { background: #ccc; cursor: not-allowed; }
@@ -211,6 +211,22 @@
     .fouo-header h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 1px; }
     .fouo-form { background: var(--white); padding: 20px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--primary-blue); margin-bottom: 20px; display: none; }
     .fouo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+
+    /* Стили для таблицы сотрудников в ДСП (Иерархия) */
+    .fouo-dept-header td {
+      background: var(--primary-blue) !important; color: white !important; text-align: center !important; 
+      font-size: 15px !important; font-weight: 700 !important; letter-spacing: 0.5px; padding: 10px !important;
+      border: 1px solid #002b55 !important;
+    }
+    .pos-pill {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      color: white; font-weight: 700; font-size: 12px; text-align: center;
+      white-space: nowrap;
+    }
+    .pos-pill.red { background: #c0392b; }
+    .pos-pill.orange { background: #e67e22; }
+    .pos-pill.blue { background: #3498db; }
+    .pos-pill.gray { background: #7f8c8d; }
 
     /* Документооборот */
     .edo-layout { display: grid; grid-template-columns: 350px 1fr; gap: 30px; margin-top: 20px; }
@@ -564,29 +580,27 @@
         </div>
       </div>
 
-      <!-- Сотрудники -->
+      <!-- Синхронизированные сотрудники -->
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Список сотрудников</h3>
-          <button class="auth-btn" id="btnAddEmployee" style="padding: 8px 16px; font-size: 13px; display: none;" onclick="openAddEmployeeForm()">+ Добавить сотрудника</button>
         </div>
         
-        <div class="fouo-form" id="employeeForm">
-          <div class="fouo-grid">
-            <div class="form-group"><label>ФИО</label><input type="text" id="empName" placeholder="Иванов Иван"></div>
-            <div class="form-group"><label>Должность</label><input type="text" id="empPos" placeholder="Министр"></div>
-            <div class="form-group"><label>Подразделение</label><input type="text" id="empDept" placeholder="Аппарат"></div>
-            <div class="form-group"><label>NickName</label><input type="text" id="empNick" placeholder="Ivan_NN"></div>
-            <div class="form-group"><label>Выговоры (0-3)</label><input type="number" id="empRep" min="0" max="3" value="0"></div>
-            <div class="form-group"><label>Телефон</label><input type="tel" id="empPhone" placeholder="+7 (999) 123-45-67"></div>
-          </div>
-          <button class="auth-submit" style="background: var(--success); width: auto; padding: 8px 20px;" onclick="saveFouoEmployee()">Сохранить</button>
-        </div>
-
         <div class="admin-table-wrapper" style="margin-bottom: 0;">
-          <table class="admin-table">
-            <thead><tr><th>ФИО</th><th>Должность</th><th>Подразделение</th><th>NickName</th><th>Выговоры</th><th>Телефон</th><th></th></tr></thead>
-            <tbody id="fouoEmployeesBody"><tr><td colspan="7" style="text-align:center;">Загрузка...</td></tr></tbody>
+          <table class="admin-table" style="border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th>ФИО</th>
+                <th>Занимаемая должность</th>
+                <th>NickName</th>
+                <th>ООС выговоры</th>
+                <th>VK</th>
+                <th>Дата вступления</th>
+              </tr>
+            </thead>
+            <tbody id="fouoSyncEmployeesBody">
+              <tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -811,15 +825,17 @@
         <table class="admin-table">
           <thead>
             <tr>
-              <th style="min-width: 200px;">ФИО (изменить)</th>
+              <th style="min-width: 180px;">ФИО (изменить)</th>
               <th>Email</th>
+              <th>Nickname</th>
+              <th>VK</th>
               <th>Подразделение</th>
               <th>Должность</th>
               <th>Статус</th>
               <th>Подтверждение</th>
             </tr>
           </thead>
-          <tbody id="adminTableBody"><tr><td colspan="6" style="text-align:center;">Загрузка данных...</td></tr></tbody>
+          <tbody id="adminTableBody"><tr><td colspan="8" style="text-align:center;">Загрузка данных...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -904,9 +920,7 @@
     let currentPersonnelTab = 'active';
     
     let fouoEventsData = {};
-    let fouoEmployeesData = {};
     let fouoVehiclesData = {};
-    let editingEmployeeId = null;
     let editingVehicleId = null;
 
     const roleNames = {
@@ -924,7 +938,6 @@
       'civil_servant': 'Госслужащий'
     };
 
-    // Права доступа
     const rolesAllowedPersonnel = ['admin', 'governor', 'deputy_governor', 'gov_apparatus'];
     const rolesFouoAdmin = ['admin', 'governor', 'deputy_governor', 'gov_apparatus'];
 
@@ -938,8 +951,8 @@
       if (dept === 'Министерство строительства и инфраструктуры') return 'min_construction';
       if (dept === 'Министерство финансов и налогообложения') return 'min_finance';
       if (dept === 'Законодательное Собрание Нижегородской области') return 'legislature';
-      if (dept.includes('Администрация')) return 'administration';
-      if (dept || pos) return 'civil_servant'; // Если выбран департамент или должность, но нет спец. правил
+      if (dept && dept.includes('Администрация')) return 'administration';
+      if (dept || pos) return 'civil_servant'; // Если выбран департамент или должность
       return 'user'; // Гражданин
     }
 
@@ -955,14 +968,12 @@
         
         adminNav.style.display = currentUser.role === 'admin' ? 'block' : 'none';
         
-        // ДСП видят все, у кого есть роль (кроме обычных юзеров)
         if (currentUser.role && currentUser.role !== 'user') {
           fouoNav.style.display = 'block';
         } else {
           fouoNav.style.display = 'none';
         }
 
-        // Отображение подписи в кабинете
         const sigInfo = document.getElementById('cabinetSignatureInfo');
         const btnSig = document.getElementById('btnGenerateSignature');
         if (currentUser.signature) {
@@ -1001,14 +1012,16 @@
         const role = email === 'admin@nobl.rp' ? 'admin' : 'user';
         const status = role === 'admin' ? 'Подтвержден' : 'Ожидает';
         
-        // Инициализируем пустые поля для департамента и должности
         await set(ref(db, 'users/' + user.uid), { 
             name, 
             email, 
             role, 
             status,
             department: '',
-            position: ''
+            position: '',
+            nickname: '',
+            vk: '',
+            createdAt: Date.now()
         });
         navigate('cabinet');
         e.target.reset();
@@ -1033,6 +1046,27 @@
         alert('Ошибка: ' + err.message);
         errorEl.textContent = 'Неверный Email или пароль.';
         errorEl.style.display = 'block';
+      }
+    });
+
+    // ГЛОБАЛЬНЫЙ СЛУШАТЕЛЬ ПОЛЬЗОВАТЕЛЕЙ
+    onValue(ref(db, 'users'), (snapshot) => {
+      allUsersData = snapshot.exists() ? snapshot.val() : {};
+      
+      // Если мы в админке, обновляем таблицу
+      if (location.hash === '#admin' && currentUser && currentUser.role === 'admin') {
+         renderAdminPanel();
+      }
+      
+      // Если мы в ДСП, обновляем синхронизированный список
+      if (document.getElementById('fouoSyncEmployeesBody')) {
+         renderFouoSyncEmployees();
+      }
+      
+      // Если залогинен, обновляем currentUser на случай смены роли/статуса
+      if (currentUser && allUsersData[currentUser.uid]) {
+         currentUser = { uid: currentUser.uid, ...allUsersData[currentUser.uid] };
+         updateAuthUI();
       }
     });
 
@@ -1083,12 +1117,6 @@
           updates['signature/owner'] = newName;
         }
         await update(ref(db, 'users/' + currentUser.uid), updates);
-        
-        currentUser.name = newName;
-        if (currentUser.signature) currentUser.signature.owner = newName;
-        
-        updateAuthUI();
-        navigate('cabinet');
         alert('ФИО успешно изменено!');
       } catch (e) {
         alert('Ошибка при сохранении: ' + e.message);
@@ -1118,8 +1146,6 @@
 
       try {
         await update(ref(db, 'users/' + currentUser.uid), { signature: sigData });
-        currentUser.signature = sigData;
-        updateAuthUI();
         alert('Электронная подпись успешно создана!');
       } catch (e) {
         alert('Ошибка при создании ЭП: ' + e.message);
@@ -1127,139 +1153,219 @@
     };
 
     // --- АДМИН ПАНЕЛЬ ---
-    window.renderAdminPanel = async function() {
+    window.renderAdminPanel = function() {
       const tbody = document.getElementById('adminTableBody');
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr>';
+      if(!tbody) return;
+      tbody.innerHTML = '';
       
-      try {
-        const snapshot = await get(ref(db, 'users'));
-        tbody.innerHTML = '';
+      const users = allUsersData;
+      let hasUsers = false;
+
+      let deptOptions = `<option value="">-- Нет --</option>` + DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+      let posOptions = `<option value="">-- Нет --</option>` + POSITIONS.map(p => `<option value="${p}">${p}</option>`).join('');
+
+      for (const uid in users) {
+        const user = users[uid];
+        if (uid === currentUser.uid) continue; 
         
-        if (snapshot.exists()) {
-          const users = snapshot.val();
-          let hasUsers = false;
+        hasUsers = true;
+        const isApproved = user.status === 'Подтвержден';
+        
+        let userDeptOptions = deptOptions.replace(`value="${user.department}"`, `value="${user.department}" selected`);
+        let userPosOptions = posOptions.replace(`value="${user.position}"`, `value="${user.position}" selected`);
 
-          // Опции для департаментов и должностей
-          let deptOptions = `<option value="">-- Нет --</option>` + DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
-          let posOptions = `<option value="">-- Нет --</option>` + POSITIONS.map(p => `<option value="${p}">${p}</option>`).join('');
-
-          for (const uid in users) {
-            const user = users[uid];
-            if (uid === currentUser.uid) continue; 
-            
-            hasUsers = true;
-            const isApproved = user.status === 'Подтвержден';
-            
-            // Генерируем селекты с текущими выбранными значениями
-            let userDeptOptions = deptOptions.replace(`value="${user.department}"`, `value="${user.department}" selected`);
-            let userPosOptions = posOptions.replace(`value="${user.position}"`, `value="${user.position}" selected`);
-
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td>
-                <input type="text" style="width: 100%; min-width: 150px; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; font-family: var(--font-main); font-size: 13px;" 
-                       value="${user.name}" onchange="changeUserName('${uid}', this)">
-              </td>
-              <td>${user.email}</td>
-              <td>
-                <select class="role-select" onchange="changeUserDept('${uid}', this)">
-                  ${userDeptOptions}
-                </select>
-              </td>
-              <td>
-                <select class="role-select" onchange="changeUserPos('${uid}', this)">
-                  ${userPosOptions}
-                </select>
-              </td>
-              <td><span class="status-badge ${isApproved ? 'approved' : ''}" style="margin:0;">${user.status}</span></td>
-              <td>${isApproved ? '<button class="btn-approve" disabled>Одобрен</button>' : `<button class="btn-approve" onclick="approveUser('${uid}')">Подтвердить</button>`}</td>
-            `;
-            tbody.appendChild(tr);
-          }
-          if (!hasUsers) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Нет других пользователей</td></tr>';
-        } else {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">База данных пуста</td></tr>';
-        }
-      } catch (error) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Ошибка загрузки данных</td></tr>'; }
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <input type="text" style="width: 100%; min-width: 150px; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; font-family: var(--font-main); font-size: 13px;" 
+                   value="${user.name}" onchange="changeUserName('${uid}', this)">
+          </td>
+          <td>${user.email}</td>
+          <td><input type="text" style="width: 100px; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px;" value="${user.nickname || ''}" onchange="changeUserField('${uid}', 'nickname', this)"></td>
+          <td><input type="text" style="width: 100px; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px;" value="${user.vk || ''}" onchange="changeUserField('${uid}', 'vk', this)"></td>
+          <td>
+            <select class="role-select" onchange="changeUserDept('${uid}', this)">
+              ${userDeptOptions}
+            </select>
+          </td>
+          <td>
+            <select class="role-select" onchange="changeUserPos('${uid}', this)">
+              ${userPosOptions}
+            </select>
+          </td>
+          <td><span class="status-badge ${isApproved ? 'approved' : ''}" style="margin:0;">${user.status}</span></td>
+          <td>${isApproved ? '<button class="btn-approve" disabled>Одобрен</button>' : `<button class="btn-approve" onclick="approveUser('${uid}')">Подтвердить</button>`}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+      if (!hasUsers) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Нет других пользователей</td></tr>';
     }
 
-    // --- СМЕНА ДАННЫХ В АДМИНКЕ ---
     window.changeUserName = async function(uid, inputElement) {
       const newName = inputElement.value.trim();
       if (!newName) { alert('ФИО не может быть пустым'); renderAdminPanel(); return; }
       try {
-        const snap = await get(ref(db, 'users/' + uid));
-        const userData = snap.val();
+        const userData = allUsersData[uid];
         let updates = { name: newName };
         if (userData && userData.signature) updates['signature/owner'] = newName;
         
         await update(ref(db, 'users/' + uid), updates);
         inputElement.style.borderColor = 'var(--success)';
         setTimeout(() => inputElement.style.borderColor = 'var(--border-color)', 2000);
-      } catch (e) { alert('Ошибка: ' + e.message); renderAdminPanel(); }
+      } catch (e) { alert('Ошибка: ' + e.message); }
+    };
+
+    window.changeUserField = async function(uid, field, inputElement) {
+      const val = inputElement.value.trim();
+      try {
+        await update(ref(db, 'users/' + uid), { [field]: val });
+        inputElement.style.borderColor = 'var(--success)';
+        setTimeout(() => inputElement.style.borderColor = 'var(--border-color)', 2000);
+      } catch (e) { alert('Ошибка: ' + e.message); }
     };
 
     window.changeUserDept = async function(uid, selectElement) {
       const newDept = selectElement.value;
       try {
-        const snap = await get(ref(db, 'users/' + uid));
-        const userData = snap.val();
+        const userData = allUsersData[uid];
         const newRole = calculateRole(newDept, userData.position);
-        
         await update(ref(db, 'users/' + uid), { department: newDept, role: newRole });
         selectElement.style.borderColor = 'var(--success)';
         setTimeout(() => selectElement.style.borderColor = 'var(--border-color)', 2000);
-      } catch (e) { alert('Ошибка: ' + e.message); renderAdminPanel(); }
+      } catch (e) { alert('Ошибка: ' + e.message); }
     };
 
     window.changeUserPos = async function(uid, selectElement) {
       const newPos = selectElement.value;
       try {
-        const snap = await get(ref(db, 'users/' + uid));
-        const userData = snap.val();
+        const userData = allUsersData[uid];
         const newRole = calculateRole(userData.department, newPos);
-        
         await update(ref(db, 'users/' + uid), { position: newPos, role: newRole });
         selectElement.style.borderColor = 'var(--success)';
         setTimeout(() => selectElement.style.borderColor = 'var(--border-color)', 2000);
-      } catch (e) { alert('Ошибка: ' + e.message); renderAdminPanel(); }
+      } catch (e) { alert('Ошибка: ' + e.message); }
     };
 
     window.approveUser = async function(uid) {
-      try { await update(ref(db, 'users/' + uid), { status: 'Подтвержден' }); renderAdminPanel(); } catch (error) { alert(error.message); }
+      try { await update(ref(db, 'users/' + uid), { status: 'Подтвержден' }); } catch (error) { alert(error.message); }
     };
+
+    // --- СИНХРОНИЗАЦИЯ СПИСКА СОТРУДНИКОВ В ДСП ---
+    function renderFouoSyncEmployees() {
+      const container = document.getElementById('fouoSyncEmployeesBody');
+      if (!container) return;
+      container.innerHTML = '';
+
+      // Фильтруем: только подтвержденные и не Граждане
+      const validUsers = Object.values(allUsersData).filter(u => u.status === 'Подтвержден' && u.role && u.role !== 'user');
+      
+      if (validUsers.length === 0) {
+        container.innerHTML = '<tr><td colspan="6" style="text-align:center;">Нет сотрудников</td></tr>';
+        return;
+      }
+
+      // Группируем по подразделениям
+      const grouped = {};
+      DEPARTMENTS.forEach(d => grouped[d] = []);
+      grouped['Без подразделения'] = []; // Fallback
+
+      validUsers.forEach(u => {
+        const d = u.department || 'Без подразделения';
+        if(!grouped[d]) grouped[d] = [];
+        grouped[d].push(u);
+      });
+
+      // Порядок должностей для сортировки внутри групп
+      const posOrder = [
+        "Губернатор", "Первый заместитель губернатора", "Заместитель губернатора", 
+        "Руководитель Аппарата", "Министр", "Председатель", "Глава", 
+        "Начальник Управления", "Заместитель министра", "Заместитель председателя", "Заместитель главы", 
+        "Главный специалист", "Ведущий специалист", "Специалист", "Стажёр"
+      ];
+
+      for (const dept in grouped) {
+        if (grouped[dept].length === 0) continue;
+
+        // Заголовок подразделения
+        const headerTr = document.createElement('tr');
+        headerTr.className = 'fouo-dept-header';
+        headerTr.innerHTML = `<td colspan="6">${dept}</td>`;
+        container.appendChild(headerTr);
+
+        // Сортировка сотрудников
+        grouped[dept].sort((a, b) => {
+          let idxA = posOrder.indexOf(a.position);
+          let idxB = posOrder.indexOf(b.position);
+          if(idxA === -1) idxA = 99;
+          if(idxB === -1) idxB = 99;
+          return idxA - idxB;
+        });
+
+        // Строки сотрудников
+        grouped[dept].forEach(u => {
+          let pillClass = 'blue';
+          const p = u.position || '';
+          if (p.includes('Губернатор') || p.includes('Министр') || p.includes('Руководитель') || p.includes('Председатель') || p.includes('Глава')) {
+            if(!p.includes('Заместитель')) pillClass = 'red';
+            else pillClass = 'orange';
+          } else if (p.includes('Начальник')) {
+            pillClass = 'orange';
+          }
+          
+          const rep = u.reprimands || 0;
+          const repClass = rep > 0 ? 'style="color: red; font-weight: bold;"' : '';
+          const nick = u.nickname || '-';
+          const vk = u.vk ? `<a href="https://vk.com/${u.vk}" target="_blank">${u.vk}</a>` : '-';
+          
+          // Используем hireDate из личного дела или createdAt
+          let joinDate = '-';
+          if (u.hireDate) {
+            joinDate = new Date(u.hireDate).toLocaleDateString('ru-RU');
+          } else if (activePersonnelData[u.uid] && activePersonnelData[u.uid].hireDate) {
+            joinDate = new Date(activePersonnelData[u.uid].hireDate).toLocaleDateString('ru-RU');
+          } else if (u.createdAt) {
+            joinDate = new Date(u.createdAt).toLocaleDateString('ru-RU');
+          }
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="text-align: center;"><strong>${u.name}</strong></td>
+            <td style="text-align: center;"><span class="pos-pill ${pillClass}">${p || 'Не назначена'}</span></td>
+            <td style="text-align: center;">${nick}</td>
+            <td style="text-align: center;"><span ${repClass}>${rep} / 3</span></td>
+            <td style="text-align: center;">${vk}</td>
+            <td style="text-align: center;">${joinDate}</td>
+          `;
+          container.appendChild(tr);
+        });
+      }
+    }
 
     // --- КАДРОВЫЙ УЧЕТ (HR) ---
     const activePersonnelRef = ref(db, 'personnel/active');
     const archivePersonnelRef = ref(db, 'personnel/archive');
 
-    async function loadUsersForSelect() {
-      const snapshot = await get(ref(db, 'users'));
+    function loadUsersForSelect() {
       const select = document.getElementById('persUserSelect');
       const edoSelect = document.getElementById('edoSignerSelect');
       
       select.innerHTML = '<option value="">-- Выберите пользователя --</option>';
       edoSelect.innerHTML = '<option value="">-- Выберите подписанта --</option>';
-      allUsersData = {};
       
-      if (snapshot.exists()) {
-        const users = snapshot.val();
-        for (const uid in users) {
-          allUsersData[uid] = users[uid];
-          
-          if (users[uid].status === 'Подтвержден') {
-            const opt = document.createElement('option');
-            opt.value = uid;
-            opt.textContent = `${users[uid].name} (${users[uid].position || 'Без должности'})`;
-            select.appendChild(opt);
-          }
+      for (const uid in allUsersData) {
+        const u = allUsersData[uid];
+        if (u.status === 'Подтвержден') {
+          const opt = document.createElement('option');
+          opt.value = uid;
+          opt.textContent = `${u.name} (${u.position || 'Без должности'})`;
+          select.appendChild(opt);
+        }
 
-          if (users[uid].signature) {
-             const edoOpt = document.createElement('option');
-             edoOpt.value = uid;
-             edoOpt.textContent = `${users[uid].name} (${users[uid].position || 'Госслужащий'})`;
-             edoSelect.appendChild(edoOpt);
-          }
+        if (u.signature) {
+           const edoOpt = document.createElement('option');
+           edoOpt.value = uid;
+           edoOpt.textContent = `${u.name} (${u.position || 'Госслужащий'})`;
+           edoSelect.appendChild(edoOpt);
         }
       }
     }
@@ -1294,7 +1400,6 @@
       document.getElementById('persPrevJob').value = file.prevJob || '';
       document.getElementById('persHireDate').value = file.hireDate || '';
       
-      // Заполняем поле должности (подразделение + должность)
       let posStr = '';
       if (user.position) posStr += user.position;
       if (user.department) posStr += (posStr ? ' / ' : '') + user.department;
@@ -1342,6 +1447,12 @@
 
       try {
         await update(ref(db, 'personnel/active/' + uid), data);
+        
+        // Синхронизируем дату приема в users для таблицы ДСП
+        if (data.hireDate) {
+           await update(ref(db, 'users/' + uid), { hireDate: data.hireDate });
+        }
+
         alert('Личное дело сохранено!');
         document.getElementById('persUserSelect').value = '';
         clearPersonnelForm();
@@ -1596,95 +1707,6 @@
       }
     });
 
-    const fouoEmployeesRef = ref(db, 'fouo/employees');
-
-    window.openAddEmployeeForm = function() {
-      editingEmployeeId = null;
-      document.getElementById('empName').value = '';
-      document.getElementById('empPos').value = '';
-      document.getElementById('empDept').value = '';
-      document.getElementById('empNick').value = '';
-      document.getElementById('empRep').value = '0';
-      document.getElementById('empPhone').value = '';
-      document.getElementById('employeeForm').style.display = 'block';
-      document.getElementById('employeeForm').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    window.editFouoEmployee = function(id) {
-      const emp = fouoEmployeesData[id];
-      if (!emp) return;
-      document.getElementById('empName').value = emp.name;
-      document.getElementById('empPos').value = emp.pos;
-      document.getElementById('empDept').value = emp.dept;
-      document.getElementById('empNick').value = emp.nick;
-      document.getElementById('empRep').value = emp.rep;
-      document.getElementById('empPhone').value = emp.phone;
-      editingEmployeeId = id;
-      document.getElementById('employeeForm').style.display = 'block';
-      document.getElementById('employeeForm').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    window.saveFouoEmployee = async function() {
-      const name = document.getElementById('empName').value.trim();
-      const pos = document.getElementById('empPos').value.trim();
-      const dept = document.getElementById('empDept').value.trim();
-      const nick = document.getElementById('empNick').value.trim();
-      const rep = document.getElementById('empRep').value;
-      const phone = document.getElementById('empPhone').value.trim();
-      
-      if (!name || !pos) { alert('Заполните ФИО и Должность'); return; }
-      
-      const data = { name, pos, dept, nick, rep, phone };
-      
-      try {
-        if (editingEmployeeId) {
-          await update(ref(db, 'fouo/employees/' + editingEmployeeId), data);
-          editingEmployeeId = null;
-        } else {
-          await set(push(fouoEmployeesRef), data);
-        }
-        document.getElementById('empName').value = '';
-        document.getElementById('empPos').value = '';
-        document.getElementById('empDept').value = '';
-        document.getElementById('empNick').value = '';
-        document.getElementById('empRep').value = '0';
-        document.getElementById('empPhone').value = '';
-        document.getElementById('employeeForm').style.display = 'none';
-      } catch (e) { alert('Ошибка: ' + e.message); }
-    };
-    
-    window.deleteFouoEmployee = async function(id) {
-      if (confirm('Удалить сотрудника из списка?')) {
-        try { await remove(ref(db, 'fouo/employees/' + id)); } catch (e) { alert(e.message); }
-      }
-    };
-
-    onValue(fouoEmployeesRef, (snapshot) => {
-      const tbody = document.getElementById('fouoEmployeesBody');
-      tbody.innerHTML = '';
-      if (snapshot.exists()) {
-        fouoEmployeesData = snapshot.val();
-        Object.entries(fouoEmployeesData).forEach(([id, emp]) => {
-          tbody.innerHTML += `
-            <tr>
-              <td><strong>${emp.name}</strong></td>
-              <td>${emp.pos}</td>
-              <td>${emp.dept}</td>
-              <td>${emp.nick}</td>
-              <td><span class="status-badge" style="margin:0; background: #ffeeba; color: #856404;">${emp.rep} / 3</span></td>
-              <td>${emp.phone}</td>
-              <td>
-                <button class="btn-edit-row" onclick="editFouoEmployee('${id}')">✎</button>
-                <button class="btn-del-row" onclick="deleteFouoEmployee('${id}')">×</button>
-              </td>
-            </tr>
-          `;
-        });
-      } else {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Сотрудников нет</td></tr>';
-      }
-    });
-
     const fouoVehiclesRef = ref(db, 'fouo/vehicles');
 
     window.openAddVehicleForm = function() {
@@ -1772,8 +1794,8 @@
 
     window.renderFouoPermissions = function() {
       const isAdmin = currentUser && rolesFouoAdmin.includes(currentUser.role);
-      document.getElementById('btnAddEmployee').style.display = isAdmin ? 'block' : 'none';
-      document.getElementById('btnAddVehicle').style.display = isAdmin ? 'block' : 'none';
+      const btnVeh = document.getElementById('btnAddVehicle');
+      if(btnVeh) btnVeh.style.display = isAdmin ? 'block' : 'none';
     };
 
     // --- ДОКУМЕНТООБОРОТ ---
@@ -1796,7 +1818,6 @@
       if (!title || !body) { alert('Заполните заголовок и текст!'); return; }
       if (!signer || !signer.signature) { alert('Выберите подписанта с действующей ЭП!'); return; }
 
-      // Перевод даты в текстовый формат
       const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
       let ruDate = dateInput;
       try {
@@ -1863,11 +1884,9 @@
       
       html += `<div class="a4-body">${formattedBody}</div>`;
 
-      // Блок подписи и ЭП
       const signerRole = signer.position || roleNames[signer.role] || 'Должность';
       const posHtml = signerRole === 'Губернатор' ? 'Губернатор' : signerRole; 
       
-      // Форматируем имя (И.О. Фамилия)
       let nameHtml = signer.name.trim();
       const parts = nameHtml.split(/\s+/);
       if (parts.length >= 3) {
@@ -2028,18 +2047,23 @@
         document.getElementById('cabinetEmail').textContent = currentUser.email;
         document.getElementById('cabinetEditName').value = currentUser.name || '';
         
-        document.getElementById('cabinetDept').textContent = currentUser.department || 'Не назначено';
-        document.getElementById('cabinetPos').textContent = currentUser.position || 'Не назначена';
+        const deptEl = document.getElementById('cabinetDept');
+        if(deptEl) deptEl.textContent = currentUser.department || 'Не назначено';
+        const posEl = document.getElementById('cabinetPos');
+        if(posEl) posEl.textContent = currentUser.position || 'Не назначена';
         
         const statusEl = document.getElementById('cabinetStatus');
         statusEl.textContent = 'Статус: ' + currentUser.status;
         statusEl.classList.toggle('approved', currentUser.status === 'Подтвержден');
-        document.getElementById('cabinetRole').textContent = roleNames[currentUser.role || 'user'];
+        
         document.getElementById('cabinetAvatar').textContent = currentUser.name ? currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'Г';
       }
 
       if (route === 'admin') renderAdminPanel();
-      if (route === 'fouo') renderFouoPermissions();
+      if (route === 'fouo') { 
+          renderFouoPermissions(); 
+          renderFouoSyncEmployees(); 
+      }
       if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
       if (route === 'edo') { loadUsersForSelect(); }
 

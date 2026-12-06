@@ -145,7 +145,7 @@
     .btn-del-row { background: none; border: none; color: var(--danger); font-size: 18px; cursor: pointer; padding: 0 5px; font-weight: bold; }
     .btn-edit-row { background: none; border: none; color: var(--primary-blue); font-size: 16px; cursor: pointer; padding: 0 5px; }
 
-    /* Новости */
+    /* Новости и документы */
     .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
     .news-card { background: var(--white); border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; border-top: 3px solid var(--accent-blue); position: relative; }
     .news-body { padding: 25px; flex: 1; }
@@ -157,6 +157,26 @@
     .news-card p { font-size: 15px; color: var(--text-gray); }
     .news-author { font-size: 12px; color: #888; margin-top: 15px; font-style: italic; border-top: 1px solid var(--border-color); padding-top: 10px; }
     .news-creator { background: var(--white); padding: 25px; border-radius: 4px; margin-bottom: 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 4px solid var(--success); display: none; }
+
+    /* Модальное окно для документов */
+    .doc-modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: flex-start;
+      padding: 40px 20px; overflow-y: auto;
+    }
+    .doc-modal-content {
+      position: relative; background: #ccc; padding: 20px; border-radius: 8px;
+      max-width: 100%; display: flex; flex-direction: column; align-items: center;
+    }
+    .btn-close-modal {
+      position: absolute; top: -15px; right: -15px; background: var(--danger); color: #fff;
+      border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+      cursor: pointer; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.3); z-index: 10000;
+    }
+    .btn-download-modal {
+      margin-top: 15px; background: var(--accent-blue); color: #fff; border: none;
+      padding: 10px 20px; border-radius: 4px; font-size: 15px; font-weight: bold; cursor: pointer;
+    }
 
     /* Личные дела */
     .personnel-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; }
@@ -269,6 +289,15 @@
   </style>
 </head>
 <body>
+
+  <!-- Модальное окно для просмотра документа -->
+  <div class="doc-modal-overlay" id="publicDocModal">
+    <div class="doc-modal-content">
+      <button class="btn-close-modal" onclick="closeDocModal()">✖</button>
+      <div class="a4-page" id="publicDocModalContent"></div>
+      <button class="btn-download-modal" onclick="downloadDocModal()">Скачать в JPG</button>
+    </div>
+  </div>
 
   <header class="site-header">
     <div class="header-top">
@@ -661,7 +690,10 @@
         <h2>Регистрация</h2>
         <div class="error-msg" id="regError"></div>
         <form id="registerForm" onsubmit="event.preventDefault();">
-          <div class="form-group"><label>Имя и Фамилия</label><input type="text" id="regName" required minlength="3"></div>
+          <div class="form-group">
+            <label>ФИО (Фамилия Имя Отчество)</label>
+            <input type="text" id="regName" placeholder="Иванов Иван Иванович" required minlength="3">
+          </div>
           <div class="form-group"><label>Email</label><input type="email" id="regEmail" required></div>
           <div class="form-group"><label>Пароль</label><input type="password" id="regPassword" required minlength="6"></div>
           <button type="submit" class="auth-submit">Зарегистрироваться</button>
@@ -815,6 +847,7 @@
 
     let currentUser = null;
     let globalNewsData = [];
+    let globalPublicDocs = {}; // Хранилище для документов
     let allUsersData = {}; 
     
     let activePersonnelData = {};
@@ -850,7 +883,8 @@
       const fouoNav = document.getElementById('fouoNavItem');
 
       if (currentUser) {
-        btn.textContent = `Кабинет (${currentUser.name ? currentUser.name.split(' ')[0] : 'Гражданин'})`;
+        const surname = currentUser.name ? currentUser.name.split(/\s+/)[0] : 'Гражданин';
+        btn.textContent = `Кабинет (${surname})`;
         btn.classList.add('logged-in');
         
         adminNav.style.display = currentUser.role === 'admin' ? 'block' : 'none';
@@ -861,7 +895,6 @@
           fouoNav.style.display = 'none';
         }
 
-        // Отображение подписи в кабинете
         const sigInfo = document.getElementById('cabinetSignatureInfo');
         const btnSig = document.getElementById('btnGenerateSignature');
         if (currentUser.signature) {
@@ -1067,7 +1100,6 @@
             select.appendChild(opt);
           }
 
-          // Добавляем в список подписантов только тех, у кого есть ЭП
           if (users[uid].signature) {
              const edoOpt = document.createElement('option');
              edoOpt.value = uid;
@@ -1669,14 +1701,15 @@
 
       // Блок подписи и ЭП
       const signerRole = roleNames[signer.role] || 'Должность';
-      // Если это губернатор, делаем красивую подпись
       const posHtml = signerRole === 'Губернатор НО' ? 'Губернатор' : signerRole; 
       
-      // Форматируем имя (И.О. Фамилия или Фамилия И.О.)
-      let nameHtml = signer.name;
-      if (nameHtml.split(' ').length === 3) {
-          const parts = nameHtml.split(' ');
-          nameHtml = `${parts[2]} ${parts[0][0]}.${parts[1][0]}.`;
+      // Форматируем имя (И.О. Фамилия)
+      let nameHtml = signer.name.trim();
+      const parts = nameHtml.split(/\s+/);
+      if (parts.length >= 3) {
+          nameHtml = `${parts[1][0]}.${parts[2][0]}. ${parts[0]}`;
+      } else if (parts.length === 2) {
+          nameHtml = `${parts[1][0]}. ${parts[0]}`;
       }
 
       const sig = signer.signature;
@@ -1740,26 +1773,28 @@
       } catch (e) { alert('Ошибка: ' + e.message); }
     };
 
+    // Отображение публичных документов
     onValue(ref(db, 'public_documents'), (snapshot) => {
       const container = document.getElementById('publicDocsContainer');
       if (!container) return;
       container.innerHTML = '';
+      globalPublicDocs = {};
+      
       if (snapshot.exists()) {
         const docs = Object.entries(snapshot.val()).sort((a,b) => b[1].date - a[1].date);
         docs.forEach(([id, doc]) => {
+          globalPublicDocs[id] = doc;
           const dateStr = new Date(doc.date).toLocaleDateString('ru-RU');
+          
           container.innerHTML += `
-            <article class="news-card" style="padding: 20px; border-top: 3px solid #8b0000;">
+            <article class="news-card" style="padding: 20px; border-top: 3px solid #8b0000; display: flex; flex-direction: column;">
               <div class="news-header">
                 <div class="news-date">${dateStr}</div>
                 <button class="btn-delete-news" onclick="deletePublicDoc('${id}')">Удалить</button>
               </div>
-              <h3 style="margin-bottom: 15px; color: #8b0000;">${doc.title}</h3>
-              <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; font-family: 'Times New Roman'; font-size: 14px; max-height: 300px; overflow: hidden; position: relative;">
-                ${doc.html}
-                <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 50px; background: linear-gradient(transparent, #f9f9f9);"></div>
-              </div>
-              <button class="auth-btn" style="margin-top: 15px; width: 100%;" onclick="alert('Полная версия документа генерируется только в ДСП.')">Открыть полностью</button>
+              <h3 style="margin-bottom: 10px; color: #8b0000; flex-grow: 1;">${doc.title}</h3>
+              <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Автор: ${doc.author}</p>
+              <button class="auth-btn" style="margin-top: auto; width: 100%;" onclick="openDocModal('${id}')">Открыть документ</button>
             </article>
           `;
         });
@@ -1772,6 +1807,28 @@
       if (confirm('Удалить документ с сайта?')) {
         try { await remove(ref(db, 'public_documents/' + id)); } catch (e) { alert(e.message); }
       }
+    };
+
+    // Модальное окно
+    window.openDocModal = function(id) {
+      const doc = globalPublicDocs[id];
+      if (!doc) return;
+      document.getElementById('publicDocModalContent').innerHTML = doc.html;
+      document.getElementById('publicDocModal').style.display = 'flex';
+    };
+
+    window.closeDocModal = function() {
+      document.getElementById('publicDocModal').style.display = 'none';
+    };
+
+    window.downloadDocModal = function() {
+      const element = document.getElementById('publicDocModalContent');
+      html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Документ_${new Date().getTime()}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.9);
+        link.click();
+      });
     };
 
     // --- РОУТИНГ ---

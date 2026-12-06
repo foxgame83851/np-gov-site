@@ -26,7 +26,6 @@
     body { font-family: var(--font-main); background-color: var(--bg-body); color: var(--text-dark); line-height: 1.5; font-size: 15px; }
     a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
     
-    /* ШАПКА */
     .site-header { background: var(--white); border-bottom: 2px solid var(--border-color); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
     .header-top { display: flex; align-items: center; justify-content: space-between; padding: 20px 30px; max-width: 1280px; margin: 0 auto; }
     .brand { display: flex; align-items: center; gap: 20px; cursor: pointer; }
@@ -43,11 +42,9 @@
     .auth-btn:hover { background: var(--accent-blue); }
     .auth-btn.logged-in { background: var(--light-blue); color: var(--primary-blue); border: 1px solid var(--primary-blue); }
 
-    /* ДИСКЛЕЙМЕР */
     .disclaimer-bar { background: #fff3cd; border-bottom: 1px solid #ffeeba; color: #856404; text-align: center; padding: 10px 20px; font-size: 13px; font-weight: 600; }
     .disclaimer-bar span { display: inline-block; background: #ffc107; color: #212529; padding: 2px 8px; border-radius: 4px; font-size: 11px; text-transform: uppercase; margin-right: 8px; }
     
-    /* НАВИГАЦИЯ */
     .main-nav { background: var(--primary-blue); padding: 0 30px; }
     .main-nav ul { display: flex; list-style: none; max-width: 1280px; margin: 0 auto; overflow-x: auto; }
     .main-nav li a { display: block; color: rgba(255, 255, 255, 0.9); padding: 16px 20px; font-size: 15px; font-weight: 600; transition: background 0.2s, color 0.2s; white-space: nowrap; cursor: pointer; }
@@ -55,7 +52,6 @@
     .main-nav li a.admin-link { color: #ffc107; font-weight: 700; }
     .main-nav li a.fouo-link { color: #ffffff; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
 
-    /* КОНТЕНТ */
     .container { max-width: 1280px; margin: 0 auto; padding: 40px 30px 60px; min-height: 60vh; }
     .page { display: none; animation: fadeIn 0.3s ease; }
     .page.active { display: block; }
@@ -70,13 +66,11 @@
     .card h3 { font-size: 18px; color: var(--text-dark); margin-bottom: 15px; font-weight: 700; }
     .card p { font-size: 15px; color: var(--text-gray); margin-bottom: 10px;}
 
-    /* Блок губернатора */
     .governor-block { display: flex; align-items: center; gap: 30px; background: var(--white); border-radius: 4px; padding: 35px; margin-bottom: 40px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); flex-wrap: wrap; border-left: 4px solid var(--primary-blue); }
     .avatar-circle { width: 110px; height: 110px; border-radius: 50%; background: var(--light-blue); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: var(--primary-blue); border: 1px solid var(--border-color); flex-shrink: 0; }
     .governor-info h2 { font-size: 24px; color: var(--text-dark); margin-bottom: 6px; font-weight: 700; }
     .governor-info p { font-size: 15px; color: var(--text-gray); }
 
-    /* Списки структур */
     .structure-list { background: var(--white); padding: 30px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); margin-bottom: 30px;}
     .structure-list h3 { color: var(--primary-blue); font-size: 20px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
     .deputy-list { list-style: none; padding-left: 0; margin-top: 10px; }
@@ -86,7 +80,6 @@
     .clickable-name { color: var(--primary-blue); font-weight: 700; font-size: 19px; cursor: pointer; transition: color 0.2s; border-bottom: 1px dashed transparent; }
     .clickable-name:hover { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
 
-    /* КАРТОЧКИ СОТРУДНИКОВ */
     .staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; margin-bottom: 40px; }
     .staff-card { background: var(--white); border-radius: 4px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 20px; border-left: 3px solid var(--accent-blue); }
     .staff-avatar { width: 60px; height: 60px; border-radius: 50%; background: #e3f2fd; color: #0d47a1; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex-shrink: 0; }
@@ -94,7 +87,6 @@
     .staff-role { font-size: 12px; color: var(--text-gray); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; }
     .staff-name { font-size: 17px; color: var(--text-dark); font-weight: 700; }
 
-    /* Страница зама */
     .back-btn { display: inline-flex; align-items: center; background: none; border: none; color: var(--text-gray); cursor: pointer; font-size: 15px; font-weight: 700; margin-bottom: 25px; font-family: var(--font-main); transition: color 0.2s; }
     .back-btn:hover { color: var(--primary-blue); }
     .awards-list { list-style: none; padding-left: 0; margin-top: 15px; }
@@ -102,13 +94,11 @@
     .awards-list li:last-child { border-bottom: none; }
     .awards-list li::before { content: "🏅"; margin-right: 12px; font-size: 18px; line-height: 1; }
 
-    /* Статистика */
     .stats-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
     .stat-item { background: var(--white); padding: 25px; border-radius: 4px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-bottom: 3px solid var(--primary-blue); }
     .stat-item h4 { font-size: 34px; font-weight: 700; color: var(--primary-blue); margin-bottom: 5px; }
     .stat-item p { font-size: 14px; color: var(--text-gray); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
 
-    /* Формы */
     .auth-container { max-width: 420px; margin: 40px auto; background: var(--white); padding: 40px; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 4px solid var(--primary-blue); }
     .form-group { margin-bottom: 20px; }
     .form-group label { display: block; font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
@@ -125,7 +115,6 @@
     .auth-submit { width: 100%; padding: 14px; background: var(--primary-blue); color: #fff; border: none; border-radius: 4px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
     .auth-submit:hover { background: var(--accent-blue); }
 
-    /* Кабинет */
     .cabinet-header { background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue)); color: #fff; padding: 35px; border-radius: 4px; display: flex; align-items: center; gap: 25px; margin-bottom: 30px; }
     .cabinet-header .avatar-circle { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); color: #fff; }
     .cabinet-header h2 { font-size: 26px; margin-bottom: 5px; font-weight: 700; }
@@ -134,7 +123,6 @@
     .status-badge { display: inline-block; padding: 5px 12px; border-radius: 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-top: 10px; background: #ffeeba; color: #856404; }
     .status-badge.approved { background: #d4edda; color: var(--success); }
 
-    /* Таблицы */
     .admin-table-wrapper { overflow-x: auto; background: var(--white); border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 30px; }
     .admin-table { width: 100%; border-collapse: collapse; }
     .admin-table th, .admin-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; vertical-align: middle; }
@@ -145,7 +133,6 @@
     .btn-del-row { background: none; border: none; color: var(--danger); font-size: 18px; cursor: pointer; padding: 0 5px; font-weight: bold; }
     .btn-edit-row { background: none; border: none; color: var(--primary-blue); font-size: 16px; cursor: pointer; padding: 0 5px; }
 
-    /* Новости и документы */
     .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
     .news-card { background: var(--white); border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; border-top: 3px solid var(--accent-blue); position: relative; }
     .news-body { padding: 25px; flex: 1; }
@@ -158,7 +145,6 @@
     .news-author { font-size: 12px; color: #888; margin-top: 15px; font-style: italic; border-top: 1px solid var(--border-color); padding-top: 10px; }
     .news-creator { background: var(--white); padding: 25px; border-radius: 4px; margin-bottom: 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 4px solid var(--success); display: none; }
 
-    /* Модальное окно для документов */
     .doc-modal-overlay {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: flex-start;
@@ -178,7 +164,6 @@
       padding: 10px 20px; border-radius: 4px; font-size: 15px; font-weight: bold; cursor: pointer;
     }
 
-    /* Личные дела */
     .personnel-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; }
     @media (max-width: 900px) { .personnel-layout { grid-template-columns: 1fr; } }
     .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
@@ -191,7 +176,6 @@
     .btn-view { background: var(--primary-blue); color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s; }
     .btn-edit { background: var(--light-blue); color: var(--primary-blue); border: 1px solid var(--primary-blue); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s; }
 
-    /* Просмотр личного дела */
     .doc-view { background: var(--white); padding: 40px; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border-top: 5px solid var(--primary-blue); position: relative; }
     .doc-header { display: flex; justify-content: space-between; border-bottom: 2px solid var(--text-dark); padding-bottom: 20px; margin-bottom: 30px; }
     .doc-title h2 { font-size: 26px; color: var(--primary-blue); text-transform: uppercase; letter-spacing: 1px; }
@@ -206,13 +190,11 @@
     .doc-text-block { font-size: 15px; color: var(--text-dark); line-height: 1.6; white-space: pre-wrap; background: #f9fbfd; padding: 15px; border-radius: 4px; border: 1px solid var(--border-color);}
     .stamp-dismissed { position: absolute; top: 50px; right: 50px; border: 4px solid var(--danger); color: var(--danger); font-size: 30px; font-weight: 900; text-transform: uppercase; padding: 10px 20px; transform: rotate(-15deg); opacity: 0.8; border-radius: 8px; pointer-events: none; }
 
-    /* ДСП Стили */
     .fouo-header { background: #333; color: #fff; padding: 15px 20px; border-radius: 4px; margin-bottom: 30px; display: flex; align-items: center; gap: 15px; border-left: 5px solid #dc3545; }
     .fouo-header h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 1px; }
     .fouo-form { background: var(--white); padding: 20px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--primary-blue); margin-bottom: 20px; display: none; }
     .fouo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
 
-    /* Стили для таблицы сотрудников в ДСП (Иерархия) */
     .fouo-dept-header td {
       background: var(--primary-blue) !important; color: white !important; text-align: center !important; 
       font-size: 15px !important; font-weight: 700 !important; letter-spacing: 0.5px; padding: 10px !important;
@@ -228,13 +210,11 @@
     .pos-pill.blue { background: #3498db; }
     .pos-pill.gray { background: #7f8c8d; }
 
-    /* Документооборот */
     .edo-layout { display: grid; grid-template-columns: 350px 1fr; gap: 30px; margin-top: 20px; }
     @media (max-width: 1000px) { .edo-layout { grid-template-columns: 1fr; } }
     .doc-form-card { background: var(--white); padding: 25px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--primary-blue); height: fit-content; }
     .a4-wrapper { background: #ccc; padding: 20px; border-radius: 4px; display: flex; justify-content: center; overflow-x: auto; }
     
-    /* ОФОРМЛЕНИЕ БЛАНКА (A4) */
     .a4-page { 
       width: 210mm; min-height: 297mm; background: #fff; padding: 20mm; 
       box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
@@ -270,7 +250,6 @@
       line-height: 1.5;
     }
 
-    /* Подпись и ЭП */
     .doc-footer { 
       margin-top: 40px; 
       display: flex; 
@@ -297,7 +276,6 @@
     
     .doc-disclaimer { position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; font-family: Arial, sans-serif; }
     
-    /* Подвал сайта */
     .site-footer { background: #1e2a3a; color: rgba(255, 255, 255, 0.7); padding: 40px 30px 30px; font-size: 14px; border-top: 4px solid var(--primary-blue); }
     .footer-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
     .footer-col h4 { color: var(--white); font-size: 16px; margin-bottom: 15px; font-weight: 700; }
@@ -306,7 +284,6 @@
 </head>
 <body>
 
-  <!-- Модальное окно для просмотра документа -->
   <div class="doc-modal-overlay" id="publicDocModal">
     <div class="doc-modal-content">
       <button class="btn-close-modal" onclick="closeDocModal()">✖</button>
@@ -355,7 +332,6 @@
 
   <main class="container" id="content">
     
-    <!-- ГЛАВНАЯ -->
     <div class="page active" id="page-home">
       <section class="governor-block">
         <div class="avatar-circle">ШИ</div>
@@ -379,7 +355,6 @@
       </section>
     </div>
 
-    <!-- ГУБЕРНАТОР -->
     <div class="page" id="page-governor">
       <h2 class="section-title">Губернатор</h2>
       <div class="governor-block">
@@ -405,7 +380,6 @@
       </div>
     </div>
 
-    <!-- ПРАВИТЕЛЬСТВО -->
     <div class="page" id="page-government">
       <h2 class="section-title">Состав Правительства</h2>
       
@@ -463,7 +437,6 @@
       </div>
     </div>
 
-    <!-- ЗАМЕСТИТЕЛИ -->
     <div class="page" id="page-deputy-kolesnikov">
       <button class="back-btn" onclick="navigate('government')">← Назад к составу Правительства</button>
       <div class="governor-block" style="border-left-color: #0d47a1;">
@@ -502,7 +475,6 @@
       </div>
     </div>
 
-    <!-- О РЕГИОНЕ -->
     <div class="page" id="page-region">
       <h2 class="section-title">О регионе</h2>
       <div class="grid-3">
@@ -512,7 +484,6 @@
       </div>
     </div>
 
-    <!-- НОВОСТИ -->
     <div class="page" id="page-news">
       <h2 class="section-title">Новости и события</h2>
       <div class="news-creator" id="newsCreator">
@@ -524,7 +495,6 @@
       <div class="news-grid" id="newsContainer"><p style="color: var(--text-gray);">Загрузка новостей...</p></div>
     </div>
 
-    <!-- ОФИЦИАЛЬНЫЕ ДОКУМЕНТЫ (ПУБЛИЧНАЯ) -->
     <div class="page" id="page-docs">
       <h2 class="section-title">Официальные документы</h2>
       <div class="news-grid" id="publicDocsContainer">
@@ -532,7 +502,6 @@
       </div>
     </div>
     
-    <!-- КОНТАКТЫ -->
     <div class="page" id="page-contacts">
       <h2 class="section-title">Контакты</h2>
       <div class="card">
@@ -544,7 +513,6 @@
       </div>
     </div>
 
-    <!-- ДЛЯ СЛУЖЕБНОГО ПОЛЬЗОВАНИЯ (ДСП) -->
     <div class="page" id="page-fouo">
       <div class="fouo-header">
         <span style="font-size: 24px;">🔒</span>
@@ -555,7 +523,6 @@
         <button class="auth-btn" style="background: var(--primary-blue);" onclick="navigate('edo')">📄 Документооборот</button>
       </div>
 
-      <!-- Календарь мероприятий -->
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Календарь мероприятий</h3>
@@ -580,7 +547,6 @@
         </div>
       </div>
 
-      <!-- Синхронизированные сотрудники -->
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Список сотрудников</h3>
@@ -605,7 +571,6 @@
         </div>
       </div>
 
-      <!-- Автопарк -->
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Закрепленный автопарк</h3>
@@ -634,7 +599,6 @@
       </div>
     </div>
 
-    <!-- ДОКУМЕНТООБОРОТ -->
     <div class="page" id="page-edo">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h2 class="section-title" style="margin: 0;">Электронный документооборот</h2>
@@ -642,7 +606,6 @@
       </div>
 
       <div class="edo-layout">
-        <!-- Форма создания -->
         <div class="doc-form-card">
           <h3 style="margin-bottom: 15px; color: var(--primary-blue);">Создать документ</h3>
           <div class="form-group">
@@ -687,7 +650,6 @@
           <button class="auth-submit" id="btnDownloadEdo" onclick="downloadEdoJpg()" style="background: var(--accent-blue); display: none; margin-top: 10px;">Скачать в JPG</button>
         </div>
 
-        <!-- Область предпросмотра -->
         <div class="a4-wrapper">
           <div class="a4-page" id="edoPreview">
             <div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif;">
@@ -698,7 +660,6 @@
       </div>
     </div>
 
-    <!-- АВТОРИЗАЦИЯ -->
     <div class="page" id="page-register">
       <div class="auth-container">
         <h2>Регистрация</h2>
@@ -728,7 +689,6 @@
       </div>
     </div>
 
-    <!-- ЛИЧНЫЙ КАБИНЕТ -->
     <div class="page" id="page-cabinet">
       <div class="cabinet-header">
         <div class="avatar-circle" id="cabinetAvatar">ИИ</div>
@@ -747,14 +707,22 @@
         <div class="card" style="border-top-color: var(--primary-blue);">
           <h3>Настройки профиля</h3>
           
-          <!-- Редактирование ФИО -->
           <div class="form-group" style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
             <label>Изменить ФИО</label>
             <input type="text" id="cabinetEditName" placeholder="Фамилия Имя Отчество">
             <button class="auth-btn" onclick="saveCabinetName()" style="width: 100%; margin-top: 10px; background: var(--primary-blue);">Сохранить ФИО</button>
           </div>
 
-          <!-- Блок Электронной подписи -->
+          <div class="form-group" style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
+            <label>Nick_Name</label>
+            <input type="text" id="cabinetEditNickname" placeholder="nickname">
+            <label style="margin-top: 10px;">Номер телефона</label>
+            <input type="text" id="cabinetEditPhone" placeholder="+7 (999) 123-45-67">
+            <label style="margin-top: 10px;">Ссылка на VK</label>
+            <input type="text" id="cabinetEditVk" placeholder="username или https://vk.com/username">
+            <button class="auth-btn" onclick="saveCabinetContacts()" style="width: 100%; margin-top: 10px; background: var(--primary-blue);">Сохранить контакты</button>
+          </div>
+
           <div style="margin-top: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
             <h4 style="margin-bottom: 10px; font-size: 15px;">Электронная подпись</h4>
             <div id="cabinetSignatureInfo" style="font-size: 13px; color: var(--text-gray); margin-bottom: 10px;">
@@ -769,12 +737,10 @@
       </div>
     </div>
 
-    <!-- УПРАВЛЕНИЕ ЛИЧНЫМИ ДЕЛАМИ -->
     <div class="page" id="page-personnel">
       <h2 class="section-title">Кадровый учет</h2>
       
       <div class="personnel-layout">
-        <!-- Форма создания/редактирования -->
         <div class="card">
           <h3 id="personnelFormTitle">Создать новое дело</h3>
           <div class="form-group" style="margin-top: 15px;">
@@ -799,7 +765,6 @@
           <button class="auth-submit" onclick="savePersonnelFile()">Сохранить дело</button>
         </div>
 
-        <!-- Список дел -->
         <div>
           <div class="tabs">
             <button class="tab-btn active" id="tabActive" onclick="switchPersonnelTab('active')">Активные сотрудники</button>
@@ -811,13 +776,11 @@
       </div>
     </div>
 
-    <!-- ПРОСМОТР ЛИЧНОГО ДЕЛА -->
     <div class="page" id="page-personnel-view">
       <button class="back-btn" onclick="navigate('personnel')">← Назад к кадровому учету</button>
       <div class="doc-view" id="docViewContainer"></div>
     </div>
 
-    <!-- АДМИН ПАНЕЛЬ -->
     <div class="page" id="page-admin">
       <h2 class="section-title">Панель администратора</h2>
       <p style="margin-bottom: 20px; color: var(--text-gray);">Управление гражданами, назначение на должности и в подразделения.</p>
@@ -908,6 +871,8 @@
       "Стажёр"
     ];
 
+    const TOP_POSITIONS = ['Губернатор', 'Первый заместитель губернатора', 'Заместитель губернатора'];
+
     let currentUser = null;
     let globalNewsData = [];
     let globalPublicDocs = {};
@@ -941,7 +906,42 @@
     const rolesAllowedPersonnel = ['admin', 'governor', 'deputy_governor', 'gov_apparatus'];
     const rolesFouoAdmin = ['admin', 'governor', 'deputy_governor', 'gov_apparatus'];
 
-    // Функция автоматического назначения системной роли на основе Подразделения и Должности
+    // ---------- ХЕЛПЕРЫ ----------
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function getVkUrl(raw) {
+      if (!raw) return '';
+      const trimmed = String(raw).trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/vk\.com/i.test(trimmed)) return 'https://' + trimmed.replace(/^\/+/, '');
+      return 'https://vk.com/' + trimmed.replace(/^\/+/, '');
+    }
+
+    function canPublishNews(user) {
+      if (!user) return false;
+      if (user.role === 'admin') return true;
+      const allowedPositions = [
+        'Губернатор',
+        'Первый заместитель губернатора',
+        'Заместитель губернатора',
+        'Председатель',
+        'Заместитель председателя'
+      ];
+      if (allowedPositions.includes(user.position)) return true;
+      if (user.department === 'Министерство культуры и информационной политики') return true;
+      return false;
+    }
+
+    function updateNewsCreatorVisibility() {
+      const creator = document.getElementById('newsCreator');
+      if (!creator) return;
+      creator.style.display = (currentUser && canPublishNews(currentUser)) ? 'block' : 'none';
+    }
+
     function calculateRole(dept, pos) {
       if (pos === 'Губернатор') return 'governor';
       if (pos === 'Первый заместитель губернатора' || pos === 'Заместитель губернатора') return 'deputy_governor';
@@ -952,10 +952,11 @@
       if (dept === 'Министерство финансов и налогообложения') return 'min_finance';
       if (dept === 'Законодательное Собрание Нижегородской области') return 'legislature';
       if (dept && dept.includes('Администрация')) return 'administration';
-      if (dept || pos) return 'civil_servant'; // Если выбран департамент или должность
-      return 'user'; // Гражданин
+      if (dept || pos) return 'civil_servant';
+      return 'user';
     }
 
+    // ---------- UI АВТОРИЗАЦИИ ----------
     window.updateAuthUI = function() {
       const btn = document.getElementById('headerAuthBtn');
       const adminNav = document.getElementById('adminNavItem');
@@ -976,16 +977,18 @@
 
         const sigInfo = document.getElementById('cabinetSignatureInfo');
         const btnSig = document.getElementById('btnGenerateSignature');
-        if (currentUser.signature) {
-          sigInfo.innerHTML = `<strong>Сертификат:</strong> ${currentUser.signature.certId}<br>
-                               <strong>Владелец:</strong> ${currentUser.signature.owner}<br>
-                               <strong>Действителен до:</strong> ${currentUser.signature.validTo}`;
-          btnSig.textContent = 'Обновить ЭП';
-          btnSig.style.background = '#6c757d';
-        } else {
-          sigInfo.innerHTML = 'У вас еще нет ЭП.';
-          btnSig.textContent = 'Создать ЭП';
-          btnSig.style.background = 'var(--primary-blue)';
+        if (sigInfo && btnSig) {
+          if (currentUser.signature) {
+            sigInfo.innerHTML = `<strong>Сертификат:</strong> ${currentUser.signature.certId}<br>
+                                 <strong>Владелец:</strong> ${currentUser.signature.owner}<br>
+                                 <strong>Действителен до:</strong> ${currentUser.signature.validTo}`;
+            btnSig.textContent = 'Обновить ЭП';
+            btnSig.style.background = '#6c757d';
+          } else {
+            sigInfo.innerHTML = 'У вас еще нет ЭП.';
+            btnSig.textContent = 'Создать ЭП';
+            btnSig.style.background = 'var(--primary-blue)';
+          }
         }
       } else {
         btn.textContent = 'Вход / Регистрация';
@@ -993,6 +996,7 @@
         adminNav.style.display = 'none';
         fouoNav.style.display = 'none';
       }
+      updateNewsCreatorVisibility();
     }
 
     window.handleHeaderAuthClick = function() { if (currentUser) navigate('cabinet'); else navigate('login'); }
@@ -1013,14 +1017,9 @@
         const status = role === 'admin' ? 'Подтвержден' : 'Ожидает';
         
         await set(ref(db, 'users/' + user.uid), { 
-            name, 
-            email, 
-            role, 
-            status,
-            department: '',
-            position: '',
-            nickname: '',
-            vk: '',
+            name, email, role, status,
+            department: '', position: '',
+            nickname: '', vk: '', phone: '',
             createdAt: Date.now()
         });
         navigate('cabinet');
@@ -1049,35 +1048,28 @@
       }
     });
 
-    // ГЛОБАЛЬНЫЙ СЛУШАТЕЛЬ ПОЛЬЗОВАТЕЛЕЙ
+    // ---------- СЛУШАТЕЛЬ ПОЛЬЗОВАТЕЛЕЙ ----------
     onValue(ref(db, 'users'), (snapshot) => {
       allUsersData = snapshot.exists() ? snapshot.val() : {};
       
-      // Если мы в админке, обновляем таблицу
       if (location.hash === '#admin' && currentUser && currentUser.role === 'admin') {
          renderAdminPanel();
       }
-      
-      // Если мы в ДСП, обновляем синхронизированный список
       if (document.getElementById('fouoSyncEmployeesBody')) {
          renderFouoSyncEmployees();
       }
-      
-      // Если залогинен, обновляем currentUser на случай смены роли/статуса
       if (currentUser && allUsersData[currentUser.uid]) {
          currentUser = { uid: currentUser.uid, ...allUsersData[currentUser.uid] };
          updateAuthUI();
       }
+      updateNewsCreatorVisibility();
     });
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         const snapshot = await get(ref(db, 'users/' + user.uid));
-        if (snapshot.exists()) {
-          currentUser = { uid: user.uid, ...snapshot.val() };
-        } else {
-          currentUser = null;
-        }
+        if (snapshot.exists()) currentUser = { uid: user.uid, ...snapshot.val() };
+        else currentUser = null;
       } else {
         currentUser = null;
       }
@@ -1093,18 +1085,14 @@
 
       const currentRoute = location.hash.replace('#', '') || 'home';
       if (currentRoute === 'fouo' || currentRoute === 'edo') {
-         if (currentUser && currentUser.role !== 'user') {
-             // ok
-         } else {
-             navigate('home');
-         }
+         if (!(currentUser && currentUser.role !== 'user')) navigate('home');
       }
       if (currentRoute === 'cabinet' || currentRoute === 'admin' || currentRoute === 'news' || currentRoute === 'personnel' || currentRoute === 'personnel-view') {
         navigate(currentRoute);
       }
     });
 
-    // --- РЕДАКТИРОВАНИЕ ФИО В КАБИНЕТЕ ---
+    // ---------- РЕДАКТИРОВАНИЕ ПРОФИЛЯ ----------
     window.saveCabinetName = async function() {
       if (!currentUser) return;
       const newName = document.getElementById('cabinetEditName').value.trim();
@@ -1113,9 +1101,7 @@
 
       try {
         let updates = { name: newName };
-        if (currentUser.signature) {
-          updates['signature/owner'] = newName;
-        }
+        if (currentUser.signature) updates['signature/owner'] = newName;
         await update(ref(db, 'users/' + currentUser.uid), updates);
         alert('ФИО успешно изменено!');
       } catch (e) {
@@ -1123,17 +1109,25 @@
       }
     };
 
-    // --- ГЕНЕРАЦИЯ ЭП ---
+    window.saveCabinetContacts = async function() {
+      if (!currentUser) return;
+      const nickname = document.getElementById('cabinetEditNickname').value.trim();
+      const phone    = document.getElementById('cabinetEditPhone').value.trim();
+      const vk       = document.getElementById('cabinetEditVk').value.trim();
+      try {
+        await update(ref(db, 'users/' + currentUser.uid), { nickname, phone, vk });
+        alert('Контактные данные сохранены!');
+      } catch (e) { alert('Ошибка при сохранении: ' + e.message); }
+    };
+
     window.generateSignature = async function() {
       if (!currentUser) return;
       if (!confirm('Сгенерировать новую электронную подпись? Старая будет недействительна.')) return;
 
       const certId = Array.from({length: 16}, () => Math.floor(Math.random()*16).toString(16)).join('').toUpperCase();
-      
       const today = new Date();
       const nextYear = new Date();
       nextYear.setFullYear(today.getFullYear() + 1);
-
       const validFrom = today.toLocaleDateString('ru-RU');
       const validTo = nextYear.toLocaleDateString('ru-RU');
 
@@ -1152,7 +1146,7 @@
       }
     };
 
-    // --- АДМИН ПАНЕЛЬ ---
+    // ---------- АДМИН ПАНЕЛЬ ----------
     window.renderAdminPanel = function() {
       const tbody = document.getElementById('adminTableBody');
       if(!tbody) return;
@@ -1208,7 +1202,6 @@
         const userData = allUsersData[uid];
         let updates = { name: newName };
         if (userData && userData.signature) updates['signature/owner'] = newName;
-        
         await update(ref(db, 'users/' + uid), updates);
         inputElement.style.borderColor = 'var(--success)';
         setTimeout(() => inputElement.style.borderColor = 'var(--border-color)', 2000);
@@ -1250,74 +1243,79 @@
       try { await update(ref(db, 'users/' + uid), { status: 'Подтвержден' }); } catch (error) { alert(error.message); }
     };
 
-    // --- СИНХРОНИЗАЦИЯ СПИСКА СОТРУДНИКОВ В ДСП ---
+    // ---------- ДСП: СПИСОК СОТРУДНИКОВ ----------
     function renderFouoSyncEmployees() {
       const container = document.getElementById('fouoSyncEmployeesBody');
       if (!container) return;
       container.innerHTML = '';
 
-      // Фильтруем: только подтвержденные и не Граждане
-      const validUsers = Object.values(allUsersData).filter(u => u.status === 'Подтвержден' && u.role && u.role !== 'user');
-      
+      // Только подтверждённые, не граждане и ОБЯЗАТЕЛЬНО с подразделением
+      const validUsers = Object.entries(allUsersData)
+        .filter(([uid, u]) => u.status === 'Подтвержден' && u.role && u.role !== 'user' && u.department)
+        .map(([uid, u]) => ({ ...u, uid }));
+
       if (validUsers.length === 0) {
         container.innerHTML = '<tr><td colspan="6" style="text-align:center;">Нет сотрудников</td></tr>';
         return;
       }
 
-      // Группируем по подразделениям
+      // Группируем только по существующим подразделениям
       const grouped = {};
       DEPARTMENTS.forEach(d => grouped[d] = []);
-      grouped['Без подразделения'] = []; // Fallback
-
       validUsers.forEach(u => {
-        const d = u.department || 'Без подразделения';
-        if(!grouped[d]) grouped[d] = [];
-        grouped[d].push(u);
+        if (!grouped[u.department]) grouped[u.department] = [];
+        grouped[u.department].push(u);
       });
 
-      // Порядок должностей для сортировки внутри групп
       const posOrder = [
-        "Губернатор", "Первый заместитель губернатора", "Заместитель губернатора", 
-        "Руководитель Аппарата", "Министр", "Председатель", "Глава", 
-        "Начальник Управления", "Заместитель министра", "Заместитель председателя", "Заместитель главы", 
+        "Губернатор", "Первый заместитель губернатора", "Заместитель губернатора",
+        "Руководитель Аппарата", "Министр", "Председатель", "Глава",
+        "Начальник Управления", "Заместитель министра", "Заместитель председателя", "Заместитель главы",
         "Главный специалист", "Ведущий специалист", "Специалист", "Стажёр"
       ];
 
       for (const dept in grouped) {
         if (grouped[dept].length === 0) continue;
 
-        // Заголовок подразделения
         const headerTr = document.createElement('tr');
         headerTr.className = 'fouo-dept-header';
         headerTr.innerHTML = `<td colspan="6">${dept}</td>`;
         container.appendChild(headerTr);
 
-        // Сортировка сотрудников
         grouped[dept].sort((a, b) => {
           let idxA = posOrder.indexOf(a.position);
           let idxB = posOrder.indexOf(b.position);
-          if(idxA === -1) idxA = 99;
-          if(idxB === -1) idxB = 99;
+          if (idxA === -1) idxA = 99;
+          if (idxB === -1) idxB = 99;
           return idxA - idxB;
         });
 
-        // Строки сотрудников
         grouped[dept].forEach(u => {
           let pillClass = 'blue';
           const p = u.position || '';
           if (p.includes('Губернатор') || p.includes('Министр') || p.includes('Руководитель') || p.includes('Председатель') || p.includes('Глава')) {
-            if(!p.includes('Заместитель')) pillClass = 'red';
-            else pillClass = 'orange';
+            pillClass = p.includes('Заместитель') ? 'orange' : 'red';
           } else if (p.includes('Начальник')) {
             pillClass = 'orange';
           }
-          
+
           const rep = u.reprimands || 0;
           const repClass = rep > 0 ? 'style="color: red; font-weight: bold;"' : '';
           const nick = u.nickname || '-';
-          const vk = u.vk ? `<a href="https://vk.com/${u.vk}" target="_blank">${u.vk}</a>` : '-';
-          
-          // Используем hireDate из личного дела или createdAt
+
+          // Иконка VK
+          const vkRaw = u.vk || '';
+          const vkUrl = getVkUrl(vkRaw);
+          let vkCell = '-';
+          if (vkUrl) {
+            vkCell = `<a href="${vkUrl}" target="_blank" rel="noopener noreferrer" title="VK: ${escapeHtml(vkRaw)}" style="display: inline-block; vertical-align: middle; text-decoration: none;">
+              <svg width="24" height="24" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <rect width="48" height="48" rx="10" fill="#0077FF"/>
+                <text x="24" y="33" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="900" fill="#ffffff" text-anchor="middle">VK</text>
+              </svg>
+            </a>`;
+          }
+
           let joinDate = '-';
           if (u.hireDate) {
             joinDate = new Date(u.hireDate).toLocaleDateString('ru-RU');
@@ -1327,13 +1325,26 @@
             joinDate = new Date(u.createdAt).toLocaleDateString('ru-RU');
           }
 
+          const canManageRep = currentUser
+            && rolesFouoAdmin.includes(currentUser.role)
+            && currentUser.uid !== u.uid
+            && TOP_POSITIONS.includes(p);
+
+          let repCell = `<span ${repClass}>${rep} / 3</span>`;
+          if (canManageRep) {
+            repCell += ` <button class="btn-edit-row" onclick="addReprimand('${u.uid}')" title="Добавить выговор" style="font-size:14px; padding:0 4px;">+</button>`;
+            if (rep > 0) {
+              repCell += ` <button class="btn-del-row" onclick="resetReprimands('${u.uid}')" title="Сбросить выговоры" style="font-size:14px;">↺</button>`;
+            }
+          }
+
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td style="text-align: center;"><strong>${u.name}</strong></td>
             <td style="text-align: center;"><span class="pos-pill ${pillClass}">${p || 'Не назначена'}</span></td>
             <td style="text-align: center;">${nick}</td>
-            <td style="text-align: center;"><span ${repClass}>${rep} / 3</span></td>
-            <td style="text-align: center;">${vk}</td>
+            <td style="text-align: center;">${repCell}</td>
+            <td style="text-align: center;">${vkCell}</td>
             <td style="text-align: center;">${joinDate}</td>
           `;
           container.appendChild(tr);
@@ -1341,7 +1352,89 @@
       }
     }
 
-    // --- КАДРОВЫЙ УЧЕТ (HR) ---
+    window.addReprimand = async function(uid) {
+      if (!currentUser || !rolesFouoAdmin.includes(currentUser.role)) return;
+      const user = allUsersData[uid];
+      if (!user) return;
+      if (!TOP_POSITIONS.includes(user.position)) {
+        alert('Выговоры можно добавлять только Губернатору, Первому заместителю и Заместителю губернатора.');
+        return;
+      }
+      const newRep = (user.reprimands || 0) + 1;
+      if (newRep > 3) { alert('Максимум — 3 выговора.'); return; }
+      if (!confirm(`Добавить выговор сотруднику ${user.name}? (${newRep}/3)`)) return;
+      try { await update(ref(db, 'users/' + uid), { reprimands: newRep }); }
+      catch (e) { alert('Ошибка: ' + e.message); }
+    };
+
+    window.resetReprimands = async function(uid) {
+      if (!currentUser || !rolesFouoAdmin.includes(currentUser.role)) return;
+      const user = allUsersData[uid];
+      if (!user || !TOP_POSITIONS.includes(user.position)) return;
+      if (!confirm(`Сбросить все выговоры сотруднику ${user.name}?`)) return;
+      try { await update(ref(db, 'users/' + uid), { reprimands: 0 }); }
+      catch (e) { alert('Ошибка: ' + e.message); }
+    };
+
+    // ---------- НОВОСТИ ----------
+    window.publishNews = async function() {
+      if (!currentUser || !canPublishNews(currentUser)) {
+        alert('У вас нет прав на публикацию новостей.');
+        return;
+      }
+      const title = document.getElementById('newsTitle').value.trim();
+      const text  = document.getElementById('newsText').value.trim();
+      if (!title || !text) { alert('Заполните заголовок и текст новости.'); return; }
+
+      try {
+        await set(push(ref(db, 'news')), {
+          title, text,
+          date: Date.now(),
+          author: currentUser.name,
+          authorUid: currentUser.uid
+        });
+        document.getElementById('newsTitle').value = '';
+        document.getElementById('newsText').value = '';
+        alert('Новость опубликована!');
+      } catch (e) { alert('Ошибка: ' + e.message); }
+    };
+
+    window.deleteNews = async function(id) {
+      if (!confirm('Удалить новость?')) return;
+      try { await remove(ref(db, 'news/' + id)); } catch (e) { alert(e.message); }
+    };
+
+    onValue(ref(db, 'news'), (snapshot) => {
+      const container = document.getElementById('newsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (snapshot.exists()) {
+        globalNewsData = snapshot.val();
+        const entries = Object.entries(globalNewsData).sort((a, b) => b[1].date - a[1].date);
+        entries.forEach(([id, news]) => {
+          const dateStr = new Date(news.date).toLocaleDateString('ru-RU');
+          const canDelete = currentUser && (currentUser.role === 'admin' || currentUser.uid === news.authorUid);
+          container.innerHTML += `
+            <article class="news-card">
+              <div class="news-body">
+                <div class="news-header">
+                  <div class="news-date">${dateStr}</div>
+                  ${canDelete ? `<button class="btn-delete-news" onclick="deleteNews('${id}')">Удалить</button>` : ''}
+                </div>
+                <h3>${escapeHtml(news.title)}</h3>
+                <p>${escapeHtml(news.text).replace(/\n/g, '<br>')}</p>
+                <div class="news-author">Автор: ${escapeHtml(news.author)}</div>
+              </div>
+            </article>
+          `;
+        });
+      } else {
+        container.innerHTML = '<p style="color: var(--text-gray);">Новостей пока нет.</p>';
+      }
+    });
+
+    // ---------- КАДРОВЫЙ УЧЕТ ----------
     const activePersonnelRef = ref(db, 'personnel/active');
     const archivePersonnelRef = ref(db, 'personnel/archive');
 
@@ -1360,7 +1453,6 @@
           opt.textContent = `${u.name} (${u.position || 'Без должности'})`;
           select.appendChild(opt);
         }
-
         if (u.signature) {
            const edoOpt = document.createElement('option');
            edoOpt.value = uid;
@@ -1447,12 +1539,9 @@
 
       try {
         await update(ref(db, 'personnel/active/' + uid), data);
-        
-        // Синхронизируем дату приема в users для таблицы ДСП
         if (data.hireDate) {
            await update(ref(db, 'users/' + uid), { hireDate: data.hireDate });
         }
-
         alert('Личное дело сохранено!');
         document.getElementById('persUserSelect').value = '';
         clearPersonnelForm();
@@ -1612,17 +1701,14 @@
 
     window.dismissEmployee = async function() {
       if (!confirm('Вы уверены, что хотите уволить сотрудника? Дело переместится в архив.')) return;
-      
       const uid = currentViewingUid;
       const file = activePersonnelData[uid];
       if (!file) return;
-
       try {
         const archiveData = { ...file, dismissalDate: new Date().toLocaleDateString('ru-RU') };
         await set(ref(db, 'personnel/archive/' + uid), archiveData);
         await remove(ref(db, 'personnel/active/' + uid));
         await update(ref(db, 'users/' + uid), { status: 'Уволен', role: 'user', department: '', position: '' });
-        
         alert('Сотрудник уволен, дело в архиве.');
         navigate('personnel');
       } catch (error) { alert('Ошибка при увольнении: ' + error.message); }
@@ -1630,17 +1716,14 @@
 
     window.restoreEmployee = async function() {
       if (!confirm('Восстановить сотрудника на службе?')) return;
-      
       const uid = currentViewingUid;
       const file = archivePersonnelData[uid];
       if (!file) return;
-
       try {
         const { dismissalDate, ...restoreData } = file;
         await set(ref(db, 'personnel/active/' + uid), restoreData);
         await remove(ref(db, 'personnel/archive/' + uid));
         await update(ref(db, 'users/' + uid), { status: 'Подтвержден' });
-        
         alert('Сотрудник восстановлен!');
         navigate('personnel');
       } catch (error) { alert('Ошибка при восстановлении: ' + error.message); }
@@ -1655,7 +1738,7 @@
       renderPersonnelLists();
     });
 
-    // --- ДСП ЛОГИКА ---
+    // ---------- ДСП ----------
     window.toggleFouoForm = function(formId) {
       const form = document.getElementById(formId);
       form.style.display = form.style.display === 'block' ? 'none' : 'block';
@@ -1741,7 +1824,6 @@
       const siren = document.getElementById('vehSiren').value;
       
       if (!model || !plate) { alert('Заполните Марку и Номер'); return; }
-      
       const data = { dept, pos, model, plate, siren };
       
       try {
@@ -1798,7 +1880,7 @@
       if(btnVeh) btnVeh.style.display = isAdmin ? 'block' : 'none';
     };
 
-    // --- ДОКУМЕНТООБОРОТ ---
+    // ---------- ДОКУМЕНТООБОРОТ ----------
     window.updateEdoForm = function() {
       const type = document.getElementById('edoType').value;
       document.getElementById('edoRecipientGroup').style.display = (type === 'pismo') ? 'block' : 'none';
@@ -1940,10 +2022,8 @@
 
     window.publishEdo = async function() {
       if (!confirm('Опубликовать документ на главной странице в разделе «Документы»?')) return;
-      
       const title = document.getElementById('edoTitle').value;
       const htmlContent = document.getElementById('edoPreview').innerHTML;
-      
       try {
         await set(push(ref(db, 'public_documents')), {
           title: title,
@@ -2012,7 +2092,7 @@
       });
     };
 
-    // --- РОУТИНГ ---
+    // ---------- РОУТИНГ ----------
     const routes = { 
       home: 'Главная', governor: 'Губернатор', government: 'Правительство', 
       region: 'О регионе', news: 'Новости', docs: 'Документы', contacts: 'Контакты', 
@@ -2046,6 +2126,9 @@
         document.getElementById('cabinetName').textContent = currentUser.name;
         document.getElementById('cabinetEmail').textContent = currentUser.email;
         document.getElementById('cabinetEditName').value = currentUser.name || '';
+        document.getElementById('cabinetEditNickname').value = currentUser.nickname || '';
+        document.getElementById('cabinetEditPhone').value    = currentUser.phone    || '';
+        document.getElementById('cabinetEditVk').value       = currentUser.vk       || '';
         
         const deptEl = document.getElementById('cabinetDept');
         if(deptEl) deptEl.textContent = currentUser.department || 'Не назначено';
@@ -2066,6 +2149,7 @@
       }
       if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
       if (route === 'edo') { loadUsersForSelect(); }
+      if (route === 'news') updateNewsCreatorVisibility();
 
       if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
       window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -463,17 +463,23 @@ window.previewLegisDoc = function() {
       </div>
       <div style="font-size: 14pt; line-height: 1.5; margin-bottom: 30px;">${bodyHtml}</div>
       
-      <!-- ИСПРАВЛЕННЫЙ БЛОК ПОДПИСИ -->
-      <div style="display: flex; justify-content: flex-start; align-items: flex-end; gap: 40px; padding-left: 20px;">
-        <div style="font-size: 11pt; line-height: 1.3; color: #333;">
-          С уважением,<br>
-          ${sigTitle} Законодательного Собрания<br>
-          Нижегородской области
-        </div>
-        <div style="font-size: 11pt; font-weight: bold; color: #000;">
-          ${nameHtml}
-        </div>
-      </div>
+      <!-- ИСПРАВЛЕННЫЙ БЛОК ПОДПИСИ (ЖЕСТКАЯ ТАБЛИЦА) -->
+      <table style="width: 100%; border: none; border-collapse: collapse; margin-top: 40px;">
+        <tr>
+          <td style="width: 60%; vertical-align: bottom;">
+            <div style="font-size: 12pt; line-height: 1.3; color: #333;">
+              С уважением,<br>
+              ${sigTitle} Законодательного Собрания<br>
+              Нижегородской области
+            </div>
+          </td>
+          <td style="width: 40%; vertical-align: bottom; padding-left: 30px;">
+            <div style="font-size: 12pt; font-weight: bold; color: #000;">
+              ${nameHtml}
+            </div>
+          </td>
+        </tr>
+      </table>
       
       ${epBlock}
       <div style="position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; font-family: Arial, sans-serif;">Отношения к реальной жизни не имеет.</div>

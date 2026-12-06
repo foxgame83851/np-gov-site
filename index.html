@@ -6,6 +6,8 @@
   <title>Правительство Нижегородской области — MOTION PROJECT</title>
   
   <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Скрипт для скачивания документа в JPG -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   
   <style>
     :root {
@@ -182,6 +184,74 @@
     .fouo-header h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: 1px; }
     .fouo-form { background: var(--white); padding: 20px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--primary-blue); margin-bottom: 20px; display: none; }
     .fouo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+
+    /* === СТИЛИ ДЛЯ ДОКУМЕНТООБОРОТА === */
+    .edo-layout { display: grid; grid-template-columns: 350px 1fr; gap: 30px; margin-top: 20px; }
+    @media (max-width: 1000px) { .edo-layout { grid-template-columns: 1fr; } }
+    
+    .doc-form-card { background: var(--white); padding: 25px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--primary-blue); height: fit-content; }
+    
+    /* А4 Бланк */
+    .a4-wrapper { background: #ccc; padding: 20px; border-radius: 4px; display: flex; justify-content: center; overflow-x: auto; }
+    .a4-page { 
+      width: 210mm; min-height: 297mm; background: white; padding: 20mm; 
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
+      font-family: 'Times New Roman', Times, serif; 
+      color: #000; font-size: 14pt; line-height: 1.4; 
+      position: relative; overflow: hidden;
+    }
+    
+    /* Шапки */
+    .doc-herb { text-align: center; margin-bottom: 15px; }
+    .doc-herb img { height: 80px; }
+    
+    .doc-header-red { color: #8b0000; text-align: center; margin-bottom: 20px; }
+    .doc-header-red h1 { font-size: 24pt; font-weight: bold; margin-bottom: 5px; font-family: 'Times New Roman', serif; }
+    .doc-header-red h2 { font-size: 20pt; font-weight: normal; letter-spacing: 4px; text-transform: uppercase; }
+    
+    .doc-header-blue { color: #000080; text-align: center; margin-bottom: 30px; }
+    .doc-header-blue h1 { font-size: 20pt; font-weight: bold; margin-bottom: 5px; }
+    .doc-header-blue h2 { font-size: 18pt; font-weight: bold; }
+    
+    .doc-header-letter { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .doc-header-letter .left { color: #000080; text-align: center; }
+    .doc-header-letter .left h1 { font-size: 20pt; font-weight: bold; margin-bottom: 5px; }
+    .doc-header-letter .left h2 { font-size: 18pt; font-weight: bold; }
+    .doc-header-letter .left p { font-size: 10pt; color: #000080; margin-top: 10px; line-height: 1.2; }
+    .doc-header-letter .right { text-align: right; font-size: 12pt; margin-top: 20px; }
+    
+    /* Дата и номер */
+    .doc-meta { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 14pt; }
+    .doc-meta-line { border-bottom: 1px solid #000; width: 180px; text-align: center; }
+    .doc-meta-line-sm { border-bottom: 1px solid #000; width: 100px; text-align: center; }
+    
+    /* Заголовок документа */
+    .doc-title { text-align: center; font-weight: bold; margin-bottom: 20px; font-size: 12pt; }
+    
+    /* Текст */
+    .doc-text { text-align: justify; text-indent: 30px; margin-bottom: 15px; }
+    .doc-text-list { margin-left: 30px; margin-bottom: 15px; }
+    .doc-text-list li { margin-bottom: 10px; text-indent: 0; text-align: justify; }
+    
+    /* Подпись и печать */
+    .doc-footer { margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end; position: relative; }
+    .doc-signature { font-size: 14pt; display: flex; align-items: flex-end; gap: 20px; }
+    .doc-signature-img { font-family: 'Brush Script MT', cursive; font-size: 28pt; color: #000080; line-height: 0.5; transform: rotate(-5deg); }
+    
+    /* Имитация печати */
+    .doc-stamp {
+      position: absolute; right: 50px; bottom: -20px;
+      width: 160px; height: 160px; border-radius: 50%;
+      border: 3px solid #4a148c; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: #4a148c;
+      transform: rotate(-15deg); opacity: 0.8; text-align: center;
+      font-family: sans-serif; font-weight: bold; font-size: 8px; letter-spacing: 1px;
+      box-shadow: inset 0 0 0 2px white, inset 0 0 0 4px #4a148c;
+      pointer-events: none;
+    }
+    .doc-stamp-inner { position: absolute; width: 100px; height: 100px; border: 1px solid #4a148c; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    
+    .doc-disclaimer { position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; }
     
     /* Подвал */
     .site-footer { background: #1e2a3a; color: rgba(255, 255, 255, 0.7); padding: 40px 30px 30px; font-size: 14px; border-top: 4px solid var(--primary-blue); }
@@ -401,8 +471,15 @@
       <div class="news-grid" id="newsContainer"><p style="color: var(--text-gray);">Загрузка новостей...</p></div>
     </div>
 
-    <!-- ДОКУМЕНТЫ И КОНТАКТЫ -->
-    <div class="page" id="page-docs"><h2 class="section-title">Документы</h2><div class="card"><h3>Раздел в разработке</h3></div></div>
+    <!-- ОФИЦИАЛЬНЫЕ ДОКУМЕНТЫ (ПУБЛИЧНАЯ) -->
+    <div class="page" id="page-docs">
+      <h2 class="section-title">Официальные документы</h2>
+      <div class="news-grid" id="publicDocsContainer">
+        <p style="color: var(--text-gray);">Загрузка документов...</p>
+      </div>
+    </div>
+    
+    <!-- КОНТАКТЫ -->
     <div class="page" id="page-contacts">
       <h2 class="section-title">Контакты</h2>
       <div class="card">
@@ -419,6 +496,10 @@
       <div class="fouo-header">
         <span style="font-size: 24px;">🔒</span>
         <h2>Для служебного пользования</h2>
+      </div>
+
+      <div style="margin-bottom: 20px; text-align: right;">
+        <button class="auth-btn" style="background: var(--primary-blue);" onclick="navigate('edo')">📄 Документооборот</button>
       </div>
 
       <!-- Календарь мероприятий -->
@@ -498,6 +579,67 @@
             <thead><tr><th>Подразделение</th><th>Должность</th><th>Марка и модель</th><th>ГРЗ</th><th>СГУ</th><th></th></tr></thead>
             <tbody id="fouoVehiclesBody"><tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ДОКУМЕНТООБОРОТ -->
+    <div class="page" id="page-edo">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 class="section-title" style="margin: 0;">Электронный документооборот</h2>
+        <button class="btn-edit" onclick="navigate('fouo')">← Назад в ДСП</button>
+      </div>
+
+      <div class="edo-layout">
+        <!-- Форма создания -->
+        <div class="doc-form-card">
+          <h3 style="margin-bottom: 15px; color: var(--primary-blue);">Создать документ</h3>
+          <div class="form-group">
+            <label>Тип документа</label>
+            <select id="edoType" onchange="updateEdoForm()">
+              <option value="postanovlenie">Постановление</option>
+              <option value="ukaz">Указ</option>
+              <option value="rasporyazhenie">Распоряжение</option>
+              <option value="pismo">Письмо</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Дата (ДД.ММ.ГГГГ)</label>
+            <input type="text" id="edoDate" placeholder="17.08.2026">
+          </div>
+          <div class="form-group">
+            <label>Номер документа</label>
+            <input type="text" id="edoNumber" placeholder="007">
+          </div>
+          <div class="form-group" id="edoRecipientGroup" style="display: none;">
+            <label>Кому адресовано (для писем)</label>
+            <textarea id="edoRecipient" rows="3" placeholder="Помощнику Южного межрайонного прокурора..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Заголовок (о чем документ)</label>
+            <input type="text" id="edoTitle" placeholder="О выделении денежных средств">
+          </div>
+          <div class="form-group">
+            <label>Текст документа</label>
+            <textarea id="edoBody" rows="8" placeholder="В соответствии с..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Кто подписывает (Должность и ФИО)</label>
+            <input type="text" id="edoSigner" placeholder="Губернатор И.В. Шаповал">
+          </div>
+          
+          <button class="auth-submit" onclick="previewEdo()" style="margin-bottom: 10px;">Сформировать бланк</button>
+          <button class="auth-submit" id="btnPublishEdo" onclick="publishEdo()" style="background: var(--success); display: none;">Опубликовать на сайт</button>
+          <button class="auth-submit" id="btnDownloadEdo" onclick="downloadEdoJpg()" style="background: var(--accent-blue); display: none; margin-top: 10px;">Скачать в JPG</button>
+        </div>
+
+        <!-- Область предпросмотра -->
+        <div class="a4-wrapper">
+          <div class="a4-page" id="edoPreview">
+            <div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif;">
+              Заполните форму и нажмите «Сформировать бланк»
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -651,8 +793,15 @@
     const auth = getAuth(app);
 
     let currentUser = null;
+    let globalNewsData = [];
+    let allUsersData = {}; 
     
-    // Данные для ДСП
+    let activePersonnelData = {};
+    let archivePersonnelData = {};
+    let currentViewingUid = null;
+    let currentViewingIsArchive = false;
+    let currentPersonnelTab = 'active';
+    
     let fouoEventsData = {};
     let fouoEmployeesData = {};
     let fouoVehiclesData = {};
@@ -752,7 +901,7 @@
       updateAuthUI();
       
       const currentRoute = location.hash.replace('#', '') || 'home';
-      if (currentRoute === 'fouo') {
+      if (currentRoute === 'fouo' || currentRoute === 'edo') {
          if (currentUser && currentUser.role !== 'user') {
              // ok
          } else {
@@ -763,6 +912,152 @@
         navigate(currentRoute);
       }
     });
+
+    // --- ЭЛЕКТРОННЫЙ ДОКУМЕНТООБОРОТ ---
+    
+    window.updateEdoForm = function() {
+      const type = document.getElementById('edoType').value;
+      document.getElementById('edoRecipientGroup').style.display = (type === 'pismo') ? 'block' : 'none';
+    };
+
+    window.previewEdo = function() {
+      const type = document.getElementById('edoType').value;
+      const date = document.getElementById('edoDate').value || '__.__.____';
+      const number = document.getElementById('edoNumber').value || '___';
+      const title = document.getElementById('edoTitle').value;
+      const body = document.getElementById('edoBody').value;
+      const signer = document.getElementById('edoSigner').value;
+      const recipient = document.getElementById('edoRecipient').value;
+      
+      if (!title || !body || !signer) { alert('Заполните заголовок, текст и подписанта!'); return; }
+
+      let html = '';
+      const herbUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Coat_of_arms_of_Nizhny_Novgorod_Oblast.svg/200px-Coat_of_arms_of_Nizhny_Novgorod_Oblast.svg.png";
+
+      if (type === 'ukaz') {
+        html += `
+          <div class="doc-herb"><img src="${herbUrl}"></div>
+          <div class="doc-header-red">
+            <h1>У К А З</h1>
+            <h2>Губернатора Нижегородской области</h2>
+          </div>
+        `;
+      } else if (type === 'pismo') {
+        html += `
+          <div style="text-align: center; margin-bottom: 20px;"><img src="${herbUrl}" style="height: 60px;"></div>
+          <div class="doc-header-letter">
+            <div class="left">
+              <h1>Губернатор</h1>
+              <h2>Нижегородской области</h2>
+              <p>Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092<br>
+              тел. 444-22-01, факс 444-22-02<br>
+              e-mail: government@nobl.mn-p.com</p>
+            </div>
+            <div class="right">${recipient.replace(/\n/g, '<br>')}</div>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="doc-herb"><img src="${herbUrl}"></div>
+          <div class="doc-header-red">
+            <h1>Правительство Нижегородской области</h1>
+            <h2>${type === 'postanovlenie' ? 'П О С Т А Н О В Л Е Н И Е' : 'Р А С П О Р Я Ж Е Н И Е'}</h2>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="doc-meta">
+          <div style="display: flex; gap: 10px;"><div class="doc-meta-line">${date} г.</div></div>
+          <div style="display: flex; gap: 10px;">№ <div class="doc-meta-line">${number}</div></div>
+        </div>
+      `;
+
+      html += `<div class="doc-title">${title}</div>`;
+
+      const formattedBody = body.split('\n').map(p => `<div class="doc-text">${p}</div>`).join('');
+      html += formattedBody;
+
+      html += `
+        <div class="doc-footer">
+          <div class="doc-signature">
+            ${signer.split(' ')[0] === 'Губернатор' ? 'Губернатор' : ''} 
+            <div class="doc-signature-img">Шаповал</div>
+            <div>${signer.split(' ').slice(1).join(' ')}</div>
+          </div>
+          <div class="doc-stamp">
+            <div>ПРАВИТЕЛЬСТВО<br>НИЖЕГОРОДСКОЙ<br>ОБЛАСТИ</div>
+            <div class="doc-stamp-inner">🦌</div>
+          </div>
+        </div>
+        <div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>
+      `;
+
+      document.getElementById('edoPreview').innerHTML = html;
+      document.getElementById('btnPublishEdo').style.display = 'block';
+      document.getElementById('btnDownloadEdo').style.display = 'block';
+    };
+
+    window.downloadEdoJpg = function() {
+      const element = document.getElementById('edoPreview');
+      html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Документ_${new Date().getTime()}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.9);
+        link.click();
+      });
+    };
+
+    window.publishEdo = async function() {
+      if (!confirm('Опубликовать документ на главной странице в разделе «Документы»?')) return;
+      
+      const title = document.getElementById('edoTitle').value;
+      const htmlContent = document.getElementById('edoPreview').innerHTML;
+      
+      try {
+        await set(push(ref(db, 'public_documents')), {
+          title: title,
+          html: htmlContent,
+          date: Date.now(),
+          author: currentUser.name
+        });
+        alert('Документ успешно опубликован!');
+        document.getElementById('btnPublishEdo').style.display = 'none';
+      } catch (e) { alert('Ошибка: ' + e.message); }
+    };
+
+    onValue(ref(db, 'public_documents'), (snapshot) => {
+      const container = document.getElementById('publicDocsContainer');
+      container.innerHTML = '';
+      if (snapshot.exists()) {
+        const docs = Object.entries(snapshot.val()).sort((a,b) => b[1].date - a[1].date);
+        docs.forEach(([id, doc]) => {
+          const dateStr = new Date(doc.date).toLocaleDateString('ru-RU');
+          container.innerHTML += `
+            <article class="news-card" style="padding: 20px; border-top: 3px solid #8b0000;">
+              <div class="news-header">
+                <div class="news-date">${dateStr}</div>
+                <button class="btn-delete-news" onclick="deletePublicDoc('${id}')">Удалить</button>
+              </div>
+              <h3 style="margin-bottom: 15px; color: #8b0000;">${doc.title}</h3>
+              <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; font-family: 'Times New Roman'; font-size: 14px; max-height: 300px; overflow: hidden; position: relative;">
+                ${doc.html}
+                <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 50px; background: linear-gradient(transparent, #f9f9f9);"></div>
+              </div>
+              <button class="auth-btn" style="margin-top: 15px; width: 100%;" onclick="alert('Полная версия документа генерируется только в ДСП.')">Открыть полностью</button>
+            </article>
+          `;
+        });
+      } else {
+        container.innerHTML = '<p style="color: var(--text-gray);">Официальных документов пока нет.</p>';
+      }
+    });
+
+    window.deletePublicDoc = async function(id) {
+      if (confirm('Удалить документ с сайта?')) {
+        try { await remove(ref(db, 'public_documents/' + id)); } catch (e) { alert(e.message); }
+      }
+    };
 
     // --- ДСП ЛОГИКА ---
     window.toggleFouoForm = function(formId) {
@@ -1006,7 +1301,7 @@
       region: 'О регионе', news: 'Новости', docs: 'Документы', contacts: 'Контакты', 
       register: 'Регистрация', login: 'Вход', cabinet: 'Личный кабинет', admin: 'Админ-панель',
       'deputy-kolesnikov': 'Колесников Н.В.', 'deputy-pokrovsky': 'Покровский А.А.',
-      personnel: 'Кадровый учет', 'personnel-view': 'Просмотр дела', fouo: 'ДСП'
+      personnel: 'Кадровый учет', 'personnel-view': 'Просмотр дела', fouo: 'ДСП', edo: 'Документооборот'
     };
 
     window.navigate = function(route) {
@@ -1017,6 +1312,10 @@
       
       if (route === 'fouo' && (!currentUser || currentUser.role === 'user')) {
         alert('Доступ запрещен. Раздел только для госслужащих.');
+        route = 'home';
+      }
+      if (route === 'edo' && (!currentUser || !rolesFouoAdmin.includes(currentUser.role))) {
+        alert('Доступ запрещен. Раздел только для руководства.');
         route = 'home';
       }
 

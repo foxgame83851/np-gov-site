@@ -669,14 +669,14 @@
 
             <div class="form-group">
               <label>Подписант</label>
-              <select id="edoSignerSelect" onchange="updateEdoForm()">
+              <select id="edoSignerSelect" onchange="updateEdoFormTypes()">
                 <option value="">-- Сначала выберите ведомство --</option>
               </select>
             </div>
 
             <div class="form-group">
               <label>Тип документа</label>
-              <select id="edoDocType">
+              <select id="edoDocType" onchange="updateEdoDocTypeUI()">
                 <option value="">-- Выберите тип --</option>
               </select>
             </div>
@@ -1180,10 +1180,14 @@
       updateNewsCreatorVisibility();
       loadUsersForSelect();
       
-      // Обновление списков при изменении данных
       if (document.getElementById('fouoEventsBody')) renderFouoEvents();
       if (document.getElementById('cabinetEventsContent')) renderCabinetEvents();
       if (document.getElementById('edoArchiveBody')) renderEdoArchive();
+      
+      // Обновляем форму ЭДО при изменении списка пользователей (если открыта)
+      if (document.getElementById('page-edo').classList.contains('active')) {
+          updateEdoForm();
+      }
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -2301,6 +2305,7 @@
       }
     };
 
+    // 1. Выбор ведомства -> подписанты
     window.updateEdoForm = function() {
       const ministry = document.getElementById('edoMinistry').value;
       const signerSelect = document.getElementById('edoSignerSelect');
@@ -2313,18 +2318,40 @@
 
       if (!ministry) return;
 
-      // Фильтрация подписантов
+      const isGod = currentUser && (
+        currentUser.role === 'admin' || 
+        currentUser.role === 'governor' || 
+        currentUser.role === 'deputy_governor' || 
+        TOP_POSITIONS.includes(currentUser.position)
+      );
+
       let validSigners = [];
       for (const uid in allUsersData) {
         const u = allUsersData[uid];
+        
+        // Сначала фильтруем по ведомству
+        let inDept = false;
         if (ministry === 'apparatus') {
-           if (u.role === 'governor' || u.role === 'deputy_governor' || u.department === 'Аппарат Правительства') {
-              validSigners.push(u);
-           }
+           if (u.role === 'governor' || u.role === 'deputy_governor' || u.department === 'Аппарат Правительства') inDept = true;
         } else {
-           if (u.department === MINISTRY_NAMES[ministry] && (u.position === 'Министр' || u.position === 'Заместитель министра')) {
-              validSigners.push(u);
-           }
+           if (u.department === MINISTRY_NAMES[ministry] && (u.position === 'Министр' || u.position === 'Заместитель министра')) inDept = true;
+        }
+
+        if (!inDept) continue;
+
+        // Теперь применяем ограничения по правам
+        if (!isGod) {
+            // Обычный пользователь может выбрать только себя
+            if (uid === currentUser.uid) {
+                validSigners.push(u);
+            }
+            // Если это замминистра, он может выбрать еще и своего министра
+            else if (currentUser.position === 'Заместитель министра' && u.position === 'Министр' && u.department === currentUser.department) {
+                validSigners.push(u);
+            }
+        } else {
+            // God mode видит всех
+            validSigners.push(u);
         }
       }
 
@@ -2336,8 +2363,8 @@
       });
     };
 
+    // 2. Выбор подписанта -> типы документов
     window.updateEdoFormTypes = function() {
-      const ministry = document.getElementById('edoMinistry').value;
       const signerUid = document.getElementById('edoSignerSelect').value;
       const docTypeSelect = document.getElementById('edoDocType');
       const recipientGroup = document.getElementById('edoRecipientGroup');
@@ -2345,19 +2372,21 @@
       docTypeSelect.innerHTML = '<option value="">-- Выберите тип --</option>';
       recipientGroup.style.display = 'none';
 
-      if (!ministry || !signerUid) return;
+      if (!signerUid) return;
       const signer = allUsersData[signerUid];
       if (!signer) return;
 
       let types = [];
-      if (ministry === 'apparatus') {
-        if (signer.position === 'Губернатор') {
+      const pos = signer.position || '';
+      
+      if (pos === 'Губернатор') {
           types = ['postanovlenie', 'ukaz', 'rasporyazhenie', 'pismo'];
-        } else {
+      } else if (pos === 'Первый заместитель губернатора' || pos === 'Заместитель губернатора') {
           types = ['pismo'];
-        }
+      } else if (pos === 'Министр' || pos === 'Заместитель министра') {
+          types = ['prikaz', 'pismo'];
       } else {
-        types = ['prikaz', 'pismo'];
+          types = ['pismo']; // fallback
       }
 
       types.forEach(t => {
@@ -2374,18 +2403,12 @@
       });
     };
 
-    // Добавляем вызов updateEdoFormTypes при изменении подписанта
-    document.getElementById('edoSignerSelect').addEventListener('change', () => {
-      updateEdoFormTypes();
+    // 3. Выбор типа -> показ поля адресата (для писем)
+    window.updateEdoDocTypeUI = function() {
       const type = document.getElementById('edoDocType').value;
       if (type === 'pismo') document.getElementById('edoRecipientGroup').style.display = 'block';
       else document.getElementById('edoRecipientGroup').style.display = 'none';
-    });
-
-    document.getElementById('edoDocType').addEventListener('change', (e) => {
-      if (e.target.value === 'pismo') document.getElementById('edoRecipientGroup').style.display = 'block';
-      else document.getElementById('edoRecipientGroup').style.display = 'none';
-    });
+    };
 
     window.previewEdo = function() {
       const ministry = document.getElementById('edoMinistry').value;
@@ -2423,7 +2446,7 @@
         let cleanP = p.trim();
         if(!cleanP) return '';
         cleanP = cleanP.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
-        return `<p>${escapeHtml(cleanP)}</p>`; // ВАЖНО: escapeHtml для предотвращения XSS
+        return `<p>${escapeHtml(cleanP)}</p>`;
       }).join('');
 
       const sig = signer.signature || { certId: 'Отсутствует', owner: signer.name, validFrom: '-', validTo: '-' };
@@ -2607,10 +2630,6 @@
         });
         alert('Документ успешно добавлен в архив!');
         document.getElementById('btnPublishEdo').style.display = 'none';
-        
-        // Очистка формы (по желанию)
-        // document.getElementById('edoTitle').value = '';
-        // document.getElementById('edoBody').value = '';
       } catch (e) { alert('Ошибка: ' + e.message); }
     };
 

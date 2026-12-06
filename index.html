@@ -733,6 +733,13 @@
           <h3>Настройки профиля</h3>
           <p style="margin-top:15px;">Ваша должность: <br><strong id="cabinetRole" style="color: var(--primary-blue); font-size: 16px;"></strong></p>
           
+          <!-- Редактирование ФИО -->
+          <div class="form-group" style="margin-top: 20px; border-top: 1px dashed var(--border-color); padding-top: 15px;">
+            <label>Изменить ФИО</label>
+            <input type="text" id="cabinetEditName" placeholder="Фамилия Имя Отчество">
+            <button class="auth-btn" onclick="saveCabinetName()" style="width: 100%; margin-top: 10px; background: var(--primary-blue);">Сохранить ФИО</button>
+          </div>
+
           <!-- Блок Электронной подписи -->
           <div style="margin-top: 20px; border-top: 1px dashed var(--border-color); padding-top: 15px;">
             <h4 style="margin-bottom: 10px; font-size: 15px;">Электронная подпись</h4>
@@ -802,7 +809,7 @@
       <p style="margin-bottom: 20px; color: var(--text-gray);">Управление гражданами и назначение на должности.</p>
       <div class="admin-table-wrapper">
         <table class="admin-table">
-          <thead><tr><th>Имя персонажа</th><th>Email</th><th>Статус</th><th>Должность</th><th>Подтверждение</th></tr></thead>
+          <thead><tr><th>ФИО (изменить)</th><th>Email</th><th>Статус</th><th>Должность</th><th>Подтверждение</th></tr></thead>
           <tbody id="adminTableBody"><tr><td colspan="5" style="text-align:center;">Загрузка данных...</td></tr></tbody>
         </table>
       </div>
@@ -847,7 +854,7 @@
 
     let currentUser = null;
     let globalNewsData = [];
-    let globalPublicDocs = {}; // Хранилище для документов
+    let globalPublicDocs = {};
     let allUsersData = {}; 
     
     let activePersonnelData = {};
@@ -993,6 +1000,33 @@
       }
     });
 
+    // --- РЕДАКТИРОВАНИЕ ФИО В КАБИНЕТЕ ---
+    window.saveCabinetName = async function() {
+      if (!currentUser) return;
+      const newName = document.getElementById('cabinetEditName').value.trim();
+      if (!newName) { alert('Введите ФИО!'); return; }
+      if (newName === currentUser.name) { alert('Вы не изменили ФИО.'); return; }
+
+      try {
+        let updates = { name: newName };
+        // Обновляем имя в ЭП, если она есть
+        if (currentUser.signature) {
+          updates['signature/owner'] = newName;
+        }
+        
+        await update(ref(db, 'users/' + currentUser.uid), updates);
+        
+        currentUser.name = newName;
+        if (currentUser.signature) currentUser.signature.owner = newName;
+        
+        updateAuthUI();
+        navigate('cabinet'); // Перерисовываем кабинет
+        alert('ФИО успешно изменено!');
+      } catch (e) {
+        alert('Ошибка при сохранении: ' + e.message);
+      }
+    };
+
     // --- ГЕНЕРАЦИЯ ЭП ---
     window.generateSignature = async function() {
       if (!currentUser) return;
@@ -1052,7 +1086,10 @@
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-              <td><strong>${user.name}</strong></td>
+              <td>
+                <input type="text" style="width: 100%; min-width: 150px; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; font-family: var(--font-main); font-size: 13px;" 
+                       value="${user.name}" onchange="changeUserName('${uid}', this)">
+              </td>
               <td>${user.email}</td>
               <td><span class="status-badge ${isApproved ? 'approved' : ''}" style="margin:0;">${user.status}</span></td>
               <td><select class="role-select ${currentRole}" onchange="changeUserRole('${uid}', this)">${optionsHtml}</select></td>
@@ -1066,6 +1103,31 @@
         }
       } catch (error) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Ошибка загрузки данных</td></tr>'; }
     }
+
+    // --- СМЕНА ФИО В АДМИНКЕ ---
+    window.changeUserName = async function(uid, inputElement) {
+      const newName = inputElement.value.trim();
+      if (!newName) { alert('ФИО не может быть пустым'); renderAdminPanel(); return; }
+      
+      try {
+        const snap = await get(ref(db, 'users/' + uid));
+        const userData = snap.val();
+        let updates = { name: newName };
+        
+        // Если у юзера есть ЭП, синхронизируем имя
+        if (userData && userData.signature) {
+          updates['signature/owner'] = newName;
+        }
+        
+        await update(ref(db, 'users/' + uid), updates);
+        // Визуально показываем, что сохранилось
+        inputElement.style.borderColor = 'var(--success)';
+        setTimeout(() => inputElement.style.borderColor = 'var(--border-color)', 2000);
+      } catch (e) {
+        alert('Ошибка при смене ФИО: ' + e.message);
+        renderAdminPanel();
+      }
+    };
 
     window.approveUser = async function(uid) {
       try { await update(ref(db, 'users/' + uid), { status: 'Подтвержден' }); renderAdminPanel(); } catch (error) { alert(error.message); }
@@ -1864,6 +1926,7 @@
       if (route === 'cabinet' && currentUser) {
         document.getElementById('cabinetName').textContent = currentUser.name;
         document.getElementById('cabinetEmail').textContent = currentUser.email;
+        document.getElementById('cabinetEditName').value = currentUser.name || '';
         const statusEl = document.getElementById('cabinetStatus');
         statusEl.textContent = 'Статус: ' + currentUser.status;
         statusEl.classList.toggle('approved', currentUser.status === 'Подтвержден');

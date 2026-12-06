@@ -2328,6 +2328,7 @@
       let validSigners = [];
       for (const uid in allUsersData) {
         const u = allUsersData[uid];
+        const userObj = { ...u, uid }; // Добавляем uid в объект, чтобы потом не было ошибки
         
         // Сначала фильтруем по ведомству
         let inDept = false;
@@ -2343,15 +2344,15 @@
         if (!isGod) {
             // Обычный пользователь может выбрать только себя
             if (uid === currentUser.uid) {
-                validSigners.push(u);
+                validSigners.push(userObj);
             }
             // Если это замминистра, он может выбрать еще и своего министра
             else if (currentUser.position === 'Заместитель министра' && u.position === 'Министр' && u.department === currentUser.department) {
-                validSigners.push(u);
+                validSigners.push(userObj);
             }
         } else {
             // God mode видит всех
-            validSigners.push(u);
+            validSigners.push(userObj);
         }
       }
 
@@ -2377,7 +2378,7 @@
       if (!signer) return;
 
       let types = [];
-      const pos = signer.position || '';
+      const pos = (signer.position || '').trim();
       
       if (pos === 'Губернатор') {
           types = ['postanovlenie', 'ukaz', 'rasporyazhenie', 'pismo'];

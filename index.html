@@ -829,11 +829,14 @@
       const fouoNav = document.getElementById('fouoNavItem');
 
       if (currentUser) {
-        btn.textContent = `Кабинет (${currentUser.name.split(' ')[0]})`;
+        btn.textContent = `Кабинет (${currentUser.name ? currentUser.name.split(' ')[0] : 'Гражданин'})`;
         btn.classList.add('logged-in');
+        
+        // Проверка на админа для отображения меню
         adminNav.style.display = currentUser.role === 'admin' ? 'block' : 'none';
         
-        if (currentUser.role !== 'user') {
+        // Показ ДСП всем, кроме граждан
+        if (currentUser.role && currentUser.role !== 'user') {
           fouoNav.style.display = 'block';
         } else {
           fouoNav.style.display = 'none';
@@ -894,12 +897,24 @@
         const snapshot = await get(ref(db, 'users/' + user.uid));
         if (snapshot.exists()) {
           currentUser = { uid: user.uid, ...snapshot.val() };
+        } else {
+          currentUser = null; // Если записи в БД нет, сбрасываем сессию
         }
       } else {
         currentUser = null;
       }
+      
+      // Принудительное обновление интерфейса
       updateAuthUI();
       
+      // Отображение кнопки в кабинете
+      const btnPersonnel = document.getElementById('btnGoToPersonnel');
+      if (currentUser && rolesAllowedPersonnel.includes(currentUser.role)) {
+        btnPersonnel.style.display = 'block';
+      } else {
+        btnPersonnel.style.display = 'none';
+      }
+
       const currentRoute = location.hash.replace('#', '') || 'home';
       if (currentRoute === 'fouo' || currentRoute === 'edo') {
          if (currentUser && currentUser.role !== 'user') {
@@ -1332,7 +1347,7 @@
         statusEl.textContent = 'Статус: ' + currentUser.status;
         statusEl.classList.toggle('approved', currentUser.status === 'Подтвержден');
         document.getElementById('cabinetRole').textContent = roleNames[currentUser.role || 'user'];
-        document.getElementById('cabinetAvatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        document.getElementById('cabinetAvatar').textContent = currentUser.name ? currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'Г';
       }
 
       if (route === 'admin') renderAdminPanel();

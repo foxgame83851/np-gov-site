@@ -52,7 +52,7 @@
     .main-nav li a { display: block; color: rgba(255, 255, 255, 0.9); padding: 16px 20px; font-size: 15px; font-weight: 600; transition: background 0.2s, color 0.2s; white-space: nowrap; cursor: pointer; }
     .main-nav li a:hover, .main-nav li a.active { background: var(--accent-blue); color: var(--white); }
     .main-nav li a.admin-link { color: #ffc107; font-weight: 700; }
-    .main-nav li a.fouo-link { color: #ff4d4d; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .main-nav li a.fouo-link { color: #ffffff; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
 
     /* КОНТЕНТ */
     .container { max-width: 1280px; margin: 0 auto; padding: 40px 30px 60px; min-height: 60vh; }
@@ -134,6 +134,7 @@
     .btn-approve:disabled { background: #ccc; cursor: not-allowed; }
     .role-select { padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); font-family: var(--font-main); font-size: 13px; font-weight: 600; background-color: #fff; cursor: pointer; outline: none; max-width: 250px;}
     .btn-del-row { background: none; border: none; color: var(--danger); font-size: 18px; cursor: pointer; padding: 0 5px; font-weight: bold; }
+    .btn-edit-row { background: none; border: none; color: var(--primary-blue); font-size: 16px; cursor: pointer; padding: 0 5px; }
 
     /* Новости */
     .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
@@ -202,8 +203,9 @@
       </div>
       <div class="header-right">
         <div class="header-contact">
-          <p><strong>Кремль, корпус 1</strong></p>
-          <p>Приёмная: +7 (831) 419-80-00</p>
+          <p><strong>603092, г. Южный, ул. Карла Маркса, д. 2</strong></p>
+          <p>Приёмная: +7 (888) 444-33-03</p>
+          <p>Факс: +7 (888) 444-33-04</p>
         </div>
         <button class="auth-btn" id="headerAuthBtn" onclick="handleHeaderAuthClick()">Вход / Регистрация</button>
       </div>
@@ -401,7 +403,16 @@
 
     <!-- ДОКУМЕНТЫ И КОНТАКТЫ -->
     <div class="page" id="page-docs"><h2 class="section-title">Документы</h2><div class="card"><h3>Раздел в разработке</h3></div></div>
-    <div class="page" id="page-contacts"><h2 class="section-title">Контакты</h2><div class="card"><h3>Приёмная</h3><p>Кремль, корпус 1</p></div></div>
+    <div class="page" id="page-contacts">
+      <h2 class="section-title">Контакты</h2>
+      <div class="card">
+        <h3>Приёмная</h3>
+        <p><strong>Адрес:</strong> 603092, г. Южный, ул. Карла Маркса, д. 2</p>
+        <p><strong>Телефон:</strong> +7 (888) 444-33-03</p>
+        <p><strong>Факс:</strong> +7 (888) 444-33-04</p>
+        <p><strong>Email:</strong> motion_priem@doc.nnov.ru</p>
+      </div>
+    </div>
 
     <!-- ДЛЯ СЛУЖЕБНОГО ПОЛЬЗОВАНИЯ (ДСП) -->
     <div class="page" id="page-fouo">
@@ -439,7 +450,7 @@
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Список сотрудников</h3>
-          <button class="auth-btn" id="btnAddEmployee" style="padding: 8px 16px; font-size: 13px; display: none;" onclick="toggleFouoForm('employeeForm')">+ Добавить сотрудника</button>
+          <button class="auth-btn" id="btnAddEmployee" style="padding: 8px 16px; font-size: 13px; display: none;" onclick="openAddEmployeeForm()">+ Добавить сотрудника</button>
         </div>
         
         <div class="fouo-form" id="employeeForm">
@@ -466,7 +477,7 @@
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Закрепленный автопарк</h3>
-          <button class="auth-btn" id="btnAddVehicle" style="padding: 8px 16px; font-size: 13px; display: none;" onclick="toggleFouoForm('vehicleForm')">+ Добавить авто</button>
+          <button class="auth-btn" id="btnAddVehicle" style="padding: 8px 16px; font-size: 13px; display: none;" onclick="openAddVehicleForm()">+ Добавить авто</button>
         </div>
         
         <div class="fouo-form" id="vehicleForm">
@@ -605,7 +616,13 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div class="footer-col"><h4>Правительство Нижегородской области (RP)</h4><p>Кремль, корпус 1</p></div>
+      <div class="footer-col">
+        <h4>Правительство Нижегородской области (RP)</h4>
+        <p>603092, г. Южный, ул. Карла Маркса, д. 2</p>
+        <p>Приёмная: +7 (888) 444-33-03</p>
+        <p>Факс: +7 (888) 444-33-04</p>
+        <p>Email: motion_priem@doc.nnov.ru</p>
+      </div>
       <div class="footer-col"><h4>Проект</h4><p><strong>MOTION PROJECT</strong></p></div>
       <div class="footer-disclaimer">Сайт создан исключительно для ролевого сообщества MOTION PROJECT.</div>
     </div>
@@ -639,6 +656,8 @@
     let fouoEventsData = {};
     let fouoEmployeesData = {};
     let fouoVehiclesData = {};
+    let editingEmployeeId = null;
+    let editingVehicleId = null;
 
     const roleNames = {
       'user': 'Гражданин',
@@ -665,7 +684,6 @@
         btn.classList.add('logged-in');
         adminNav.style.display = currentUser.role === 'admin' ? 'block' : 'none';
         
-        // Показываем ДСП всем, кроме граждан
         if (currentUser.role !== 'user') {
           fouoNav.style.display = 'block';
         } else {
@@ -801,6 +819,33 @@
 
     // 2. Сотрудники
     const fouoEmployeesRef = ref(db, 'fouo/employees');
+
+    window.openAddEmployeeForm = function() {
+      editingEmployeeId = null;
+      document.getElementById('empName').value = '';
+      document.getElementById('empPos').value = '';
+      document.getElementById('empDept').value = '';
+      document.getElementById('empNick').value = '';
+      document.getElementById('empRep').value = '0';
+      document.getElementById('empPhone').value = '';
+      document.getElementById('employeeForm').style.display = 'block';
+      document.getElementById('employeeForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.editFouoEmployee = function(id) {
+      const emp = fouoEmployeesData[id];
+      if (!emp) return;
+      document.getElementById('empName').value = emp.name;
+      document.getElementById('empPos').value = emp.pos;
+      document.getElementById('empDept').value = emp.dept;
+      document.getElementById('empNick').value = emp.nick;
+      document.getElementById('empRep').value = emp.rep;
+      document.getElementById('empPhone').value = emp.phone;
+      editingEmployeeId = id;
+      document.getElementById('employeeForm').style.display = 'block';
+      document.getElementById('employeeForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
     window.saveFouoEmployee = async function() {
       const name = document.getElementById('empName').value.trim();
       const pos = document.getElementById('empPos').value.trim();
@@ -811,13 +856,22 @@
       
       if (!name || !pos) { alert('Заполните ФИО и Должность'); return; }
       
+      const data = { name, pos, dept, nick, rep, phone };
+      
       try {
-        await set(push(fouoEmployeesRef), { name, pos, dept, nick, rep, phone });
+        if (editingEmployeeId) {
+          await update(ref(db, 'fouo/employees/' + editingEmployeeId), data);
+          editingEmployeeId = null;
+        } else {
+          await set(push(fouoEmployeesRef), data);
+        }
         document.getElementById('empName').value = '';
         document.getElementById('empPos').value = '';
+        document.getElementById('empDept').value = '';
         document.getElementById('empNick').value = '';
+        document.getElementById('empRep').value = '0';
         document.getElementById('empPhone').value = '';
-        toggleFouoForm('employeeForm');
+        document.getElementById('employeeForm').style.display = 'none';
       } catch (e) { alert('Ошибка: ' + e.message); }
     };
     
@@ -841,7 +895,10 @@
               <td>${emp.nick}</td>
               <td><span class="status-badge" style="margin:0; background: #ffeeba; color: #856404;">${emp.rep} / 3</span></td>
               <td>${emp.phone}</td>
-              <td><button class="btn-del-row" onclick="deleteFouoEmployee('${id}')">×</button></td>
+              <td>
+                <button class="btn-edit-row" onclick="editFouoEmployee('${id}')">✎</button>
+                <button class="btn-del-row" onclick="deleteFouoEmployee('${id}')">×</button>
+              </td>
             </tr>
           `;
         });
@@ -852,6 +909,31 @@
 
     // 3. Автопарк
     const fouoVehiclesRef = ref(db, 'fouo/vehicles');
+
+    window.openAddVehicleForm = function() {
+      editingVehicleId = null;
+      document.getElementById('vehDept').value = '';
+      document.getElementById('vehPos').value = '';
+      document.getElementById('vehModel').value = '';
+      document.getElementById('vehPlate').value = '';
+      document.getElementById('vehSiren').value = 'Да';
+      document.getElementById('vehicleForm').style.display = 'block';
+      document.getElementById('vehicleForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.editFouoVehicle = function(id) {
+      const veh = fouoVehiclesData[id];
+      if (!veh) return;
+      document.getElementById('vehDept').value = veh.dept;
+      document.getElementById('vehPos').value = veh.pos;
+      document.getElementById('vehModel').value = veh.model;
+      document.getElementById('vehPlate').value = veh.plate;
+      document.getElementById('vehSiren').value = veh.siren;
+      editingVehicleId = id;
+      document.getElementById('vehicleForm').style.display = 'block';
+      document.getElementById('vehicleForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
     window.saveFouoVehicle = async function() {
       const dept = document.getElementById('vehDept').value.trim();
       const pos = document.getElementById('vehPos').value.trim();
@@ -861,11 +943,21 @@
       
       if (!model || !plate) { alert('Заполните Марку и Номер'); return; }
       
+      const data = { dept, pos, model, plate, siren };
+      
       try {
-        await set(push(fouoVehiclesRef), { dept, pos, model, plate, siren });
+        if (editingVehicleId) {
+          await update(ref(db, 'fouo/vehicles/' + editingVehicleId), data);
+          editingVehicleId = null;
+        } else {
+          await set(push(fouoVehiclesRef), data);
+        }
+        document.getElementById('vehDept').value = '';
+        document.getElementById('vehPos').value = '';
         document.getElementById('vehModel').value = '';
         document.getElementById('vehPlate').value = '';
-        toggleFouoForm('vehicleForm');
+        document.getElementById('vehSiren').value = 'Да';
+        document.getElementById('vehicleForm').style.display = 'none';
       } catch (e) { alert('Ошибка: ' + e.message); }
     };
     
@@ -889,7 +981,10 @@
               <td><strong>${veh.model}</strong></td>
               <td><span style="font-family:monospace; font-weight:bold;">${veh.plate}</span></td>
               <td>${sirenHtml}</td>
-              <td><button class="btn-del-row" onclick="deleteFouoVehicle('${id}')">×</button></td>
+              <td>
+                <button class="btn-edit-row" onclick="editFouoVehicle('${id}')">✎</button>
+                <button class="btn-del-row" onclick="deleteFouoVehicle('${id}')">×</button>
+              </td>
             </tr>
           `;
         });
@@ -920,7 +1015,6 @@
       if (route === 'admin' && (!currentUser || currentUser.role !== 'admin')) { alert('Доступ запрещен.'); route = 'home'; }
       if ((route === 'personnel' || route === 'personnel-view') && (!currentUser || !rolesAllowedPersonnel.includes(currentUser.role))) { alert('Доступ к личным делам запрещен.'); route = 'home'; }
       
-      // Защита ДСП
       if (route === 'fouo' && (!currentUser || currentUser.role === 'user')) {
         alert('Доступ запрещен. Раздел только для госслужащих.');
         route = 'home';

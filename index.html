@@ -112,8 +112,17 @@
     .auth-container { max-width: 420px; margin: 40px auto; background: var(--white); padding: 40px; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 4px solid var(--primary-blue); }
     .form-group { margin-bottom: 20px; }
     .form-group label { display: block; font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
-    .form-group input[type="text"], .form-group input[type="date"], .form-group input[type="email"], .form-group input[type="password"], .form-group input[type="tel"], .form-group input[type="number"], .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 15px; font-family: var(--font-main); outline: none; transition: border 0.2s; }
-    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--primary-blue); }
+    
+    /* ИСПРАВЛЕН СТИЛЬ ПОЛЕЙ ВВОДА (убрана синяя обводка) */
+    .form-group input, .form-group textarea, .form-group select { 
+      width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 4px; 
+      font-size: 15px; font-family: var(--font-main); outline: none; 
+      box-shadow: none; transition: border 0.2s; background: var(--white);
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { 
+      border-color: var(--primary-blue); outline: none; box-shadow: none;
+    }
+    
     .auth-submit { width: 100%; padding: 14px; background: var(--primary-blue); color: #fff; border: none; border-radius: 4px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
     .auth-submit:hover { background: var(--accent-blue); }
 
@@ -190,26 +199,38 @@
     .doc-form-card { background: var(--white); padding: 25px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--primary-blue); height: fit-content; }
     .a4-wrapper { background: #ccc; padding: 20px; border-radius: 4px; display: flex; justify-content: center; overflow-x: auto; }
     .a4-page { width: 210mm; min-height: 297mm; background: white; padding: 20mm; box-shadow: 0 5px 15px rgba(0,0,0,0.3); font-family: 'Times New Roman', Times, serif; color: #000; font-size: 14pt; line-height: 1.4; position: relative; overflow: hidden; }
+    
     .doc-herb { text-align: center; margin-bottom: 15px; }
-    .doc-herb img { height: 80px; }
+    .doc-herb img { height: 100px; }
+    
     .doc-header-red { color: #8b0000; text-align: center; margin-bottom: 20px; }
     .doc-header-red h1 { font-size: 24pt; font-weight: bold; margin-bottom: 5px; font-family: 'Times New Roman', serif; }
     .doc-header-red h2 { font-size: 20pt; font-weight: normal; letter-spacing: 4px; text-transform: uppercase; }
+    
     .doc-header-letter { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
     .doc-header-letter .left { color: #000080; text-align: center; }
     .doc-header-letter .left h1 { font-size: 20pt; font-weight: bold; margin-bottom: 5px; }
     .doc-header-letter .left h2 { font-size: 18pt; font-weight: bold; }
     .doc-header-letter .left p { font-size: 10pt; color: #000080; margin-top: 10px; line-height: 1.2; }
     .doc-header-letter .right { text-align: right; font-size: 12pt; margin-top: 20px; }
+    
     .doc-meta { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 14pt; }
     .doc-meta-line { border-bottom: 1px solid #000; width: 180px; text-align: center; }
     .doc-title { text-align: center; font-weight: bold; margin-bottom: 20px; font-size: 12pt; }
     .doc-text { text-align: justify; text-indent: 30px; margin-bottom: 15px; }
-    .doc-footer { margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end; position: relative; }
-    .doc-signature { font-size: 14pt; display: flex; align-items: flex-end; gap: 20px; }
-    .doc-signature-img { font-family: 'Brush Script MT', cursive; font-size: 28pt; color: #000080; line-height: 0.5; transform: rotate(-5deg); }
-    .doc-stamp { position: absolute; right: 50px; bottom: -20px; width: 160px; height: 160px; border-radius: 50%; border: 3px solid #4a148c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #4a148c; transform: rotate(-15deg); opacity: 0.8; text-align: center; font-family: sans-serif; font-weight: bold; font-size: 8px; letter-spacing: 1px; box-shadow: inset 0 0 0 2px white, inset 0 0 0 4px #4a148c; pointer-events: none; }
-    .doc-stamp-inner { position: absolute; width: 100px; height: 100px; border: 1px solid #4a148c; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    
+    /* Электронная подпись (ЭП) */
+    .ep-block {
+      border: 2px solid #000; border-radius: 8px; padding: 15px; margin-top: 40px;
+      font-family: Arial, sans-serif; font-size: 10pt; background: #fff; color: #000;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .ep-header { display: flex; align-items: center; gap: 15px; }
+    .ep-icon { width: 40px; height: 40px; border: 1px solid #000; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
+    .ep-text-top { font-size: 9pt; line-height: 1.2; }
+    .ep-black-bar { background: #000; color: #fff; text-align: center; padding: 5px; font-weight: bold; font-size: 10pt; letter-spacing: 1px; margin: 5px 0; }
+    .ep-details { font-size: 9pt; line-height: 1.4; }
+    
     .doc-disclaimer { position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; }
     
     /* Подвал */
@@ -224,7 +245,8 @@
   <header class="site-header">
     <div class="header-top">
       <div class="brand" onclick="navigate('home')">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Coat_of_arms_of_Nizhny_Novgorod_Oblast.svg/200px-Coat_of_arms_of_Nizhny_Novgorod_Oblast.svg.png" alt="Герб" class="coat-of-arms">
+        <!-- ЛОГОТИП САЙТА (Темно-синий олень) -->
+        <img src="logo.png" alt="Герб" class="coat-of-arms">
         <div class="brand-text">
           <h1>Правительство<br>Нижегородской области</h1>
           <p>MOTION PROJECT · RP</p>
@@ -582,10 +604,6 @@
             <label>Текст документа</label>
             <textarea id="edoBody" rows="8" placeholder="В соответствии с..."></textarea>
           </div>
-          <div class="form-group">
-            <label>Кто подписывает (Должность и ФИО)</label>
-            <input type="text" id="edoSigner" placeholder="Губернатор И.В. Шаповал">
-          </div>
           
           <button class="auth-submit" onclick="previewEdo()" style="margin-bottom: 10px;">Сформировать бланк</button>
           <button class="auth-submit" id="btnPublishEdo" onclick="publishEdo()" style="background: var(--success); display: none;">Опубликовать на сайт</button>
@@ -648,6 +666,16 @@
         <div class="card" style="border-top-color: var(--primary-blue);">
           <h3>Настройки профиля</h3>
           <p style="margin-top:15px;">Ваша должность: <br><strong id="cabinetRole" style="color: var(--primary-blue); font-size: 16px;"></strong></p>
+          
+          <!-- Блок Электронной подписи -->
+          <div style="margin-top: 20px; border-top: 1px dashed var(--border-color); padding-top: 15px;">
+            <h4 style="margin-bottom: 10px; font-size: 15px;">Электронная подпись</h4>
+            <div id="cabinetSignatureInfo" style="font-size: 13px; color: var(--text-gray); margin-bottom: 10px;">
+              У вас еще нет ЭП.
+            </div>
+            <button class="auth-btn" id="btnGenerateSignature" onclick="generateSignature()" style="width: 100%; background: var(--primary-blue); padding: 8px;">Создать ЭП</button>
+          </div>
+
           <button class="auth-submit" id="btnGoToPersonnel" onclick="navigate('personnel')" style="display: none; margin-top: 15px; background: var(--success);">📂 Управление личными делами</button>
           <button class="auth-btn" onclick="logout()" style="width: 100%; background: var(--danger); margin-top: 15px;">Выйти из аккаунта</button>
         </div>
@@ -798,6 +826,21 @@
         } else {
           fouoNav.style.display = 'none';
         }
+
+        // Отображение подписи в кабинете
+        const sigInfo = document.getElementById('cabinetSignatureInfo');
+        const btnSig = document.getElementById('btnGenerateSignature');
+        if (currentUser.signature) {
+          sigInfo.innerHTML = `<strong>Сертификат:</strong> ${currentUser.signature.certId}<br>
+                               <strong>Владелец:</strong> ${currentUser.signature.owner}<br>
+                               <strong>Действителен до:</strong> ${currentUser.signature.validTo}`;
+          btnSig.textContent = 'Обновить ЭП';
+          btnSig.style.background = '#6c757d';
+        } else {
+          sigInfo.innerHTML = 'У вас еще нет ЭП.';
+          btnSig.textContent = 'Создать ЭП';
+          btnSig.style.background = 'var(--primary-blue)';
+        }
       } else {
         btn.textContent = 'Вход / Регистрация';
         btn.classList.remove('logged-in');
@@ -882,6 +925,38 @@
         navigate(currentRoute);
       }
     });
+
+    // --- ГЕНЕРАЦИЯ ЭП ---
+    window.generateSignature = async function() {
+      if (!currentUser) return;
+      if (!confirm('Сгенерировать новую электронную подпись? Старая будет недействительна.')) return;
+
+      // Генерируем случайный ID сертификата
+      const certId = Array.from({length: 16}, () => Math.floor(Math.random()*16).toString(16)).join('').toUpperCase();
+      
+      const today = new Date();
+      const nextYear = new Date();
+      nextYear.setFullYear(today.getFullYear() + 1);
+
+      const validFrom = today.toLocaleDateString('ru-RU');
+      const validTo = nextYear.toLocaleDateString('ru-RU');
+
+      const sigData = {
+        certId: `MOTION0${certId}PROJECT`,
+        owner: currentUser.name,
+        validFrom: validFrom,
+        validTo: validTo
+      };
+
+      try {
+        await update(ref(db, 'users/' + currentUser.uid), { signature: sigData });
+        currentUser.signature = sigData;
+        updateAuthUI();
+        alert('Электронная подпись успешно создана!');
+      } catch (e) {
+        alert('Ошибка при создании ЭП: ' + e.message);
+      }
+    };
 
     // --- АДМИН ПАНЕЛЬ ---
     window.renderAdminPanel = async function() {
@@ -1234,7 +1309,6 @@
       form.style.display = form.style.display === 'block' ? 'none' : 'block';
     };
 
-    // 1. Календарь
     const fouoEventsRef = ref(db, 'fouo/events');
     window.saveFouoEvent = async function() {
       const date = document.getElementById('eventDate').value;
@@ -1281,7 +1355,6 @@
       }
     });
 
-    // 2. Сотрудники (ДСП)
     const fouoEmployeesRef = ref(db, 'fouo/employees');
 
     window.openAddEmployeeForm = function() {
@@ -1371,7 +1444,6 @@
       }
     });
 
-    // 3. Автопарк (ДСП)
     const fouoVehiclesRef = ref(db, 'fouo/vehicles');
 
     window.openAddVehicleForm = function() {
@@ -1475,13 +1547,22 @@
       const number = document.getElementById('edoNumber').value || '___';
       const title = document.getElementById('edoTitle').value;
       const body = document.getElementById('edoBody').value;
-      const signer = document.getElementById('edoSigner').value;
       const recipient = document.getElementById('edoRecipient').value;
       
-      if (!title || !body || !signer) { alert('Заполните заголовок, текст и подписанта!'); return; }
+      if (!title || !body) { alert('Заполните заголовок и текст!'); return; }
+      
+      // Проверка наличия ЭП
+      if (!currentUser.signature) {
+        if (!confirm('У вас нет электронной подписи! Документ будет без ЭП. Создать ЭП сейчас?')) {
+          return; 
+        } else {
+          navigate('cabinet');
+          return;
+        }
+      }
 
       let html = '';
-      const herbUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Coat_of_arms_of_Nizhny_Novgorod_Oblast.svg/200px-Coat_of_arms_of_Nizhny_Novgorod_Oblast.svg.png";
+      const herbUrl = "coat.png"; // Путь к цветному гербу
 
       if (type === 'ukaz') {
         html += `
@@ -1493,7 +1574,7 @@
         `;
       } else if (type === 'pismo') {
         html += `
-          <div style="text-align: center; margin-bottom: 20px;"><img src="${herbUrl}" style="height: 60px;"></div>
+          <div style="text-align: center; margin-bottom: 20px;"><img src="${herbUrl}" style="height: 70px;"></div>
           <div class="doc-header-letter">
             <div class="left">
               <h1>Губернатор</h1>
@@ -1527,16 +1608,22 @@
       const formattedBody = body.split('\n').map(p => `<div class="doc-text">${p}</div>`).join('');
       html += formattedBody;
 
+      // Блок Электронной подписи
+      const sig = currentUser.signature;
       html += `
-        <div class="doc-footer">
-          <div class="doc-signature">
-            ${signer.split(' ')[0] === 'Губернатор' ? 'Губернатор' : ''} 
-            <div class="doc-signature-img">Шаповал</div>
-            <div>${signer.split(' ').slice(1).join(' ')}</div>
+        <div class="ep-block">
+          <div class="ep-header">
+            <div class="ep-icon">🦌</div>
+            <div class="ep-text-top">
+              Подлинник электронного документа, подписанного ЭП,<br>
+              хранится в системе электронного документооборота
+            </div>
           </div>
-          <div class="doc-stamp">
-            <div>ПРАВИТЕЛЬСТВО<br>НИЖЕГОРОДСКОЙ<br>ОБЛАСТИ</div>
-            <div class="doc-stamp-inner">🦌</div>
+          <div class="ep-black-bar">СВЕДЕНИЯ О СЕРТИФИКАТЕ ЭП</div>
+          <div class="ep-details">
+            <strong>Сертификат:</strong> ${sig.certId}<br>
+            <strong>Кому выдан:</strong> ${sig.owner}<br>
+            <strong>Действителен:</strong> с ${sig.validFrom} до ${sig.validTo}
           </div>
         </div>
         <div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>
@@ -1651,8 +1738,6 @@
 
       if (route === 'admin') renderAdminPanel();
       if (route === 'fouo') renderFouoPermissions();
-      
-      // Восстановленная логика для кадрового учета
       if (route === 'personnel') { loadUsersForSelect(); renderPersonnelLists(); }
 
       if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);

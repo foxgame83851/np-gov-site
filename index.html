@@ -20,6 +20,7 @@
       --border-color: #d4dce5;
       --success: #28a745; 
       --danger: #dc3545;
+      --gold: #b8860b;
       --font-main: "PT Sans", Arial, sans-serif;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -559,13 +560,14 @@
                 <th>ФИО</th>
                 <th>Занимаемая должность</th>
                 <th>NickName</th>
+                <th>Телефон</th>
                 <th>ООС выговоры</th>
                 <th>VK</th>
                 <th>Дата вступления</th>
               </tr>
             </thead>
             <tbody id="fouoSyncEmployeesBody">
-              <tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr>
+              <tr><td colspan="7" style="text-align:center;">Загрузка...</td></tr>
             </tbody>
           </table>
         </div>
@@ -717,7 +719,7 @@
             <label>Nick_Name</label>
             <input type="text" id="cabinetEditNickname" placeholder="nickname">
             <label style="margin-top: 10px;">Номер телефона</label>
-            <input type="text" id="cabinetEditPhone" placeholder="+7 (999) 123-45-67">
+            <input type="text" id="cabinetEditPhone" placeholder="1234 (2-4 цифры)">
             <label style="margin-top: 10px;">Ссылка на VK</label>
             <input type="text" id="cabinetEditVk" placeholder="username или https://vk.com/username">
             <button class="auth-btn" onclick="saveCabinetContacts()" style="width: 100%; margin-top: 10px; background: var(--primary-blue);">Сохранить контакты</button>
@@ -733,6 +735,13 @@
 
           <button class="auth-submit" id="btnGoToPersonnel" onclick="navigate('personnel')" style="display: none; margin-top: 15px; background: var(--success);">📂 Управление личными делами</button>
           <button class="auth-btn" onclick="logout()" style="width: 100%; background: var(--danger); margin-top: 15px;">Выйти из аккаунта</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-top-color: var(--gold); margin-top: 20px;">
+        <h3>Ведомственные награды и поощрения</h3>
+        <div id="cabinetAwardsContent">
+          <p style="color: var(--text-gray);">Загрузка...</p>
         </div>
       </div>
     </div>
@@ -840,7 +849,6 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
 
-    // --- СПИСКИ ПОДРАЗДЕЛЕНИЙ И ДОЛЖНОСТЕЙ ---
     const DEPARTMENTS = [
       "Аппарат Правительства",
       "Министерство внутренней региональной и муниципальной политики",
@@ -931,7 +939,7 @@
         'Председатель',
         'Заместитель председателя'
       ];
-      if (allowedPositions.includes(user.position)) return true;
+      if (allowedPositions.includes((user.position || '').trim())) return true;
       if (user.department === 'Министерство культуры и информационной политики') return true;
       return false;
     }
@@ -940,6 +948,23 @@
       const creator = document.getElementById('newsCreator');
       if (!creator) return;
       creator.style.display = (currentUser && canPublishNews(currentUser)) ? 'block' : 'none';
+    }
+
+    // Кто МОЖЕТ СТАВИТЬ выговоры: admin, governor (role), deputy_governor (role), + любые с должностью из TOP_POSITIONS
+    function canGiveReprimands(user) {
+      if (!user) return false;
+      const role = user.role || '';
+      if (role === 'admin' || role === 'governor' || role === 'deputy_governor') return true;
+      const pos = (user.position || '').trim();
+      if (TOP_POSITIONS.includes(pos)) return true;
+      return false;
+    }
+
+    // Кому МОЖНО ставить: любой пользователь в таблице (кроме самого себя)
+    function canReceiveReprimand(targetUser) {
+      if (!currentUser || !targetUser) return false;
+      if (currentUser.uid === targetUser.uid) return false;
+      return true;
     }
 
     function calculateRole(dept, pos) {
@@ -1146,6 +1171,25 @@
       }
     };
 
+    // ---------- НАГРАДЫ В КАБИНЕТЕ ----------
+    function renderCabinetAwards() {
+      const el = document.getElementById('cabinetAwardsContent');
+      if (!el) return;
+      if (!currentUser) {
+        el.innerHTML = '';
+        return;
+      }
+      const persFile = activePersonnelData[currentUser.uid];
+      if (persFile && persFile.awards && persFile.awards.trim()) {
+        const awards = persFile.awards.split(/\r?\n/).map(a => a.trim()).filter(a => a);
+        if (awards.length > 0) {
+          el.innerHTML = `<ul class="awards-list">${awards.map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul>`;
+          return;
+        }
+      }
+      el.innerHTML = '<p style="color: var(--text-gray);">Наград и поощрений пока нет.</p>';
+    }
+
     // ---------- АДМИН ПАНЕЛЬ ----------
     window.renderAdminPanel = function() {
       const tbody = document.getElementById('adminTableBody');
@@ -1255,11 +1299,10 @@
         .map(([uid, u]) => ({ ...u, uid }));
 
       if (validUsers.length === 0) {
-        container.innerHTML = '<tr><td colspan="6" style="text-align:center;">Нет сотрудников</td></tr>';
+        container.innerHTML = '<tr><td colspan="7" style="text-align:center;">Нет сотрудников</td></tr>';
         return;
       }
 
-      // Группируем только по существующим подразделениям
       const grouped = {};
       DEPARTMENTS.forEach(d => grouped[d] = []);
       validUsers.forEach(u => {
@@ -1274,12 +1317,14 @@
         "Главный специалист", "Ведущий специалист", "Специалист", "Стажёр"
       ];
 
+      const giverCanGive = canGiveReprimands(currentUser);
+
       for (const dept in grouped) {
         if (grouped[dept].length === 0) continue;
 
         const headerTr = document.createElement('tr');
         headerTr.className = 'fouo-dept-header';
-        headerTr.innerHTML = `<td colspan="6">${dept}</td>`;
+        headerTr.innerHTML = `<td colspan="7">${dept}</td>`;
         container.appendChild(headerTr);
 
         grouped[dept].sort((a, b) => {
@@ -1302,8 +1347,8 @@
           const rep = u.reprimands || 0;
           const repClass = rep > 0 ? 'style="color: red; font-weight: bold;"' : '';
           const nick = u.nickname || '-';
+          const phone = u.phone || '-';
 
-          // Иконка VK
           const vkRaw = u.vk || '';
           const vkUrl = getVkUrl(vkRaw);
           let vkCell = '-';
@@ -1325,10 +1370,8 @@
             joinDate = new Date(u.createdAt).toLocaleDateString('ru-RU');
           }
 
-          const canManageRep = currentUser
-            && rolesFouoAdmin.includes(currentUser.role)
-            && currentUser.uid !== u.uid
-            && TOP_POSITIONS.includes(p);
+          // Кнопки выговоров: может ли текущий юзер давать выговоры + не себе
+          const canManageRep = giverCanGive && canReceiveReprimand(u);
 
           let repCell = `<span ${repClass}>${rep} / 3</span>`;
           if (canManageRep) {
@@ -1343,6 +1386,7 @@
             <td style="text-align: center;"><strong>${u.name}</strong></td>
             <td style="text-align: center;"><span class="pos-pill ${pillClass}">${p || 'Не назначена'}</span></td>
             <td style="text-align: center;">${nick}</td>
+            <td style="text-align: center;">${phone}</td>
             <td style="text-align: center;">${repCell}</td>
             <td style="text-align: center;">${vkCell}</td>
             <td style="text-align: center;">${joinDate}</td>
@@ -1353,11 +1397,14 @@
     }
 
     window.addReprimand = async function(uid) {
-      if (!currentUser || !rolesFouoAdmin.includes(currentUser.role)) return;
+      if (!canGiveReprimands(currentUser)) {
+        alert('У вас нет прав на выдачу выговоров.');
+        return;
+      }
       const user = allUsersData[uid];
       if (!user) return;
-      if (!TOP_POSITIONS.includes(user.position)) {
-        alert('Выговоры можно добавлять только Губернатору, Первому заместителю и Заместителю губернатора.');
+      if (currentUser.uid === uid) {
+        alert('Нельзя выдать выговор самому себе.');
         return;
       }
       const newRep = (user.reprimands || 0) + 1;
@@ -1368,9 +1415,13 @@
     };
 
     window.resetReprimands = async function(uid) {
-      if (!currentUser || !rolesFouoAdmin.includes(currentUser.role)) return;
+      if (!canGiveReprimands(currentUser)) {
+        alert('У вас нет прав на сброс выговоров.');
+        return;
+      }
       const user = allUsersData[uid];
-      if (!user || !TOP_POSITIONS.includes(user.position)) return;
+      if (!user) return;
+      if (currentUser.uid === uid) return;
       if (!confirm(`Сбросить все выговоры сотруднику ${user.name}?`)) return;
       try { await update(ref(db, 'users/' + uid), { reprimands: 0 }); }
       catch (e) { alert('Ошибка: ' + e.message); }
@@ -1732,6 +1783,9 @@
     onValue(activePersonnelRef, (snapshot) => {
       activePersonnelData = snapshot.exists() ? snapshot.val() : {};
       renderPersonnelLists();
+      renderCabinetAwards();
+      // Перерисовываем ДСП при изменении личных дел (важно для даты приёма)
+      if (document.getElementById('fouoSyncEmployeesBody')) renderFouoSyncEmployees();
     });
     onValue(archivePersonnelRef, (snapshot) => {
       archivePersonnelData = snapshot.exists() ? snapshot.val() : {};
@@ -2140,6 +2194,8 @@
         statusEl.classList.toggle('approved', currentUser.status === 'Подтвержден');
         
         document.getElementById('cabinetAvatar').textContent = currentUser.name ? currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'Г';
+
+        renderCabinetAwards();
       }
 
       if (route === 'admin') renderAdminPanel();

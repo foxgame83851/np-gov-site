@@ -3128,11 +3128,10 @@
         link.href = canvas.toDataURL('image/jpeg', 0.9);
         link.click();
       });
-          // ==========================================
+    // ==========================================
     // СИСТЕМА ГОСЗАКУПОК (ТЕНДЕРЫ)
     // ==========================================
     
-    // Проверка прав на создание
     function canCreateTender() {
         if (!currentUser) return false;
         if (currentUser.role === 'admin') return true;
@@ -3142,10 +3141,10 @@
 
     window.toggleTenderForm = function() {
         const form = document.getElementById('tenderFormContainer');
+        if(!form) return;
         form.style.display = form.style.display === 'none' ? 'block' : 'none';
     };
 
-    // Сохранение
     window.saveTender = async function() {
         const number = document.getElementById('tenNumber').value.trim();
         const law = document.getElementById('tenLaw').value.trim();
@@ -3168,7 +3167,6 @@
             });
             alert('Закупка успешно создана!');
             toggleTenderForm();
-            // Очистка формы
             document.getElementById('tenNumber').value = '';
             document.getElementById('tenObject').value = '';
         } catch (e) {
@@ -3176,13 +3174,11 @@
         }
     };
 
-    // Отрисовка списка
     onValue(ref(db, 'tenders'), (snapshot) => {
         const container = document.getElementById('tendersContainer');
         if (!container) return;
         container.innerHTML = '';
 
-        // Показ кнопки создания
         const btnCreate = document.getElementById('btnCreateTender');
         if (btnCreate) btnCreate.style.display = canCreateTender() ? 'block' : 'none';
 
@@ -3234,7 +3230,6 @@
         }
     });
 
-    // Просмотр детальной информации
     window.viewTender = async function(id) {
         const snapshot = await get(ref(db, 'tenders/' + id));
         if (!snapshot.exists()) return;
@@ -3295,30 +3290,23 @@
             <div style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 20px; display: flex; gap: 15px;">
                 <button class="auth-btn" onclick="downloadTenderJpg('${ten.number}')" style="background: var(--accent-blue);">Скачать в JPG</button>
             </div>
-        `;
+        `; // <--- ВОТ ЗДЕСЬ ДОЛЖЕН БЫТЬ ОБРАТНЫЙ АПОСТРОФ И ТОЧКА С ЗАПЯТОЙ!
 
         navigate('tender-view');
     };
-          // Скачивание закупки в JPG
+
     window.downloadTenderJpg = function(tenderNumber) {
         const element = document.getElementById('tenderCaptureArea');
         if (!element) return;
         
-        // Временно делаем фон белым и убираем тени для идеального скриншота
         const originalBoxShadow = element.style.boxShadow;
         element.style.boxShadow = 'none';
         
-        html2canvas(element, { 
-            scale: 2, 
-            useCORS: true, 
-            backgroundColor: '#ffffff' 
-        }).then(canvas => {
+        html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
             const link = document.createElement('a');
             link.download = `Закупка_${tenderNumber}.jpg`;
             link.href = canvas.toDataURL('image/jpeg', 0.95);
             link.click();
-            
-            // Возвращаем тень обратно
             element.style.boxShadow = originalBoxShadow;
         }).catch(err => {
             alert('Ошибка при создании картинки: ' + err.message);

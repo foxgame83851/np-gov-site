@@ -3412,13 +3412,13 @@
             .then(module => {
             module.renderLegislature(currentUser);
             })
-            .catch(err => {
-                console.error('Ошибка загрузки модуля Заксобрания:', err);
-                const container = document.getElementById('page-legislature');
-                if (container) {
-                    container.innerHTML = '<h2 class="section-title">Законодательное Собрание</h2><p style="color: red;">Раздел находится в разработке (модуль legislature.js не найден или содержит ошибку).</p>';
-                }
-            });
+           .catch(err => {
+          console.error('Ошибка загрузки модуля Заксобрания:', err);
+          const container = document.getElementById('page-legislature');
+          if (container) {
+              container.innerHTML = '<h2 class="section-title">Законодательное Собрание</h2><p style="color: red;">Раздел находится в разработке (модуль legislature.js не найден)</p>';
+          }
+      });
       }
 
       // И только в самом конце меняем URL и скроллим наверх

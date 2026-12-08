@@ -408,8 +408,9 @@ window.switchDocTypeUI = function(type) {
 
 // Генерация бланка
 window.previewLegisDoc = function() {
+  // ИСПРАВЛЕННЫЙ БЛОК ЭП (ширина 450px)
   const epBlock = currentUser.signature ? `
-    <div class="ep-block" style="border: 2px solid #000; border-radius: 6px; padding: 8px; font-family: Arial, sans-serif; font-size: 7pt; background: #fff; color: #000; display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: 30px;">
+    <div class="ep-block" style="border: 2px solid #000; border-radius: 6px; padding: 8px; font-family: Arial, sans-serif; font-size: 7pt; background: #fff; color: #000; display: flex; flex-direction: column; gap: 4px; width: 450px; margin-top: 30px;">
       <div class="ep-header" style="display:flex; align-items:center; gap:10px;">
         <div class="ep-icon" style="width:40px; height:40px; display:flex; align-items:center; justify-content:center;"><img src="logo.png" style="max-height:100%; max-width:100%; filter: grayscale(100%) contrast(200%);"></div>
         <div class="ep-text-top" style="font-size: 7pt; line-height: 1.1;">Подлинник электронного документа, подписанного ЭП,<br>хранится в системе электронного документооборота</div>
@@ -463,23 +464,17 @@ window.previewLegisDoc = function() {
       </div>
       <div style="font-size: 14pt; line-height: 1.5; margin-bottom: 30px;">${bodyHtml}</div>
       
-      <!-- ИСПРАВЛЕННЫЙ БЛОК ПОДПИСИ -->
-      <table style="border: none; border-collapse: collapse; margin-top: 40px; margin-left: 0;">
-        <tr>
-          <td style="vertical-align: bottom; padding-right: 60px;">
-            <div style="font-size: 12pt; line-height: 1.3; color: #000;">
-              С уважением,<br>
-              ${sigTitle} Законодательного Собрания<br>
-              Нижегородской области
-            </div>
-          </td>
-          <td style="vertical-align: bottom;">
-            <div style="font-size: 12pt; font-weight: bold; color: #000;">
-              ${nameHtml}
-            </div>
-          </td>
-        </tr>
-      </table>
+      <!-- ИСПРАВЛЕННЫЙ БЛОК ПОДПИСИ (FLEX) -->
+      <div style="margin-top: 40px; display: flex; justify-content: flex-start; align-items: flex-end; gap: 40px;">
+        <div style="font-size: 12pt; line-height: 1.3; color: #000;">
+          С уважением,<br>
+          ${sigTitle} Законодательного Собрания<br>
+          Нижегородской области
+        </div>
+        <div style="font-size: 12pt; font-weight: bold; color: #000; padding-bottom: 3px;">
+          ${nameHtml}
+        </div>
+      </div>
       
       ${epBlock}
       <div style="position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; font-family: Arial, sans-serif;">Отношения к реальной жизни не имеет.</div>

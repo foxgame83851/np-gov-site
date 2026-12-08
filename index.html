@@ -304,6 +304,41 @@
     .footer-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
     .footer-col h4 { color: var(--white); font-size: 16px; margin-bottom: 15px; font-weight: 700; }
     .footer-disclaimer { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 20px; margin-top: 10px; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+        /* Стили для Госзакупок (Тендеров) */
+    .tender-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
+    .tender-card { 
+        background: var(--white); border: 1px solid var(--border-color); border-radius: 4px; 
+        display: grid; grid-template-columns: 2fr 1fr; overflow: hidden;
+    }
+    @media (max-width: 768px) { .tender-card { grid-template-columns: 1fr; } }
+    
+    .tender-card-left { padding: 25px; border-right: 1px solid var(--border-color); }
+    .tender-card-right { padding: 25px; background: #fafbfc; }
+    
+    .tender-law { font-size: 13px; color: var(--text-gray); margin-bottom: 10px; }
+    .tender-number { font-size: 20px; color: #0055a5; font-weight: 700; margin-bottom: 5px; display: inline-block; }
+    .tender-status { font-size: 14px; font-weight: 700; margin-left: 15px; }
+    .tender-obj-title { font-size: 13px; color: var(--text-gray); margin-top: 15px; margin-bottom: 5px; }
+    .tender-obj-text { font-size: 15px; color: var(--text-dark); margin-bottom: 15px; line-height: 1.4; }
+    .tender-customer { font-size: 15px; color: #0055a5; font-weight: 600; text-transform: uppercase; }
+    
+    .tender-price-label { font-size: 13px; color: var(--text-gray); margin-bottom: 5px; }
+    .tender-price { font-size: 24px; color: var(--text-dark); font-weight: 700; margin-bottom: 30px; }
+    .tender-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; margin-bottom: 20px; }
+    .tender-date-label { color: var(--text-gray); }
+    .tender-date-val { color: var(--text-dark); }
+    
+    .tender-action-btn { background: none; border: none; cursor: pointer; color: #0055a5; font-size: 14px; display: flex; align-items: center; gap: 5px; padding: 0; }
+    .tender-action-btn:hover { text-decoration: underline; }
+
+    /* Детальная страница тендера */
+    .tender-detail-container { background: var(--white); border-radius: 4px; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .tender-detail-header { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 25px; margin-bottom: 30px; }
+    .tender-detail-section { margin-bottom: 30px; }
+    .tender-detail-section h3 { font-size: 20px; font-weight: 400; color: var(--text-dark); margin-bottom: 20px; }
+    .tender-detail-row { margin-bottom: 15px; }
+    .tender-detail-label { font-size: 14px; color: var(--text-gray); margin-bottom: 4px; }
+    .tender-detail-value { font-size: 16px; color: var(--text-dark); line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -356,6 +391,7 @@
       <li><a data-route="legislature">Заксобрание</a></li>
       <li><a data-route="region">О регионе</a></li>
       <li><a data-route="news">Новости</a></li>
+      <li><a data-route="tenders">Госзакупки</a></li>
       <li><a data-route="docs">Документы</a></li>
       <li><a data-route="contacts">Контакты</a></li>
       <li id="fouoNavItem" style="display:none;"><a data-route="fouo" class="fouo-link">🔒 ДСП</a></li>
@@ -373,6 +409,57 @@
           <p id="homeGovPosition">Губернатор Нижегородской области, Председатель Правительства</p>
         </div>
       </section>
+      
+          <!-- СПИСОК ТЕНДЕРОВ (ГОСЗАКУПКИ) -->
+    <div class="page" id="page-tenders">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 class="section-title" style="margin: 0;">Госзакупки</h2>
+        <button class="auth-btn" id="btnCreateTender" onclick="toggleTenderForm()" style="display: none; background: var(--success);">+ Создать закупку</button>
+      </div>
+
+      <!-- Форма создания (скрыта по умолчанию) -->
+      <div class="card" id="tenderFormContainer" style="display: none; border-top-color: var(--primary-blue); margin-bottom: 30px;">
+        <h3>Создать новую закупку</h3>
+        <div class="fouo-grid">
+          <div class="form-group"><label>Номер закупки</label><input type="text" id="tenNumber" placeholder="№ 00000020"></div>
+          <div class="form-group"><label>Закон / Способ</label><input type="text" id="tenLaw" placeholder="44-ФЗ Электронный аукцион"></div>
+          <div class="form-group"><label>Статус</label>
+            <select id="tenStatus">
+              <option value="Подача заявок">Подача заявок</option>
+              <option value="Работа комиссии">Работа комиссии</option>
+              <option value="Завершена">Завершена</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Начальная цена (руб)</label><input type="number" id="tenPrice" placeholder="850154.81"></div>
+        </div>
+        <div class="form-group"><label>Объект закупки (кратко)</label><input type="text" id="tenObject" placeholder="Плановое техническое обслуживание автомобилей..."></div>
+        <div class="form-group"><label>Заказчик</label><input type="text" id="tenCustomer" value="ПРАВИТЕЛЬСТВО НИЖЕГОРОДСКОЙ ОБЛАСТИ"></div>
+        
+        <div class="fouo-grid" style="margin-top: 15px;">
+          <div class="form-group"><label>Дата размещения</label><input type="date" id="tenPubDate"></div>
+          <div class="form-group"><label>Окончание подачи заявок</label><input type="date" id="tenEndDate"></div>
+        </div>
+        
+        <h4 style="margin: 20px 0 10px; color: var(--primary-blue);">Детали (для страницы закупки)</h4>
+        <div class="form-group"><label>Требования к участникам</label><textarea id="tenReq" rows="3"></textarea></div>
+        <div class="form-group"><label>Ответственное лицо</label><input type="text" id="tenContact" placeholder="Филионова А. Р."></div>
+        
+        <button class="auth-submit" onclick="saveTender()" style="background: var(--success); margin-top: 15px;">Опубликовать закупку</button>
+      </div>
+
+      <!-- Список карточек -->
+      <div class="tender-grid" id="tendersContainer">
+        <p style="color: var(--text-gray);">Загрузка закупок...</p>
+      </div>
+    </div>
+
+    <!-- ДЕТАЛЬНЫЙ ПРОСМОТР ТЕНДЕРА -->
+    <div class="page" id="page-tender-view">
+      <button class="back-btn" onclick="navigate('tenders')">← Назад к закупкам</button>
+      <div class="tender-detail-container" id="tenderDetailContent">
+        <!-- Сюда рендерится контент -->
+      </div>
+    </div>
       
       <h2 class="section-title">Приоритеты Правительства</h2>
       <div class="grid-3">
@@ -3041,6 +3128,202 @@
         link.href = canvas.toDataURL('image/jpeg', 0.9);
         link.click();
       });
+          // ==========================================
+    // СИСТЕМА ГОСЗАКУПОК (ТЕНДЕРЫ)
+    // ==========================================
+    
+    // Проверка прав на создание
+    function canCreateTender() {
+        if (!currentUser) return false;
+        if (currentUser.role === 'admin') return true;
+        const allowedPositions = ['Губернатор', 'Первый заместитель губернатора', 'Заместитель губернатора'];
+        return allowedPositions.includes(currentUser.position);
+    }
+
+    window.toggleTenderForm = function() {
+        const form = document.getElementById('tenderFormContainer');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    };
+
+    // Сохранение
+    window.saveTender = async function() {
+        const number = document.getElementById('tenNumber').value.trim();
+        const law = document.getElementById('tenLaw').value.trim();
+        const status = document.getElementById('tenStatus').value;
+        const price = document.getElementById('tenPrice').value;
+        const obj = document.getElementById('tenObject').value.trim();
+        const customer = document.getElementById('tenCustomer').value.trim();
+        const pubDate = document.getElementById('tenPubDate').value;
+        const endDate = document.getElementById('tenEndDate').value;
+        const req = document.getElementById('tenReq').value.trim();
+        const contact = document.getElementById('tenContact').value.trim();
+
+        if (!number || !law || !price || !obj) { alert('Заполните обязательные поля!'); return; }
+
+        try {
+            await set(push(ref(db, 'tenders')), {
+                number, law, status, price: parseFloat(price), object: obj, customer,
+                pubDate, endDate, requirements: req, contact,
+                createdAt: Date.now()
+            });
+            alert('Закупка успешно создана!');
+            toggleTenderForm();
+            // Очистка формы
+            document.getElementById('tenNumber').value = '';
+            document.getElementById('tenObject').value = '';
+        } catch (e) {
+            alert('Ошибка: ' + e.message);
+        }
+    };
+
+    // Отрисовка списка
+    onValue(ref(db, 'tenders'), (snapshot) => {
+        const container = document.getElementById('tendersContainer');
+        if (!container) return;
+        container.innerHTML = '';
+
+        // Показ кнопки создания
+        const btnCreate = document.getElementById('btnCreateTender');
+        if (btnCreate) btnCreate.style.display = canCreateTender() ? 'block' : 'none';
+
+        if (snapshot.exists()) {
+            const tenders = Object.entries(snapshot.val()).sort((a, b) => b[1].createdAt - a[1].createdAt);
+            
+            tenders.forEach(([id, ten]) => {
+                const pubD = ten.pubDate ? new Date(ten.pubDate).toLocaleDateString('ru-RU') : '—';
+                const endD = ten.endDate ? new Date(ten.endDate).toLocaleDateString('ru-RU') : '—';
+                const formattedPrice = ten.price.toLocaleString('ru-RU', { minimumFractionDigits: 2 });
+
+                container.innerHTML += `
+                    <div class="tender-card">
+                        <div class="tender-card-left">
+                            <div class="tender-law">${ten.law}</div>
+                            <div>
+                                <span class="tender-number">${ten.number}</span>
+                                <span class="tender-status" style="color: ${ten.status === 'Завершена' ? 'var(--danger)' : 'var(--success)'};">${ten.status}</span>
+                            </div>
+                            <div class="tender-obj-title">Объект закупки</div>
+                            <div class="tender-obj-text">${ten.object}</div>
+                            <div class="tender-obj-title">Заказчик</div>
+                            <div class="tender-customer">${ten.customer}</div>
+                        </div>
+                        <div class="tender-card-right">
+                            <div class="tender-price-label">Начальная цена</div>
+                            <div class="tender-price">${formattedPrice} ₽</div>
+                            
+                            <div class="tender-dates">
+                                <div><div class="tender-date-label">Размещено</div><div class="tender-date-val">${pubD}</div></div>
+                                <div><div class="tender-date-label">Обновлено</div><div class="tender-date-val">${pubD}</div></div>
+                            </div>
+                            <div>
+                                <div class="tender-date-label">Окончание подачи заявок</div>
+                                <div class="tender-date-val">${endD}</div>
+                            </div>
+                            <div style="margin-top: 20px;">
+                                <button class="tender-action-btn" onclick="viewTender('${id}')">
+                                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a10.01 10.01 0 0 1 6.827-4.5C11.923 4.6 14.39 7.3 14.827 8c-.437.7-2.904 3.4-6.827 4.5A10.01 10.01 0 0 1 1.173 8z"/><path d="M8 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+                                    Подробнее
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            container.innerHTML = '<p style="color: var(--text-gray);">Активных закупок нет.</p>';
+        }
+    });
+
+    // Просмотр детальной информации
+    window.viewTender = async function(id) {
+        const snapshot = await get(ref(db, 'tenders/' + id));
+        if (!snapshot.exists()) return;
+        const ten = snapshot.val();
+
+        const pubD = ten.pubDate ? new Date(ten.pubDate).toLocaleDateString('ru-RU') : '—';
+        const endD = ten.endDate ? new Date(ten.endDate).toLocaleDateString('ru-RU') : '—';
+        const formattedPrice = ten.price.toLocaleString('ru-RU', { minimumFractionDigits: 2 });
+
+        document.getElementById('tenderDetailContent').innerHTML = `
+            <div id="tenderCaptureArea" style="background: #fff; padding: 10px;">
+                <div class="tender-detail-header">
+                    <div>
+                        <div class="tender-law">${ten.law}</div>
+                        <div style="margin-bottom: 20px;">
+                            <span class="tender-number" style="font-size: 24px;">${ten.number}</span>
+                            <span class="tender-status">${ten.status}</span>
+                        </div>
+                        <div class="tender-obj-title">Объект закупки</div>
+                        <div class="tender-obj-text">${ten.object}</div>
+                        <div class="tender-obj-title">Заказчик</div>
+                        <div class="tender-customer">${ten.customer}</div>
+                    </div>
+                    <div class="tender-card-right" style="border: 1px solid var(--border-color); border-radius: 4px; padding: 20px;">
+                        <div class="tender-price-label">Начальная цена</div>
+                        <div class="tender-price">${formattedPrice} ₽</div>
+                        
+                        <div class="tender-dates" style="margin-bottom: 10px;">
+                            <div><div class="tender-date-label">Размещено</div><div class="tender-date-val">${pubD}</div></div>
+                            <div><div class="tender-date-label">Обновлено</div><div class="tender-date-val">${pubD}</div></div>
+                        </div>
+                        <div>
+                            <div class="tender-date-label">Окончание подачи заявок</div>
+                            <div class="tender-date-val">${endD}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tender-detail-section">
+                    <h3>Общая информация о закупке</h3>
+                    <div class="tender-detail-row"><div class="tender-detail-label">Способ определения поставщика:</div><div class="tender-detail-value">${ten.law}</div></div>
+                    <div class="tender-detail-row"><div class="tender-detail-label">Заказчик:</div><div class="tender-detail-value">${ten.customer}</div></div>
+                    <div class="tender-detail-row"><div class="tender-detail-label">Наименование объекта закупки:</div><div class="tender-detail-value">${ten.object}</div></div>
+                </div>
+
+                <div class="tender-detail-section">
+                    <h3>Преимущества, требования к участникам</h3>
+                    <div class="tender-detail-row"><div class="tender-detail-label">Требования к участникам:</div><div class="tender-detail-value">${ten.requirements || 'Не установлены'}</div></div>
+                </div>
+
+                <div class="tender-detail-section" style="margin-bottom: 0;">
+                    <h3>Контактная информация</h3>
+                    <div class="tender-detail-row"><div class="tender-detail-label">Ответственное должностное лицо:</div><div class="tender-detail-value">${ten.contact || 'Не указано'}</div></div>
+                    <div class="tender-detail-row"><div class="tender-detail-label">Место нахождения:</div><div class="tender-detail-value">603092, г. Южный, ул. Карла Маркса, д. 2</div></div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 20px; display: flex; gap: 15px;">
+                <button class="auth-btn" onclick="downloadTenderJpg('${ten.number}')" style="background: var(--accent-blue);">Скачать в JPG</button>
+            </div>
+        `;
+
+        navigate('tender-view');
+    };
+          // Скачивание закупки в JPG
+    window.downloadTenderJpg = function(tenderNumber) {
+        const element = document.getElementById('tenderCaptureArea');
+        if (!element) return;
+        
+        // Временно делаем фон белым и убираем тени для идеального скриншота
+        const originalBoxShadow = element.style.boxShadow;
+        element.style.boxShadow = 'none';
+        
+        html2canvas(element, { 
+            scale: 2, 
+            useCORS: true, 
+            backgroundColor: '#ffffff' 
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `Закупка_${tenderNumber}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.click();
+            
+            // Возвращаем тень обратно
+            element.style.boxShadow = originalBoxShadow;
+        }).catch(err => {
+            alert('Ошибка при создании картинки: ' + err.message);
+            element.style.boxShadow = originalBoxShadow;
+        });
     };
 
     // ---------- РОУТИНГ ----------
@@ -3051,7 +3334,9 @@
       'deputy-kolesnikov': 'Колесников Н.В.', 'deputy-pokrovsky': 'Покровский А.А.',
       ministry: 'Министерство',
       personnel: 'Кадровый учет', 'personnel-view': 'Просмотр дела', fouo: 'ДСП', edo: 'Документооборот',
-      legislature: 'Заксобрание'
+      legislature: 'Заксобрание',
+      tenders: 'Госзакупки',
+      'tender-view': 'Просмотр закупки'
     };
 
     window.navigate = function(route) {
@@ -3067,6 +3352,9 @@
       if (route === 'edo' && (!currentUser || currentUser.role === 'user')) {
         alert('Доступ запрещен. Раздел только для госслужащих.');
         route = 'home';
+         if (route === 'tenders') {
+          const btn = document.getElementById('btnCreateTender');
+          if (btn) btn.style.display = canCreateTender() ? 'block' : 'none';
       }
 
       // Скрываем все страницы и показываем нужную

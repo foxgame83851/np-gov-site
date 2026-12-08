@@ -384,7 +384,7 @@
       <div class="maint-icon">⚙️</div>
       <h1 class="maint-title">Технические работы</h1>
       <p class="maint-text">Уважаемые граждане! На портале проводятся плановые технические работы.<br>Приносим извинения за временные неудобства. Мы скоро вернемся!</p>
-      <button class="maint-btn" onclick="window.location.hash = '#login'; updateMaintenanceUI();">Вход для сотрудников</button>
+      <button class="maint-btn" onclick="navigate('login')">Вход для технического персонала</button>
     </div>
   </div>
 
@@ -1460,7 +1460,7 @@
             overlay.style.display = 'none';
         }
     }
-
+    window.updateMaintenanceUI = updateMaintenanceUI;
     window.toggleMaintenanceMode = async function() {
         if (!currentUser || currentUser.role !== 'admin') return;
         const newState = !isMaintenanceMode;

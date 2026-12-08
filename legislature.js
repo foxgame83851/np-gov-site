@@ -33,7 +33,7 @@ let meetingData = {
 let editingCommitteeId = null;
 let viewingArchiveMode = false;
 let editingArchiveId = null;
-let currentDocTypeUI = 'letter'; // 'letter' или 'bill'
+let currentDocTypeUI = 'letter'; // 'letter', 'bill', 'resolution', 'order'
 
 function canManageLegislature() {
   if (!currentUser) return false;
@@ -248,6 +248,18 @@ function renderLegisCabinet() {
   const el = document.getElementById('legisSection-cabinet');
   if (!el) return;
 
+  // Динамические опции для селекта
+  let typeOptions = `
+    <option value="letter">✉ Письмо (запрос)</option>
+    <option value="bill">⚖ Законопроект</option>
+  `;
+  if (canManageLegislature()) {
+    typeOptions += `
+      <option value="resolution">📜 Постановление</option>
+      <option value="order">📋 Распоряжение</option>
+    `;
+  }
+
   // Мои документы
   let docsHtml = '';
   const myDocs = Object.entries(legisDocumentsData)
@@ -323,8 +335,7 @@ function renderLegisCabinet() {
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
           <h3 style="margin:0;">Создать документ</h3>
           <select id="docTypeSwitcher" onchange="window.switchDocTypeUI(this.value)" style="width:auto; padding:8px;">
-            <option value="letter">✉ Письмо (запрос)</option>
-            <option value="bill">⚖ Законопроект</option>
+            ${typeOptions}
           </select>
         </div>
 
@@ -372,6 +383,26 @@ function renderLegisCabinet() {
           </div>
         </div>
 
+        <!-- Форма Постановления / Распоряжения -->
+        <div id="form-decree" style="display: none;">
+          <div class="form-group">
+            <label>Заголовок (О чем документ)</label>
+            <input type="text" id="decreeTitle" placeholder="Об объявлении дополнительных выборов...">
+          </div>
+          <div class="form-group">
+            <label>Текст документа</label>
+            <textarea id="decreeBody" rows="10" placeholder="В соответствии со статьей 10 Федерального закона..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Дата</label>
+            <input type="text" id="decreeDate" value="${new Date().toLocaleDateString('ru-RU')}">
+          </div>
+          <div class="form-group">
+            <label>Номер документа</label>
+            <input type="text" id="decreeNumber" placeholder="27/10п">
+          </div>
+        </div>
+
         <button class="auth-submit" onclick="window.previewLegisDoc()" style="margin-bottom: 10px;">Сформировать бланк</button>
         <button class="auth-submit" id="btnPublishLegisDoc" onclick="window.publishLegisDoc()" style="background: var(--success); display: none;">Опубликовать</button>
       </div>
@@ -402,23 +433,24 @@ window.switchDocTypeUI = function(type) {
   currentDocTypeUI = type;
   document.getElementById('form-letter').style.display = type === 'letter' ? 'block' : 'none';
   document.getElementById('form-bill').style.display = type === 'bill' ? 'block' : 'none';
+  document.getElementById('form-decree').style.display = (type === 'resolution' || type === 'order') ? 'block' : 'none';
   document.getElementById('legisDocPreview').innerHTML = '<div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif; font-size: 12pt;">Заполните форму и нажмите «Сформировать бланк»</div>';
   document.getElementById('btnPublishLegisDoc').style.display = 'none';
 };
 
 // Генерация бланка
 window.previewLegisDoc = function() {
-  // Компактный блок ЭП для встраивания в строку
+  // Компактный блок ЭП
   const epBlock = currentUser.signature ? `
-    <div class="ep-block" style="border: 1px solid #000; border-radius: 4px; padding: 4px 6px; font-family: Arial, sans-serif; font-size: 6.5pt; background: #fff; color: #000; display: inline-block; text-align: left; width: 320px;">
+    <div class="ep-block" style="border: 2px solid #000; border-radius: 4px; padding: 6px 10px; font-family: Arial, sans-serif; font-size: 7pt; background: #fff; color: #000; display: inline-block; text-align: left; width: 320px;">
       <div class="ep-header" style="display:flex; align-items:center; gap:5px; margin-bottom: 2px;">
-        <div class="ep-icon" style="width:20px; height:20px; display:flex; align-items:center; justify-content:center;"><img src="logo.png" style="max-height:100%; max-width:100%; filter: grayscale(100%) contrast(200%);"></div>
+        <div class="ep-icon" style="width:24px; height:24px; display:flex; align-items:center; justify-content:center;"><img src="logo.png" style="max-height:100%; max-width:100%; filter: grayscale(100%) contrast(200%);"></div>
         <div class="ep-text-top" style="font-size: 6pt; line-height: 1.1;">Подлинник электронного документа,<br>подписанного ЭП, хранится в системе ЭДО</div>
       </div>
       <div class="ep-black-bar" style="background: #000; color: #fff; text-align: center; padding: 1px; font-weight: bold; font-size: 6.5pt; letter-spacing: 1px; margin: 2px 0;">СВЕДЕНИЯ О СЕРТИФИКАТЕ ЭП</div>
       <div class="ep-details" style="font-size: 6pt; line-height: 1.2;">
         <strong>Сертификат:</strong> ${currentUser.signature.certId}<br>
-        <strong>Владелец:</strong> ${currentUser.signature.owner}<br>
+        <strong>Кому выдан:</strong> ${currentUser.signature.owner}<br>
         <strong>Действителен:</strong> с ${currentUser.signature.validFrom} до ${currentUser.signature.validTo}
       </div>
     </div>
@@ -463,26 +495,15 @@ window.previewLegisDoc = function() {
         <div>На № _______ от _________</div>
       </div>
       
-      <!-- ЗАГОЛОВОК ПИСЬМА -->
       <div style="text-align: center; font-weight: bold; font-size: 14pt; margin-bottom: 20px; color: #000;">${title}</div>
-
       <div style="font-size: 14pt; line-height: 1.5; margin-bottom: 30px; color: #000;">${bodyHtml}</div>
       
-      <!-- БЛОК ПОДПИСИ -->
       <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: center; gap: 15px; color: #000;">
         <div style="font-size: 11pt; line-height: 1.3; width: 25%;">
-          С уважением,<br>
-          ${sigTitle} Заксобрания<br>
-          Нижегородской области
+          С уважением,<br>${sigTitle} Заксобрания<br>Нижегородской области
         </div>
-        
-        <div style="width: 45%; display: flex; justify-content: center;">
-          ${epBlock}
-        </div>
-
-        <div style="font-size: 12pt; font-weight: bold; width: 30%; text-align: right;">
-          ${nameHtml}
-        </div>
+        <div style="width: 45%; display: flex; justify-content: center;">${epBlock}</div>
+        <div style="font-size: 12pt; font-weight: bold; width: 30%; text-align: right;">${nameHtml}</div>
       </div>
       
       <div style="position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 9pt; color: #999; font-family: Arial, sans-serif;">Отношения к реальной жизни не имеет.</div>
@@ -490,8 +511,7 @@ window.previewLegisDoc = function() {
     document.getElementById('legisDocPreview').innerHTML = html;
     document.getElementById('btnPublishLegisDoc').style.display = 'block';
   } 
-  else {
-    // Законопроект
+  else if (currentDocTypeUI === 'bill') {
     const title = document.getElementById('billTitle').value;
     const text = document.getElementById('billText').value;
     const note = document.getElementById('billNote').value;
@@ -499,7 +519,6 @@ window.previewLegisDoc = function() {
 
     if (!title || !text || !note || !fin) { alert('Заполните все поля законопроекта'); return; }
 
-    // Определяем статус субъекта законодательной инициативы
     let initiativeText = "Внесен депутатом Законодательного Собрания";
     if (currentUser.position === 'Председатель') initiativeText = "Внесен Председателем Законодательного Собрания";
     else if (currentUser.position === 'Заместитель председателя') initiativeText = "Внесен Заместителем Председателя Законодательного Собрания";
@@ -511,14 +530,9 @@ window.previewLegisDoc = function() {
     const html = `
       <!-- СТРАНИЦА 1: ЗАКОН -->
       <div class="a4-page" style="page-break-after: always; position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white; color: #000;">
-        
-        <!-- ДИНАМИЧЕСКАЯ ШАПКА -->
         <div style="text-align: right; font-size: 11pt; line-height: 1.2; margin-bottom: 50px;">
-          ${initiativeText}<br>
-          ${currentUser.name}<br>
-          Проект № ____
+          ${initiativeText}<br>${currentUser.name}<br>Проект № ____
         </div>
-
         <div style="text-align: center; margin-bottom: 20px;">
           <div style="font-size: 14pt; font-weight: bold; letter-spacing: 1px;">НИЖЕГОРОДСКАЯ ОБЛАСТЬ</div>
           <div style="font-size: 24pt; font-weight: bold; letter-spacing: 5px; margin: 15px 0;">З А К О Н</div>
@@ -563,6 +577,74 @@ window.previewLegisDoc = function() {
     document.getElementById('legisDocPreview').innerHTML = html;
     document.getElementById('btnPublishLegisDoc').style.display = 'block';
   }
+  else {
+    // ПОСТАНОВЛЕНИЕ / РАСПОРЯЖЕНИЕ
+    const title = document.getElementById('decreeTitle').value;
+    const body = document.getElementById('decreeBody').value;
+    const dateInput = document.getElementById('decreeDate').value;
+    const number = document.getElementById('decreeNumber').value || '___';
+
+    if (!title || !body) { alert('Заполните заголовок и текст'); return; }
+
+    let sigTitle = "Председатель<br>Законодательного Собрания";
+    let nameHtml = currentUser.name.trim();
+    const parts = nameHtml.split(/\s+/);
+    if (parts.length >= 3) nameHtml = `${parts[1][0]}.${parts[2][0]}. ${parts[0]}`; // И.О. Фамилия
+    else if (parts.length === 2) nameHtml = `${parts[1][0]}. ${parts[0]}`;
+
+    if (currentUser.position === 'Заместитель председателя') {
+       sigTitle = "Заместитель Председателя<br>Законодательного Собрания";
+    }
+
+    const headerType = currentDocTypeUI === 'resolution' ? 'ПОСТАНОВЛЕНИЕ' : 'РАСПОРЯЖЕНИЕ';
+    const bodyHtml = body.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 15px; color: #000;">${p.trim()}</p>`).join('');
+
+    const html = `
+      <div style="text-align: center; margin-bottom: 40px; color: #000;">
+        <img src="coat.png" style="height: 90px; margin-bottom: 20px;"><br>
+        <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">ЗАКОНОДАТЕЛЬНОЕ СОБРАНИЕ НИЖЕГОРОДСКОЙ ОБЛАСТИ</div>
+      </div>
+      
+      <div style="text-align: center; font-weight: bold; font-size: 18pt; margin-bottom: 40px; color: #000;">
+        ${headerType}
+      </div>
+
+      <div style="font-size: 14pt; font-weight: bold; margin-bottom: 30px; padding-left: 40px; color: #000;">
+        ${title}
+      </div>
+
+      <div style="font-size: 14pt; line-height: 1.6; text-align: justify; color: #000;">
+        ${bodyHtml}
+      </div>
+
+      <!-- БЛОК ПОДПИСИ (ПО РЕФЕРЕНСУ) -->
+      <div style="margin-top: 60px; display: flex; justify-content: space-between; align-items: center; color: #000;">
+        <div style="font-size: 12pt; line-height: 1.3; text-align: center; width: 30%;">
+          ${sigTitle}
+        </div>
+        
+        <div style="width: 40%; display: flex; justify-content: center;">
+          ${epBlock}
+        </div>
+
+        <div style="font-size: 12pt; font-weight: bold; width: 30%; text-align: center;">
+          ${nameHtml}
+        </div>
+      </div>
+
+      <div style="margin-top: 60px; font-size: 12pt; color: #000; line-height: 1.5;">
+        г. Южный<br>
+        ${dateInput}<br>
+        № ${number}
+      </div>
+
+      <div style="position: absolute; bottom: 10mm; left: 0; width: 100%; text-align: center; font-size: 10pt; color: #999; font-family: Arial, sans-serif;">
+        Не является официальным документом игровой сервер Motion Project
+      </div>
+    `;
+    document.getElementById('legisDocPreview').innerHTML = html;
+    document.getElementById('btnPublishLegisDoc').style.display = 'block';
+  }
 };
 
 window.publishLegisDoc = async function() {
@@ -572,9 +654,15 @@ window.publishLegisDoc = async function() {
   if (currentDocTypeUI === 'letter') {
     type = 'Письмо (запрос)';
     title = document.getElementById('legisDocTitle').value;
-  } else {
+  } else if (currentDocTypeUI === 'bill') {
     type = 'Законопроект';
     title = document.getElementById('billTitle').value;
+  } else if (currentDocTypeUI === 'resolution') {
+    type = 'Постановление';
+    title = document.getElementById('decreeTitle').value;
+  } else if (currentDocTypeUI === 'order') {
+    type = 'Распоряжение';
+    title = document.getElementById('decreeTitle').value;
   }
   
   const htmlContent = document.getElementById('legisDocPreview').innerHTML;

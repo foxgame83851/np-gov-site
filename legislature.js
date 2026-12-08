@@ -455,7 +455,7 @@ window.previewLegisDoc = function() {
       </div>
       <hr style="border-top: 2px solid #000; margin-bottom: 15px;">
       <div style="display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 20px;">
-        <div>Кремль, корп. 2, Нижний Новгород, 603082<br>тел.: (831) 419-60-60, 419-38-25 (факс)</div>
+        <div>г. Южный, ул. Карла Маркса, д. 2, 603082<br>тел.: (831) 419-60-60, 419-38-25 (факс)</div>
         ${recipientHtml}
       </div>
       <div style="display:flex; justify-content:space-between; margin: 20px 0; font-size: 12pt;">

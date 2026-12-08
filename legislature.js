@@ -296,7 +296,6 @@ function renderLegisBills() {
       const dateStr = new Date(b.date).toLocaleDateString('ru-RU');
       const statusColor = b.status === 'Принят закон' ? 'var(--success)' : (b.status === 'Внесение' ? 'var(--primary-blue)' : 'var(--gold)');
       
-      // Парсим инициатора
       let initiator = 'Депутат Законодательного Собрания';
       if (b.initiator) initiator = b.initiator;
 
@@ -313,8 +312,8 @@ function renderLegisBills() {
             <strong>Субъект права:</strong> ${initiator}
           </div>
           <div style="font-size:13px; color:var(--text-gray);">
-            <strong>Профильный комитет:</strong> Комитет по бюджету и налогам <br>
-            <strong>Комитеты-соисполнители:</strong> Комитет по строительству
+            <strong>Профильный комитет:</strong> ${b.mainCommittee || 'Не указан'} <br>
+            <strong>Комитеты-соисполнители:</strong> ${b.coCommittees || 'Не указаны'}
           </div>
         </div>
       `;
@@ -331,7 +330,6 @@ window.setBillFilter = function(filter) {
 
 window.setBillSearch = function(val) {
   currentBillSearch = val;
-  // Небольшой дебаунс, чтобы не перерисовывать каждую секунду
   clearTimeout(window._billSearchTimer);
   window._billSearchTimer = setTimeout(() => {
     renderLegisBills();
@@ -345,7 +343,6 @@ window.openBillDetails = function(id) {
   const dateStr = new Date(bill.date).toLocaleDateString('ru-RU');
   const isMgmt = canManageLegislature();
 
-  // Таймлайн
   const stages = ['Внесение', '1 чтение', '2 чтение', 'Принят закон'];
   let currentStageIdx = stages.indexOf(bill.status) !== -1 ? stages.indexOf(bill.status) : 0;
   
@@ -358,8 +355,8 @@ window.openBillDetails = function(id) {
   });
   timelineHtml += '</div>';
 
-  // Статус-селект
   let statusSelect = '';
+  let deleteBtn = '';
   if (isMgmt) {
     statusSelect = `
       <div style="margin-top: 15px; background: var(--light-blue); padding: 15px; border-radius: 4px; display: flex; align-items: center; gap: 15px;">
@@ -372,6 +369,7 @@ window.openBillDetails = function(id) {
         </select>
       </div>
     `;
+    deleteBtn = `<button class="auth-btn" style="background: var(--danger); margin-top: 15px; width: 100%;" onclick="window.deleteBill('${id}')">Удалить законопроект</button>`;
   }
 
   let modal = document.getElementById('legisBillModal');
@@ -391,8 +389,8 @@ window.openBillDetails = function(id) {
       <h3 style="font-size: 16px; margin-bottom: 15px;">${bill.title}</h3>
       
       <div style="font-size: 13px; color: var(--text-gray); margin-bottom: 5px;">Субъект права: <strong>${bill.initiator || 'Депутат'}</strong></div>
-      <div style="font-size: 13px; color: var(--text-gray); margin-bottom: 5px;">Профильный комитет: <strong>Комитет по бюджету</strong></div>
-      <div style="font-size: 13px; color: var(--text-gray);">Комитеты-соисполнители: <strong>Комитет по строительству</strong></div>
+      <div style="font-size: 13px; color: var(--text-gray); margin-bottom: 5px;">Профильный комитет: <strong>${bill.mainCommittee || 'Не указан'}</strong></div>
+      <div style="font-size: 13px; color: var(--text-gray);">Комитеты-соисполнители: <strong>${bill.coCommittees || 'Не указаны'}</strong></div>
 
       ${timelineHtml}
       
@@ -413,10 +411,21 @@ window.openBillDetails = function(id) {
       </div>
 
       ${statusSelect}
+      ${deleteBtn}
     </div>
   `;
 
   modal.style.display = 'flex';
+};
+
+window.deleteBill = async function(id) {
+  if (!confirm('Вы уверены, что хотите полностью удалить этот законопроект?')) return;
+  try {
+    await remove(ref(db, 'legislature/documents/' + id));
+    document.getElementById('legisBillModal').style.display = 'none';
+    renderLegisBills();
+    renderLegisCabinet();
+  } catch(e) { alert(e.message); }
 };
 
 window.changeBillStatus = async function(id, newStatus) {
@@ -438,7 +447,6 @@ window.viewBillPart = function(id, part) {
 
   if (!html) { alert('Этот раздел не был сохранен (возможно, законопроект создан в старом формате).'); return; }
 
-  // Закрываем текущую модалку и открываем новую с документом
   document.getElementById('legisBillModal').style.display = 'none';
   
   let modal = document.getElementById('legisDocModal');
@@ -478,6 +486,12 @@ function renderLegisCabinet() {
       <option value="resolution">📜 Постановление</option>
       <option value="order">📋 Распоряжение</option>
     `;
+  }
+
+  // Генерация опций для комитетов
+  let commOptions = '';
+  for (const id in legisCommitteesData) {
+    commOptions += `<option value="${legisCommitteesData[id].name}">${legisCommitteesData[id].name}</option>`;
   }
 
   // Мои документы
@@ -564,6 +578,19 @@ function renderLegisCabinet() {
           <div class="form-group">
             <label>Номер законопроекта</label>
             <input type="text" id="billNumber" placeholder="105-8">
+          </div>
+          <div class="form-group">
+            <label>Профильный комитет</label>
+            <select id="billMainCommittee">
+              <option value="">-- Выберите --</option>
+              ${commOptions}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Комитеты-соисполнители (Удерживайте Ctrl/Cmd для выбора нескольких)</label>
+            <select id="billCoCommittees" multiple style="height: 100px; padding: 5px;">
+              ${commOptions}
+            </select>
           </div>
           <div class="form-group">
             <label>Текст Закона (Статьи)</label>
@@ -722,7 +749,7 @@ window.previewLegisDoc = function() {
     const formattedNote = note.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px; color: #000;">${p.trim()}</p>`).join('');
     const formattedFin = fin.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px; color: #000;">${p.trim()}</p>`).join('');
 
-    // СОХРАНЯЕМ ЧАСТИ ОТДЕЛЬНО В ГЛОБАЛЬНУЮ ПЕРЕМЕННУЮ
+    // СОХРАНЯЕМ ЧАСТИ ОТДЕЛЬНО
     currentBillParts.text = `
       <div class="a4-page" style="position: relative; width: 100%; height: 100%; box-sizing: border-box; background: white; color: #000;">
         <div style="text-align: right; font-size: 11pt; line-height: 1.2; margin-bottom: 50px;">
@@ -772,7 +799,6 @@ window.previewLegisDoc = function() {
       </div>
     `;
 
-    // Для предпросмотра объединяем
     const html = currentBillParts.text + currentBillParts.note + currentBillParts.fin;
 
     document.getElementById('legisDocPreview').innerHTML = html;
@@ -871,6 +897,10 @@ window.publishLegisDoc = async function() {
   try {
     if (type === 'Законопроект') {
       const billNumber = document.getElementById('billNumber').value || '___';
+      const mainCommittee = document.getElementById('billMainCommittee').value;
+      const coCommsSelect = document.getElementById('billCoCommittees');
+      const coCommittees = Array.from(coCommsSelect.selectedOptions).map(opt => opt.value).join(', ');
+
       let initiativeText = "Внесен депутатом Законодательного Собрания";
       if (currentUser.position === 'Председатель') initiativeText = "Внесен Председателем Законодательного Собрания";
       else if (currentUser.position === 'Заместитель председателя') initiativeText = "Внесен Заместителем Председателя Законодательного Собрания";
@@ -887,7 +917,9 @@ window.publishLegisDoc = async function() {
         authorUid: currentUser.uid,
         status: 'Внесение',
         billNumber: billNumber,
-        initiator: initiativeText
+        initiator: initiativeText,
+        mainCommittee: mainCommittee,
+        coCommittees: coCommittees
       });
     } else {
       // Письма и Постановления

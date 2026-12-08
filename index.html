@@ -360,6 +360,47 @@
     </div>
   </div>
 
+  <div class="doc-modal-overlay" id="applicationsModal">
+    <div class="doc-modal-content" style="background: white; width: 600px; max-width: 90vw; padding: 25px; text-align: left; align-items: stretch;">
+      <button class="btn-close-modal" onclick="closeApplicationsModal()">✖</button>
+      <h3 id="applicationsModalTitle" style="margin-bottom: 15px; color: var(--primary-blue); border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">Заявки на участие</h3>
+      <div id="applicationsModalBody"></div>
+    </div>
+  </div>
+
+  <div class="doc-modal-overlay" id="applicationFormModal">
+    <div class="doc-modal-content" style="background: white; width: 620px; max-width: 90vw; padding: 25px; text-align: left; align-items: stretch; max-height: 90vh; overflow-y: auto;">
+      <button class="btn-close-modal" onclick="closeApplicationForm()">✖</button>
+      <h3 style="margin-bottom: 15px; color: var(--primary-blue); border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">Заявка на участие в закупке</h3>
+      <div id="applicationFormTenderInfo" style="margin-bottom: 15px; padding: 12px; background: var(--light-blue); border-radius: 4px; font-size: 13px; line-height: 1.5;"></div>
+
+      <div class="form-group">
+        <label>Наименование организации / ИП / ФИО <span style="color: var(--danger);">*</span></label>
+        <input type="text" id="appOrgName" placeholder="ООО «Ромашка»">
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group"><label>ИНН <span style="color: var(--danger);">*</span></label><input type="text" id="appInn" placeholder="10 или 12 цифр" maxlength="12"></div>
+        <div class="form-group"><label>КПП</label><input type="text" id="appKpp" placeholder="9 цифр" maxlength="9"></div>
+      </div>
+      <div class="form-group"><label>Юридический адрес</label><input type="text" id="appAddress" placeholder="г. Нижний Новгород, ул. ..."></div>
+      <div class="form-group"><label>Контактное лицо (ФИО) <span style="color: var(--danger);">*</span></label><input type="text" id="appContactName" placeholder="Иванов Иван Иванович"></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group"><label>Телефон <span style="color: var(--danger);">*</span></label><input type="text" id="appPhone" placeholder="+7 (___) ___-__-__"></div>
+        <div class="form-group"><label>Email <span style="color: var(--danger);">*</span></label><input type="email" id="appEmail" placeholder="mail@company.ru"></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group"><label>Предлагаемая цена (₽) <span style="color: var(--danger);">*</span></label><input type="number" id="appPrice" placeholder="800000"></div>
+        <div class="form-group"><label>Срок выполнения (дней)</label><input type="number" id="appDeadline" placeholder="30"></div>
+      </div>
+      <div class="form-group"><label>Комментарий / сопроводительное письмо</label><textarea id="appComment" rows="3" placeholder="Готовы выполнить работы в полном объёме..."></textarea></div>
+      <div class="form-group" style="display: flex; align-items: flex-start; gap: 10px; background: var(--light-blue); padding: 12px; border-radius: 4px;">
+        <input type="checkbox" id="appAgree" style="width: 18px; height: 18px; margin-top: 2px; cursor: pointer;">
+        <label for="appAgree" style="margin: 0; font-size: 13px; cursor: pointer; font-weight: 400;">Я подтверждаю достоверность предоставленных сведений и согласен с условиями закупки</label>
+      </div>
+      <button class="auth-submit" onclick="submitApplication()" style="background: var(--success);">Отправить заявку</button>
+    </div>
+  </div>
+
   <div class="doc-modal-overlay" id="participantsModal">
     <div class="doc-modal-content" style="background: white; width: 400px; max-width: 90vw; padding: 25px; text-align: left; align-items: stretch;">
       <button class="btn-close-modal" onclick="closeParticipantsModal()">✖</button>
@@ -820,6 +861,7 @@
             <select id="tenStatus">
               <option value="Подача заявок">Подача заявок</option>
               <option value="Работа комиссии">Работа комиссии</option>
+              <option value="Определение поставщика завершено">Определение поставщика завершено</option>
               <option value="Завершена">Завершена</option>
             </select>
           </div>
@@ -837,7 +879,11 @@
         <div class="form-group"><label>Требования к участникам</label><textarea id="tenReq" rows="3"></textarea></div>
         <div class="form-group"><label>Ответственное лицо</label><input type="text" id="tenContact" placeholder="Филионова А. Р."></div>
         
-        <button class="auth-submit" onclick="saveTender()" style="background: var(--success); margin-top: 15px;">Опубликовать закупку</button>
+        <input type="hidden" id="tenEditId" value="">
+        <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+          <button class="auth-submit" onclick="saveTender()" style="background: var(--success); width: auto; padding: 10px 30px;">Опубликовать закупку</button>
+          <button class="auth-btn" id="btnCancelTender" onclick="cancelTenderEdit()" style="display: none; background: var(--danger);">Отмена</button>
+        </div>
       </div>
 
       <div class="tender-grid" id="tendersContainer">
@@ -1218,6 +1264,12 @@
     let fouoVehiclesData = {};
     let editingVehicleId = null;
 
+    // ---- Тендеры: состояние ----
+    let tendersData = {};
+    let currentViewingTenderId = null;
+    let currentApplicationsTenderId = null;
+    let currentApplicationTenderId = null;
+
     const roleNames = {
       'user': 'Гражданин',
       'admin': 'Администратор',
@@ -1315,6 +1367,29 @@
       if (currentUser.role === 'admin') return true;
       const allowedPositions = ['Губернатор', 'Первый заместитель губернатора', 'Заместитель губернатора'];
       return allowedPositions.includes(currentUser.position);
+    }
+
+    function canApplyToTender(tender) {
+      if (!currentUser || currentUser.status !== 'Подтвержден') return false;
+      if (!tender || tender.status !== 'Подача заявок') return false;
+      if (tender.contractor) return false;
+      if (tender.applications && tender.applications[currentUser.uid]) return false;
+      return true;
+    }
+
+    function updateTenderCreateButton() {
+      const btn = document.getElementById('btnCreateTender');
+      if (btn) btn.style.display = canCreateTender() ? 'block' : 'none';
+    }
+
+    function getTenderStatusColor(status) {
+      switch (status) {
+        case 'Подача заявок': return 'var(--success)';
+        case 'Работа комиссии': return '#e67e22';
+        case 'Определение поставщика завершено': return 'var(--accent-blue)';
+        case 'Завершена': return 'var(--danger)';
+        default: return 'var(--text-dark)';
+      }
     }
 
     // ---------- ОРГСТРУКТУРА ----------
@@ -1501,6 +1576,10 @@
         fouoNav.style.display = 'none';
       }
       updateNewsCreatorVisibility();
+      if (typeof updateTenderCreateButton === 'function') updateTenderCreateButton();
+      if (typeof renderTenders === 'function' && document.getElementById('tendersContainer')) {
+        renderTenders();
+      }
     }
 
     window.handleHeaderAuthClick = function() { if (currentUser) navigate('cabinet'); else navigate('login'); }
@@ -1996,7 +2075,6 @@
       const container = document.getElementById('newsContainer');
       if (!container) return;
       container.innerHTML = '';
-
       if (snapshot.exists()) {
         globalNewsData = snapshot.val();
         const entries = Object.entries(globalNewsData).sort((a, b) => b[1].date - a[1].date);
@@ -2637,181 +2715,561 @@
         alert('Публикация временно недоступна.');
     };
 
-    // --- ТЕНДЕРЫ ---
+    // --- ТЕНДЕРЫ (РАСШИРЕННЫЕ) ---
+    function resetTenderForm() {
+      document.getElementById('tenEditId').value = '';
+      document.getElementById('tenNumber').value = '';
+      document.getElementById('tenLaw').value = '';
+      document.getElementById('tenStatus').value = 'Подача заявок';
+      document.getElementById('tenPrice').value = '';
+      document.getElementById('tenObject').value = '';
+      document.getElementById('tenCustomer').value = 'ПРАВИТЕЛЬСТВО НИЖЕГОРОДСКОЙ ОБЛАСТИ';
+      document.getElementById('tenPubDate').value = '';
+      document.getElementById('tenEndDate').value = '';
+      document.getElementById('tenReq').value = '';
+      document.getElementById('tenContact').value = '';
+      const fc = document.getElementById('tenderFormContainer');
+      if (fc) {
+        const h3 = fc.querySelector('h3');
+        if (h3) h3.textContent = 'Создать новую закупку';
+        const submitBtn = fc.querySelector('.auth-submit');
+        if (submitBtn) submitBtn.textContent = 'Опубликовать закупку';
+      }
+      const cancelBtn = document.getElementById('btnCancelTender');
+      if (cancelBtn) cancelBtn.style.display = 'none';
+    }
+
     window.toggleTenderForm = function() {
-        const form = document.getElementById('tenderFormContainer');
-        if(!form) return;
-        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+      if (!canCreateTender()) { alert('У вас нет прав на управление закупками.'); return; }
+      const c = document.getElementById('tenderFormContainer');
+      if (!c) return;
+      if (c.style.display === 'block') {
+        c.style.display = 'none';
+        resetTenderForm();
+      } else {
+        resetTenderForm();
+        c.style.display = 'block';
+        c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    window.cancelTenderEdit = function() {
+      resetTenderForm();
+      const c = document.getElementById('tenderFormContainer');
+      if (c) c.style.display = 'none';
     };
 
     window.saveTender = async function() {
-        const number = document.getElementById('tenNumber').value.trim();
-        const law = document.getElementById('tenLaw').value.trim();
-        const status = document.getElementById('tenStatus').value;
-        const price = document.getElementById('tenPrice').value;
-        const obj = document.getElementById('tenObject').value.trim();
-        const customer = document.getElementById('tenCustomer').value.trim();
-        const pubDate = document.getElementById('tenPubDate').value;
-        const endDate = document.getElementById('tenEndDate').value;
-        const req = document.getElementById('tenReq').value.trim();
-        const contact = document.getElementById('tenContact').value.trim();
+      if (!canCreateTender()) { alert('У вас нет прав на управление закупками.'); return; }
 
-        if (!number || !law || !price || !obj) { alert('Заполните обязательные поля!'); return; }
+      const data = {
+        number: document.getElementById('tenNumber').value.trim(),
+        law: document.getElementById('tenLaw').value.trim(),
+        status: document.getElementById('tenStatus').value,
+        price: parseFloat(document.getElementById('tenPrice').value) || 0,
+        object: document.getElementById('tenObject').value.trim(),
+        customer: document.getElementById('tenCustomer').value.trim(),
+        pubDate: document.getElementById('tenPubDate').value,
+        endDate: document.getElementById('tenEndDate').value,
+        requirements: document.getElementById('tenReq').value.trim(),
+        contact: document.getElementById('tenContact').value.trim()
+      };
 
-        try {
-            await set(push(ref(db, 'tenders')), {
-                number, law, status, price: parseFloat(price), object: obj, customer,
-                pubDate, endDate, requirements: req, contact,
-                createdAt: Date.now()
-            });
-            alert('Закупка успешно создана!');
-            toggleTenderForm();
-            document.getElementById('tenNumber').value = '';
-            document.getElementById('tenObject').value = '';
-        } catch (e) {
-            alert('Ошибка: ' + e.message);
+      if (!data.number || !data.law || !data.price || !data.object) {
+        alert('Заполните обязательные поля: номер, закон, цена, объект.');
+        return;
+      }
+
+      const editId = document.getElementById('tenEditId').value;
+
+      try {
+        if (editId) {
+          await update(ref(db, 'tenders/' + editId), data);
+          alert('Закупка обновлена!');
+        } else {
+          data.createdAt = Date.now();
+          data.authorUid = currentUser.uid;
+          data.applications = {};
+          await set(push(ref(db, 'tenders')), data);
+          alert('Закупка успешно создана!');
         }
+        window.cancelTenderEdit();
+      } catch (e) {
+        alert('Ошибка: ' + e.message);
+      }
     };
 
-    onValue(ref(db, 'tenders'), (snapshot) => {
-        const container = document.getElementById('tendersContainer');
-        if (!container) return;
-        container.innerHTML = '';
+    window.editTender = function(id) {
+      if (!canCreateTender()) { alert('У вас нет прав на редактирование.'); return; }
+      const t = tendersData[id];
+      if (!t) return;
 
-        const btnCreate = document.getElementById('btnCreateTender');
-        if (btnCreate) btnCreate.style.display = canCreateTender() ? 'block' : 'none';
+      document.getElementById('tenEditId').value = id;
+      document.getElementById('tenNumber').value = t.number || '';
+      document.getElementById('tenLaw').value = t.law || '';
+      document.getElementById('tenStatus').value = t.status || 'Подача заявок';
+      document.getElementById('tenPrice').value = t.price || '';
+      document.getElementById('tenObject').value = t.object || '';
+      document.getElementById('tenCustomer').value = t.customer || 'ПРАВИТЕЛЬСТВО НИЖЕГОРОДСКОЙ ОБЛАСТИ';
+      document.getElementById('tenPubDate').value = t.pubDate || '';
+      document.getElementById('tenEndDate').value = t.endDate || '';
+      document.getElementById('tenReq').value = t.requirements || '';
+      document.getElementById('tenContact').value = t.contact || '';
 
-        if (snapshot.exists()) {
-            const tenders = Object.entries(snapshot.val()).sort((a, b) => b[1].createdAt - a[1].createdAt);
-            
-            tenders.forEach(([id, ten]) => {
-                const pubD = ten.pubDate ? new Date(ten.pubDate).toLocaleDateString('ru-RU') : '—';
-                const endD = ten.endDate ? new Date(ten.endDate).toLocaleDateString('ru-RU') : '—';
-                const formattedPrice = ten.price.toLocaleString('ru-RU', { minimumFractionDigits: 2 });
+      const fc = document.getElementById('tenderFormContainer');
+      fc.style.display = 'block';
+      const h3 = fc.querySelector('h3');
+      if (h3) h3.textContent = 'Редактировать закупку';
+      const submitBtn = fc.querySelector('.auth-submit');
+      if (submitBtn) submitBtn.textContent = 'Сохранить изменения';
+      document.getElementById('btnCancelTender').style.display = 'inline-block';
+      fc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
 
-                container.innerHTML += `
-                    <div class="tender-card">
-                        <div class="tender-card-left">
-                            <div class="tender-law">${ten.law}</div>
-                            <div>
-                                <span class="tender-number">${ten.number}</span>
-                                <span class="tender-status" style="color: ${ten.status === 'Завершена' ? 'var(--danger)' : 'var(--success)'};">${ten.status}</span>
-                            </div>
-                            <div class="tender-obj-title">Объект закупки</div>
-                            <div class="tender-obj-text">${ten.object}</div>
-                            <div class="tender-obj-title">Заказчик</div>
-                            <div class="tender-customer">${ten.customer}</div>
-                        </div>
-                        <div class="tender-card-right">
-                            <div class="tender-price-label">Начальная цена</div>
-                            <div class="tender-price">${formattedPrice} ₽</div>
-                            
-                            <div class="tender-dates">
-                                <div><div class="tender-date-label">Размещено</div><div class="tender-date-val">${pubD}</div></div>
-                                <div><div class="tender-date-label">Обновлено</div><div class="tender-date-val">${pubD}</div></div>
-                            </div>
-                            <div>
-                                <div class="tender-date-label">Окончание подачи заявок</div>
-                                <div class="tender-date-val">${endD}</div>
-                            </div>
-                            <div style="margin-top: 20px;">
-                                <button class="tender-action-btn" onclick="viewTender('${id}')">
-                                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a10.01 10.01 0 0 1 6.827-4.5C11.923 4.6 14.39 7.3 14.827 8c-.437.7-2.904 3.4-6.827 4.5A10.01 10.01 0 0 1 1.173 8z"/><path d="M8 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
-                                    Подробнее
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-        } else {
-            container.innerHTML = '<p style="color: var(--text-gray);">Активных закупок нет.</p>';
+    window.deleteTender = async function(id) {
+      if (!canCreateTender()) { alert('У вас нет прав на удаление.'); return; }
+      const t = tendersData[id];
+      if (!t) return;
+      if (!confirm(`Удалить закупку ${t.number || ''}? Действие необратимо.`)) return;
+      try {
+        await remove(ref(db, 'tenders/' + id));
+        alert('Закупка удалена.');
+      } catch (e) {
+        alert('Ошибка: ' + e.message);
+      }
+    };
+
+    window.applyToTender = function(id) {
+      if (!currentUser) { alert('Войдите в систему.'); return; }
+      if (currentUser.status !== 'Подтвержден') { alert('Ваш аккаунт не подтвержден.'); return; }
+      const t = tendersData[id];
+      if (!t) return;
+      if (t.status !== 'Подача заявок') { alert('Подача заявок завершена.'); return; }
+      if (t.applications && t.applications[currentUser.uid]) { alert('Вы уже подали заявку.'); return; }
+      if (t.contractor) { alert('Подрядчик уже выбран.'); return; }
+
+      currentApplicationTenderId = id;
+
+      document.getElementById('appOrgName').value = '';
+      document.getElementById('appInn').value = '';
+      document.getElementById('appKpp').value = '';
+      document.getElementById('appAddress').value = '';
+      document.getElementById('appContactName').value = currentUser.name || '';
+      document.getElementById('appPhone').value = currentUser.phone || '';
+      document.getElementById('appEmail').value = currentUser.email || '';
+      document.getElementById('appPrice').value = '';
+      document.getElementById('appDeadline').value = '';
+      document.getElementById('appComment').value = '';
+      document.getElementById('appAgree').checked = false;
+
+      document.getElementById('applicationFormTenderInfo').innerHTML = `
+        <strong>${escapeHtml(t.number || '')}</strong> — ${escapeHtml(t.object || '')}<br>
+        НМЦК: <strong>${(Number(t.price) || 0).toLocaleString('ru-RU')} ₽</strong>
+      `;
+
+      document.getElementById('applicationFormModal').style.display = 'flex';
+    };
+
+    window.closeApplicationForm = function() {
+      document.getElementById('applicationFormModal').style.display = 'none';
+      currentApplicationTenderId = null;
+    };
+
+    window.submitApplication = async function() {
+      if (!currentApplicationTenderId) return;
+      const t = tendersData[currentApplicationTenderId];
+      if (!t) return;
+
+      const v = id => document.getElementById(id).value.trim();
+      const orgName = v('appOrgName');
+      const inn = v('appInn');
+      const kpp = v('appKpp');
+      const address = v('appAddress');
+      const contactName = v('appContactName');
+      const phone = v('appPhone');
+      const email = v('appEmail');
+      const comment = v('appComment');
+      const price = Number(document.getElementById('appPrice').value);
+      const deadline = document.getElementById('appDeadline').value;
+      const agree = document.getElementById('appAgree').checked;
+
+      if (!orgName || !inn || !contactName || !phone || !email || !price) {
+        alert('Заполните все поля со *');
+        return;
+      }
+      if (!/^\d{10}$|^\d{12}$/.test(inn)) { alert('ИНН должен содержать 10 или 12 цифр.'); return; }
+      if (kpp && !/^\d{9}$/.test(kpp)) { alert('КПП должен содержать 9 цифр.'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Некорректный email.'); return; }
+      const nmck = Number(t.price) || 0;
+      if (price <= 0) { alert('Цена должна быть положительной.'); return; }
+      if (nmck > 0 && price > nmck) {
+        alert(`Цена не может превышать НМЦК (${nmck.toLocaleString('ru-RU')} ₽).`);
+        return;
+      }
+      if (!agree) { alert('Подтвердите достоверность сведений.'); return; }
+
+      try {
+        await update(ref(db, 'tenders/' + currentApplicationTenderId + '/applications/' + currentUser.uid), {
+          uid: currentUser.uid,
+          name: currentUser.name,
+          email: email,
+          phone: phone,
+          orgName: orgName,
+          inn: inn,
+          kpp: kpp,
+          address: address,
+          contactName: contactName,
+          proposedPrice: price,
+          deadline: deadline ? Number(deadline) : null,
+          comment: comment,
+          appliedAt: Date.now(),
+          status: 'pending'
+        });
+        alert('Заявка подана!');
+        closeApplicationForm();
+      } catch (e) {
+        alert('Ошибка: ' + e.message);
+      }
+    };
+
+    window.viewApplications = function(id) {
+      const t = tendersData[id];
+      if (!t) return;
+      currentApplicationsTenderId = id;
+
+      document.getElementById('applicationsModalTitle').textContent = `Заявки на закупку ${t.number || ''}`;
+      const apps = t.applications || {};
+      const entries = Object.entries(apps).sort((a, b) => (a[1].appliedAt || 0) - (b[1].appliedAt || 0));
+      const body = document.getElementById('applicationsModalBody');
+
+      if (entries.length === 0) {
+        body.innerHTML = '<p style="color: #666;">Заявок пока нет.</p>';
+      } else {
+        let html = '<div style="display: flex; flex-direction: column; gap: 10px;">';
+        entries.forEach(([uid, app]) => {
+          const dateStr = app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('ru-RU') : '-';
+          const isSelected = t.contractor && t.contractor.uid === uid;
+          const canSelect = canCreateTender() && !t.contractor;
+
+          html += `
+            <div style="background: #f9fbfd; padding: 15px; border-radius: 4px; border-left: 4px solid ${isSelected ? '#28a745' : '#0055a5'};">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 240px;">
+                  <div style="font-weight: 700; font-size: 16px; margin-bottom: 6px;">${escapeHtml(app.orgName || app.name)}</div>
+                  <div style="font-size: 13px; color: #333; line-height: 1.6;">
+                    <div>ИНН: <strong>${escapeHtml(app.inn || '—')}</strong>${app.kpp ? ' / КПП: ' + escapeHtml(app.kpp) : ''}</div>
+                    <div>Контакт: ${escapeHtml(app.contactName || app.name)} · ${escapeHtml(app.phone || '—')}</div>
+                    <div>Email: ${escapeHtml(app.email || '—')}</div>
+                    ${app.address ? `<div>Адрес: ${escapeHtml(app.address)}</div>` : ''}
+                    <div style="margin-top: 6px; font-size: 14px;">Цена: <strong style="color: #0055a5;">${Number(app.proposedPrice || 0).toLocaleString('ru-RU')} ₽</strong>${app.deadline ? ' · срок ' + app.deadline + ' дн.' : ''}</div>
+                    ${app.comment ? `<div style="margin-top: 6px; padding: 8px; background: #fff; border: 1px dashed #ccc; border-radius: 4px; font-style: italic;">${escapeHtml(app.comment)}</div>` : ''}
+                    <div style="font-size: 12px; color: #888; margin-top: 8px;">Подана: ${dateStr}</div>
+                    ${isSelected ? '<div style="color: #28a745; font-weight: 700; font-size: 13px; margin-top: 4px;">✓ Выбран подрядчиком</div>' : ''}
+                  </div>
+                </div>
+                ${canSelect ? `<button class="btn-approve" onclick="selectContractor('${id}', '${uid}')">Выбрать подрядчиком</button>` : ''}
+              </div>
+            </div>
+          `;
+        });
+        html += '</div>';
+        body.innerHTML = html;
+      }
+
+      document.getElementById('applicationsModal').style.display = 'flex';
+    };
+
+    window.closeApplicationsModal = function() {
+      document.getElementById('applicationsModal').style.display = 'none';
+      currentApplicationsTenderId = null;
+    };
+
+    window.selectContractor = async function(tenderId, uid) {
+      if (!canCreateTender()) { alert('У вас нет прав на выбор подрядчика.'); return; }
+      const t = tendersData[tenderId];
+      if (!t || !t.applications || !t.applications[uid]) return;
+      const app = t.applications[uid];
+      if (!confirm(`Выбрать "${app.orgName || app.name}" подрядчиком по закупке ${t.number}?`)) return;
+
+      try {
+        await update(ref(db, 'tenders/' + tenderId), {
+          contractor: {
+            uid: uid,
+            name: app.orgName || app.name,
+            contactName: app.contactName || app.name,
+            email: app.email,
+            phone: app.phone || '',
+            inn: app.inn || '',
+            kpp: app.kpp || '',
+            address: app.address || '',
+            proposedPrice: app.proposedPrice || null,
+            deadline: app.deadline || null,
+            selectedAt: Date.now(),
+            selectedBy: currentUser.uid,
+            selectedByName: currentUser.name
+          },
+          status: 'Определение поставщика завершено'
+        });
+        alert('Подрядчик выбран!');
+        closeApplicationsModal();
+      } catch (e) {
+        alert('Ошибка: ' + e.message);
+      }
+    };
+
+    window.viewTender = function(id) {
+      currentViewingTenderId = id;
+      renderTenderDetail(id);
+      navigate('tender-view');
+    };
+
+    function renderTenderDetail(id) {
+      const ten = tendersData[id];
+      if (!ten) return;
+      const container = document.getElementById('tenderDetailContent');
+      if (!container) return;
+
+      const pubD = ten.pubDate ? new Date(ten.pubDate).toLocaleDateString('ru-RU') : '—';
+      const endD = ten.endDate ? new Date(ten.endDate).toLocaleDateString('ru-RU') : '—';
+      const priceNum = Number(ten.price) || 0;
+      const formattedPrice = priceNum.toLocaleString('ru-RU', { minimumFractionDigits: 2 });
+      const statusColor = getTenderStatusColor(ten.status);
+      const appsCount = ten.applications ? Object.keys(ten.applications).length : 0;
+      const canManage = canCreateTender();
+      const canApply = canApplyToTender(ten);
+      const userApplied = currentUser && ten.applications && ten.applications[currentUser.uid];
+
+      let contractorSection = '';
+      if (ten.contractor) {
+        const c = ten.contractor;
+        contractorSection = `
+          <div class="tender-detail-section" style="background: #d4edda; padding: 20px; border-radius: 4px; border-left: 4px solid #28a745;">
+            <h3 style="color: #155724;">Информация о подрядчике</h3>
+            <div class="tender-detail-row"><div class="tender-detail-label">Организация</div><div class="tender-detail-value" style="font-weight: 700; color: #155724;">${escapeHtml(c.name)}</div></div>
+            ${c.inn ? `<div class="tender-detail-row"><div class="tender-detail-label">ИНН${c.kpp ? ' / КПП' : ''}</div><div class="tender-detail-value">${escapeHtml(c.inn)}${c.kpp ? ' / ' + escapeHtml(c.kpp) : ''}</div></div>` : ''}
+            <div class="tender-detail-row"><div class="tender-detail-label">Контактное лицо</div><div class="tender-detail-value">${escapeHtml(c.contactName || c.name)}${c.phone ? ' · ' + escapeHtml(c.phone) : ''}</div></div>
+            <div class="tender-detail-row"><div class="tender-detail-label">Email</div><div class="tender-detail-value">${escapeHtml(c.email)}</div></div>
+            ${c.proposedPrice ? `<div class="tender-detail-row"><div class="tender-detail-label">Цена контракта</div><div class="tender-detail-value" style="font-weight: 700;">${Number(c.proposedPrice).toLocaleString('ru-RU')} ₽</div></div>` : ''}
+            ${c.deadline ? `<div class="tender-detail-row"><div class="tender-detail-label">Срок выполнения</div><div class="tender-detail-value">${c.deadline} дн.</div></div>` : ''}
+            <div class="tender-detail-row"><div class="tender-detail-label">Дата определения</div><div class="tender-detail-value">${c.selectedAt ? new Date(c.selectedAt).toLocaleDateString('ru-RU') : '—'}</div></div>
+          </div>
+        `;
+      }
+
+      let actionButtons = '';
+      if (canManage) {
+        actionButtons += `<button class="btn-edit" onclick="editTender('${id}')">✎ Редактировать</button>`;
+        actionButtons += `<button class="btn-delete-news" onclick="deleteTender('${id}')">✕ Удалить</button>`;
+        if (appsCount > 0) {
+          actionButtons += `<button class="btn-view" onclick="viewApplications('${id}')">📋 Заявки (${appsCount})</button>`;
         }
-    });
+      } else if (canApply) {
+        actionButtons += `<button class="btn-approve" onclick="applyToTender('${id}')">Подать заявку на участие</button>`;
+      } else if (userApplied) {
+        actionButtons += `<span style="color: #28a745; font-weight: 700;">✓ Ваша заявка подана</span>`;
+      }
 
-    window.viewTender = async function(id) {
-        const snapshot = await get(ref(db, 'tenders/' + id));
-        if (!snapshot.exists()) return;
-        const ten = snapshot.val();
+      container.innerHTML = `
+        <div id="tenderCaptureArea" style="background: #fff; padding: 10px;">
+          <div class="tender-detail-header">
+            <div>
+              <div class="tender-law">${escapeHtml(ten.law || '')}</div>
+              <div style="margin-bottom: 20px;">
+                <span class="tender-number" style="font-size: 24px;">${escapeHtml(ten.number || '')}</span>
+                <span class="tender-status" style="color: ${statusColor};">${escapeHtml(ten.status || '')}</span>
+              </div>
+              <div class="tender-obj-title">Объект закупки</div>
+              <div class="tender-obj-text">${escapeHtml(ten.object || '')}</div>
+              <div class="tender-obj-title">Заказчик</div>
+              <div class="tender-customer">${escapeHtml(ten.customer || '')}</div>
+            </div>
+            <div class="tender-card-right" style="border: 1px solid var(--border-color); border-radius: 4px; padding: 20px;">
+              <div class="tender-price-label">Начальная цена</div>
+              <div class="tender-price">${formattedPrice} ₽</div>
+              <div class="tender-dates" style="margin-bottom: 10px;">
+                <div><div class="tender-date-label">Размещено</div><div class="tender-date-val">${pubD}</div></div>
+              </div>
+              <div>
+                <div class="tender-date-label">Окончание подачи заявок</div>
+                <div class="tender-date-val">${endD}</div>
+              </div>
+            </div>
+          </div>
 
+          ${contractorSection}
+
+          <div class="tender-detail-section">
+            <h3>Общая информация о закупке</h3>
+            <div class="tender-detail-row"><div class="tender-detail-label">Способ определения поставщика:</div><div class="tender-detail-value">${escapeHtml(ten.law || '')}</div></div>
+            <div class="tender-detail-row"><div class="tender-detail-label">Заказчик:</div><div class="tender-detail-value">${escapeHtml(ten.customer || '')}</div></div>
+            <div class="tender-detail-row"><div class="tender-detail-label">Наименование объекта закупки:</div><div class="tender-detail-value">${escapeHtml(ten.object || '')}</div></div>
+          </div>
+
+          <div class="tender-detail-section">
+            <h3>Преимущества, требования к участникам</h3>
+            <div class="tender-detail-row"><div class="tender-detail-label">Требования к участникам:</div><div class="tender-detail-value">${escapeHtml(ten.requirements || 'Не установлены').replace(/\n/g, '<br>')}</div></div>
+          </div>
+
+          <div class="tender-detail-section" style="margin-bottom: 0;">
+            <h3>Контактная информация</h3>
+            <div class="tender-detail-row"><div class="tender-detail-label">Ответственное должностное лицо:</div><div class="tender-detail-value">${escapeHtml(ten.contact || 'Не указано')}</div></div>
+            <div class="tender-detail-row"><div class="tender-detail-label">Место нахождения:</div><div class="tender-detail-value">603092, г. Южный, ул. Карла Маркса, д. 2</div></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 20px; display: flex; flex-wrap: wrap; gap: 15px; align-items: center;">
+          <button class="auth-btn" onclick="downloadTenderJpgById('${id}')" style="background: var(--accent-blue);">Скачать в JPG</button>
+          ${actionButtons}
+        </div>
+      `;
+    }
+
+    window.downloadTenderJpgById = function(id) {
+      const t = tendersData[id];
+      if (!t) return;
+      const element = document.getElementById('tenderCaptureArea');
+      if (!element) return;
+
+      const originalBoxShadow = element.style.boxShadow;
+      element.style.boxShadow = 'none';
+
+      html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Закупка_${t.number || 'unknown'}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.click();
+        element.style.boxShadow = originalBoxShadow;
+      }).catch(err => {
+        alert('Ошибка при создании картинки: ' + err.message);
+        element.style.boxShadow = originalBoxShadow;
+      });
+    };
+
+    // Оставим старую функцию на случай внешних вызовов
+    window.downloadTenderJpg = function(tenderNumber) {
+      const element = document.getElementById('tenderCaptureArea');
+      if (!element) return;
+      const originalBoxShadow = element.style.boxShadow;
+      element.style.boxShadow = 'none';
+      html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Закупка_${tenderNumber}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.click();
+        element.style.boxShadow = originalBoxShadow;
+      }).catch(err => {
+        alert('Ошибка при создании картинки: ' + err.message);
+        element.style.boxShadow = originalBoxShadow;
+      });
+    };
+
+    function renderTenders() {
+      const container = document.getElementById('tendersContainer');
+      if (!container) return;
+      updateTenderCreateButton();
+
+      const entries = Object.entries(tendersData).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+      if (entries.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-gray);">Активных закупок нет.</p>';
+        return;
+      }
+
+      const canManage = canCreateTender();
+      let html = '';
+
+      entries.forEach(([id, ten]) => {
         const pubD = ten.pubDate ? new Date(ten.pubDate).toLocaleDateString('ru-RU') : '—';
         const endD = ten.endDate ? new Date(ten.endDate).toLocaleDateString('ru-RU') : '—';
-        const formattedPrice = ten.price.toLocaleString('ru-RU', { minimumFractionDigits: 2 });
+        const priceNum = Number(ten.price) || 0;
+        const formattedPrice = priceNum.toLocaleString('ru-RU', { minimumFractionDigits: 2 });
+        const statusColor = getTenderStatusColor(ten.status);
+        const appsCount = ten.applications ? Object.keys(ten.applications).length : 0;
+        const userApplied = currentUser && ten.applications && ten.applications[currentUser.uid];
+        const canApply = canApplyToTender(ten);
 
-        document.getElementById('tenderDetailContent').innerHTML = `
-            <div id="tenderCaptureArea" style="background: #fff; padding: 10px;">
-                <div class="tender-detail-header">
-                    <div>
-                        <div class="tender-law">${ten.law}</div>
-                        <div style="margin-bottom: 20px;">
-                            <span class="tender-number" style="font-size: 24px;">${ten.number}</span>
-                            <span class="tender-status">${ten.status}</span>
-                        </div>
-                        <div class="tender-obj-title">Объект закупки</div>
-                        <div class="tender-obj-text">${ten.object}</div>
-                        <div class="tender-obj-title">Заказчик</div>
-                        <div class="tender-customer">${ten.customer}</div>
-                    </div>
-                    <div class="tender-card-right" style="border: 1px solid var(--border-color); border-radius: 4px; padding: 20px;">
-                        <div class="tender-price-label">Начальная цена</div>
-                        <div class="tender-price">${formattedPrice} ₽</div>
-                        
-                        <div class="tender-dates" style="margin-bottom: 10px;">
-                            <div><div class="tender-date-label">Размещено</div><div class="tender-date-val">${pubD}</div></div>
-                            <div><div class="tender-date-label">Обновлено</div><div class="tender-date-val">${pubD}</div></div>
-                        </div>
-                        <div>
-                            <div class="tender-date-label">Окончание подачи заявок</div>
-                            <div class="tender-date-val">${endD}</div>
-                        </div>
-                    </div>
-                </div>
+        let actionsHtml = '';
+        if (canManage) {
+          actionsHtml += `<button class="btn-edit" onclick="event.stopPropagation(); editTender('${id}')" style="padding: 5px 10px; font-size: 12px;">✎ Изменить</button>`;
+          actionsHtml += `<button class="btn-delete-news" onclick="event.stopPropagation(); deleteTender('${id}')" style="padding: 5px 10px; font-size: 12px;">✕ Удалить</button>`;
+          if (appsCount > 0) {
+            actionsHtml += `<button class="btn-view" onclick="event.stopPropagation(); viewApplications('${id}')" style="padding: 5px 10px; font-size: 12px;">📋 Заявки (${appsCount})</button>`;
+          }
+        } else if (canApply) {
+          actionsHtml += `<button class="btn-approve" onclick="event.stopPropagation(); applyToTender('${id}')">Подать заявку</button>`;
+        } else if (userApplied) {
+          actionsHtml += `<span style="color: #28a745; font-weight: 700; font-size: 13px;">✓ Заявка подана</span>`;
+        }
 
-                <div class="tender-detail-section">
-                    <h3>Общая информация о закупке</h3>
-                    <div class="tender-detail-row"><div class="tender-detail-label">Способ определения поставщика:</div><div class="tender-detail-value">${ten.law}</div></div>
-                    <div class="tender-detail-row"><div class="tender-detail-label">Заказчик:</div><div class="tender-detail-value">${ten.customer}</div></div>
-                    <div class="tender-detail-row"><div class="tender-detail-label">Наименование объекта закупки:</div><div class="tender-detail-value">${ten.object}</div></div>
-                </div>
-
-                <div class="tender-detail-section">
-                    <h3>Преимущества, требования к участникам</h3>
-                    <div class="tender-detail-row"><div class="tender-detail-label">Требования к участникам:</div><div class="tender-detail-value">${ten.requirements || 'Не установлены'}</div></div>
-                </div>
-
-                <div class="tender-detail-section" style="margin-bottom: 0;">
-                    <h3>Контактная информация</h3>
-                    <div class="tender-detail-row"><div class="tender-detail-label">Ответственное должностное лицо:</div><div class="tender-detail-value">${ten.contact || 'Не указано'}</div></div>
-                    <div class="tender-detail-row"><div class="tender-detail-label">Место нахождения:</div><div class="tender-detail-value">603092, г. Южный, ул. Карла Маркса, д. 2</div></div>
-                </div>
+        let contractorHtml = '';
+        if (ten.contractor) {
+          contractorHtml = `
+            <div style="margin-top: 15px; padding: 12px; background: #d4edda; border-radius: 4px; border-left: 4px solid #28a745;">
+              <div style="font-size: 11px; color: #155724; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">Подрядчик</div>
+              <div style="font-size: 15px; color: #155724; font-weight: 700;">${escapeHtml(ten.contractor.name)}</div>
+              <div style="font-size: 12px; color: #155724;">${escapeHtml(ten.contractor.email || '')}</div>
             </div>
-            
-            <div style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 20px; display: flex; gap: 15px;">
-                <button class="auth-btn" onclick="downloadTenderJpg('${ten.number}')" style="background: var(--accent-blue);">Скачать в JPG</button>
+          `;
+        }
+
+        html += `
+          <div class="tender-card" style="cursor: pointer;" onclick="viewTender('${id}')">
+            <div class="tender-card-left">
+              <div class="tender-law">${escapeHtml(ten.law || '')}</div>
+              <div>
+                <span class="tender-number">${escapeHtml(ten.number || '')}</span>
+                <span class="tender-status" style="color: ${statusColor};">${escapeHtml(ten.status || '')}</span>
+              </div>
+              <div class="tender-obj-title">Объект закупки</div>
+              <div class="tender-obj-text">${escapeHtml(ten.object || '')}</div>
+              <div class="tender-obj-title">Заказчик</div>
+              <div class="tender-customer">${escapeHtml(ten.customer || '')}</div>
+              ${contractorHtml}
+              ${actionsHtml ? `<div style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;" onclick="event.stopPropagation();">${actionsHtml}</div>` : ''}
             </div>
-        `; 
+            <div class="tender-card-right">
+              <div class="tender-price-label">Начальная цена</div>
+              <div class="tender-price">${formattedPrice} ₽</div>
+              <div class="tender-dates">
+                <div><div class="tender-date-label">Размещено</div><div class="tender-date-val">${pubD}</div></div>
+                <div><div class="tender-date-label">Окончание подачи</div><div class="tender-date-val">${endD}</div></div>
+              </div>
+              <button class="tender-action-btn" onclick="event.stopPropagation(); viewTender('${id}')">Подробнее →</button>
+            </div>
+          </div>
+        `;
+      });
 
-        navigate('tender-view');
-    };
+      container.innerHTML = html;
+    }
 
-    window.downloadTenderJpg = function(tenderNumber) {
-        const element = document.getElementById('tenderCaptureArea');
-        if (!element) return;
-        
-        const originalBoxShadow = element.style.boxShadow;
-        element.style.boxShadow = 'none';
-        
-        html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
-            const link = document.createElement('a');
-            link.download = `Закупка_${tenderNumber}.jpg`;
-            link.href = canvas.toDataURL('image/jpeg', 0.95);
-            link.click();
-            element.style.boxShadow = originalBoxShadow;
-        }).catch(err => {
-            alert('Ошибка при создании картинки: ' + err.message);
-            element.style.boxShadow = originalBoxShadow;
-        });
-    };
+    onValue(ref(db, 'tenders'), (snapshot) => {
+      tendersData = snapshot.exists() ? snapshot.val() : {};
+      updateTenderCreateButton();
+      if (document.getElementById('tendersContainer')) renderTenders();
+
+      // Если открыта страница просмотра — перерисовать
+      const viewPage = document.getElementById('page-tender-view');
+      if (viewPage && viewPage.classList.contains('active') && currentViewingTenderId) {
+        if (tendersData[currentViewingTenderId]) {
+          renderTenderDetail(currentViewingTenderId);
+        } else {
+          currentViewingTenderId = null;
+          navigate('tenders');
+        }
+      }
+
+      // Если открыто модальное окно заявок — обновить
+      if (currentApplicationsTenderId) {
+        const appsModal = document.getElementById('applicationsModal');
+        if (appsModal && appsModal.style.display === 'flex') {
+          if (tendersData[currentApplicationsTenderId]) {
+            viewApplications(currentApplicationsTenderId);
+          } else {
+            closeApplicationsModal();
+          }
+        }
+      }
+    });
 
     // ---------- РОУТИНГ ----------
     const routes = { 
@@ -2843,8 +3301,8 @@
       }
 
       if (route === 'tenders') {
-          const btn = document.getElementById('btnCreateTender');
-          if (btn) btn.style.display = canCreateTender() ? 'block' : 'none';
+          if (typeof updateTenderCreateButton === 'function') updateTenderCreateButton();
+          if (typeof renderTenders === 'function' && document.getElementById('tendersContainer')) renderTenders();
       }
 
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));

@@ -343,6 +343,33 @@
     .tender-detail-label { font-size: 14px; color: var(--text-gray); margin-bottom: 4px; }
     .tender-detail-value { font-size: 16px; color: var(--text-dark); line-height: 1.4; }
 
+    /* ЗАГЛУШКА ТЕХНИЧЕСКИХ РАБОТ */
+    #maintenanceOverlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(135deg, #0a192f, #112240, #0a192f);
+      background-size: 200% 200%;
+      animation: gradientBG 10s ease infinite;
+      z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center;
+      color: #e6f1ff; text-align: center; font-family: var(--font-main);
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .maint-box {
+      background: rgba(17, 34, 64, 0.8); border: 1px solid rgba(100, 255, 218, 0.2);
+      padding: 50px 40px; border-radius: 12px; backdrop-filter: blur(10px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5); max-width: 600px; width: 90%;
+      animation: fadeIn 0.8s ease;
+    }
+    .maint-icon { font-size: 80px; display: inline-block; animation: spin 6s linear infinite; margin-bottom: 20px; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .maint-title { font-size: 32px; font-weight: 700; color: #64ffda; margin-bottom: 20px; letter-spacing: 1px; }
+    .maint-text { font-size: 16px; line-height: 1.8; color: #8892b0; margin-bottom: 30px; }
+    .maint-btn { background: transparent; border: 1px solid #64ffda; color: #64ffda; padding: 10px 20px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: 0.3s; font-family: var(--font-main); }
+    .maint-btn:hover { background: rgba(100, 255, 218, 0.1); }
+
     .site-footer { background: #1e2a3a; color: rgba(255, 255, 255, 0.7); padding: 40px 30px 30px; font-size: 14px; border-top: 4px solid var(--primary-blue); }
     .footer-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
     .footer-col h4 { color: var(--white); font-size: 16px; margin-bottom: 15px; font-weight: 700; }
@@ -350,6 +377,16 @@
   </style>
 </head>
 <body>
+
+  <!-- ЗАГЛУШКА ТЕХ. РАБОТ -->
+  <div id="maintenanceOverlay">
+    <div class="maint-box">
+      <div class="maint-icon">⚙️</div>
+      <h1 class="maint-title">Технические работы</h1>
+      <p class="maint-text">Уважаемые граждане! На портале проводятся плановые технические работы.<br>Приносим извинения за временные неудобства. Мы скоро вернемся!</p>
+      <button class="maint-btn" onclick="window.location.hash = '#login'; updateMaintenanceUI();">Вход для сотрудников</button>
+    </div>
+  </div>
 
   <!-- Модальные окна -->
   <div class="doc-modal-overlay" id="publicDocModal">
@@ -1070,6 +1107,12 @@
             <tbody id="adminTableBody"><tr><td colspan="8" style="text-align:center;">Загрузка данных...</td></tr></tbody>
           </table>
         </div>
+
+        <div class="card" style="border-top-color: var(--danger); margin-top: 30px;">
+          <h3>Режим технического обслуживания</h3>
+          <p style="color: var(--text-gray); margin-bottom: 20px;">Временно ограничивает доступ к порталу для всех пользователей, кроме администраторов. Идеально для проведения обновлений или плановых работ.</p>
+          <button id="btnMaintenanceToggle" class="auth-submit" onclick="toggleMaintenanceMode()" style="max-width: 300px; background: var(--danger);">Включить тех. работы</button>
+        </div>
       </div>
 
       <div id="adminOrgSection" style="display: none;">
@@ -1270,6 +1313,9 @@
     let currentApplicationsTenderId = null;
     let currentApplicationTenderId = null;
 
+    // ---- Режим тех. работ ----
+    let isMaintenanceMode = false;
+
     const roleNames = {
       'user': 'Гражданин',
       'admin': 'Администратор',
@@ -1391,6 +1437,39 @@
         default: return 'var(--text-dark)';
       }
     }
+
+    function updateMaintenanceUI() {
+        const overlay = document.getElementById('maintenanceOverlay');
+        if (!overlay) return;
+        
+        const btn = document.getElementById('btnMaintenanceToggle');
+        if (btn) {
+            if (isMaintenanceMode) {
+                btn.textContent = 'Выключить тех. работы';
+                btn.style.background = 'var(--success)';
+            } else {
+                btn.textContent = 'Включить тех. работы';
+                btn.style.background = 'var(--danger)';
+            }
+        }
+        
+        const isLoginRoute = location.hash === '#login';
+        if (isMaintenanceMode && (!currentUser || currentUser.role !== 'admin') && !isLoginRoute) {
+            overlay.style.display = 'flex';
+        } else {
+            overlay.style.display = 'none';
+        }
+    }
+
+    window.toggleMaintenanceMode = async function() {
+        if (!currentUser || currentUser.role !== 'admin') return;
+        const newState = !isMaintenanceMode;
+        const action = newState ? 'включить' : 'выключить';
+        if (!confirm(`Вы уверены, что хотите ${action} режим технических работ?`)) return;
+        try {
+            await set(ref(db, 'settings/maintenance'), newState);
+        } catch (e) { alert('Ошибка: ' + e.message); }
+    };
 
     // ---------- ОРГСТРУКТУРА ----------
     function renderOrgStructure() {
@@ -1580,6 +1659,7 @@
       if (typeof renderTenders === 'function' && document.getElementById('tendersContainer')) {
         renderTenders();
       }
+      updateMaintenanceUI();
     }
 
     window.handleHeaderAuthClick = function() { if (currentUser) navigate('cabinet'); else navigate('login'); }
@@ -1631,7 +1711,12 @@
       }
     });
 
-    // ---------- СЛУШАТЕЛЬ ПОЛЬЗОВАТЕЛЕЙ ----------
+    // ---------- СЛУШАТЕЛИ БАЗЫ ДАННЫХ ----------
+    onValue(ref(db, 'settings/maintenance'), (snapshot) => {
+        isMaintenanceMode = snapshot.exists() ? snapshot.val() : false;
+        updateMaintenanceUI();
+    });
+
     onValue(ref(db, 'users'), (snapshot) => {
       allUsersData = snapshot.exists() ? snapshot.val() : {};
       
@@ -1696,6 +1781,7 @@
       if (currentRoute === 'cabinet' || currentRoute === 'admin' || currentRoute === 'news' || currentRoute === 'personnel' || currentRoute === 'personnel-view' || currentRoute === 'edo') {
         navigate(currentRoute);
       }
+      updateMaintenanceUI();
     });
 
     // ---------- РЕДАКТИРОВАНИЕ ПРОФИЛЯ ----------
@@ -1855,6 +1941,7 @@
         tbody.appendChild(tr);
       }
       if (!hasUsers) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Нет других пользователей</td></tr>';
+      updateMaintenanceUI();
     }
 
     window.changeUserName = async function(uid, inputElement) {
@@ -3540,6 +3627,7 @@
 
       if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateMaintenanceUI();
     } 
     
     document.querySelectorAll('#navMenu a').forEach(a => {

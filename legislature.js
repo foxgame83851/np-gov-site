@@ -442,11 +442,11 @@ window.previewLegisDoc = function() {
     if (parts.length >= 3) nameHtml = `${parts[0]} ${parts[1][0]}.${parts[2][0]}.`;
     else if (parts.length === 2) nameHtml = `${parts[0]} ${parts[1][0]}.`;
 
-    const bodyHtml = body.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
-    let recipientHtml = recipient ? `<div style="text-align: right; width: 50%; font-size: 12pt;">${recipient.replace(/\n/g, '<br>')}</div>` : '<div></div>';
+    const bodyHtml = body.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px; color: #000;">${p.trim()}</p>`).join('');
+    let recipientHtml = recipient ? `<div style="text-align: right; width: 50%; font-size: 12pt; color: #000;">${recipient.replace(/\n/g, '<br>')}</div>` : '<div></div>';
 
     const html = `
-      <div style="text-align: center; margin-bottom: 20px;">
+      <div style="text-align: center; margin-bottom: 20px; color: #000;">
         <img src="coat.png" style="height: 80px; margin-bottom: 10px;"><br>
         <div style="font-size: 12pt; font-weight: bold;">ЗАКОНОДАТЕЛЬНОЕ СОБРАНИЕ НИЖЕГОРОДСКОЙ ОБЛАСТИ</div>
         <div style="font-size: 10pt; font-weight: bold; margin-bottom: 15px;">ТРЕТЬЕГО СОЗЫВА</div>
@@ -454,19 +454,23 @@ window.previewLegisDoc = function() {
         <div style="font-size: 14pt; font-weight: bold;">${currentUser.name}</div>
       </div>
       <hr style="border-top: 2px solid #000; margin-bottom: 15px;">
-      <div style="display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 20px;">
-        <div>Кремль, корп. 2, Нижний Новгород, 603082<br>тел.: (831) 419-60-60, 419-38-25 (факс)</div>
+      <div style="display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 20px; color: #000;">
+        <div>г. Южный, ул. Карла Маркса, д. 2, 603082<br>тел.: (831) 419-60-60, 419-38-25 (факс)</div>
         ${recipientHtml}
       </div>
-      <div style="display:flex; justify-content:space-between; margin: 20px 0; font-size: 12pt;">
+      <div style="display:flex; justify-content:space-between; margin: 20px 0; font-size: 12pt; color: #000;">
         <div>${dateInput} № ${number}</div>
         <div>На № _______ от _________</div>
       </div>
-      <div style="font-size: 14pt; line-height: 1.5; margin-bottom: 30px;">${bodyHtml}</div>
       
-      <!-- БЛОК ПОДПИСИ: ТЕКСТ - ЭП - ФИО -->
-      <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: center; gap: 15px;">
-        <div style="font-size: 11pt; line-height: 1.3; color: #000; width: 25%;">
+      <!-- ЗАГОЛОВОК ПИСЬМА -->
+      <div style="text-align: center; font-weight: bold; font-size: 14pt; margin-bottom: 20px; color: #000;">${title}</div>
+
+      <div style="font-size: 14pt; line-height: 1.5; margin-bottom: 30px; color: #000;">${bodyHtml}</div>
+      
+      <!-- БЛОК ПОДПИСИ -->
+      <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: center; gap: 15px; color: #000;">
+        <div style="font-size: 11pt; line-height: 1.3; width: 25%;">
           С уважением,<br>
           ${sigTitle} Заксобрания<br>
           Нижегородской области
@@ -476,7 +480,7 @@ window.previewLegisDoc = function() {
           ${epBlock}
         </div>
 
-        <div style="font-size: 12pt; font-weight: bold; color: #000; width: 30%; text-align: right;">
+        <div style="font-size: 12pt; font-weight: bold; width: 30%; text-align: right;">
           ${nameHtml}
         </div>
       </div>
@@ -487,7 +491,7 @@ window.previewLegisDoc = function() {
     document.getElementById('btnPublishLegisDoc').style.display = 'block';
   } 
   else {
-    // Законопроект (Остается без изменений, ЭП там не нужна, так как подписывает Губернатор)
+    // Законопроект
     const title = document.getElementById('billTitle').value;
     const text = document.getElementById('billText').value;
     const note = document.getElementById('billNote').value;
@@ -495,16 +499,26 @@ window.previewLegisDoc = function() {
 
     if (!title || !text || !note || !fin) { alert('Заполните все поля законопроекта'); return; }
 
-    const formattedText = text.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
-    const formattedNote = note.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
-    const formattedFin = fin.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px;">${p.trim()}</p>`).join('');
+    // Определяем статус субъекта законодательной инициативы
+    let initiativeText = "Внесен депутатом Законодательного Собрания";
+    if (currentUser.position === 'Председатель') initiativeText = "Внесен Председателем Законодательного Собрания";
+    else if (currentUser.position === 'Заместитель председателя') initiativeText = "Внесен Заместителем Председателя Законодательного Собрания";
+
+    const formattedText = text.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px; color: #000;">${p.trim()}</p>`).join('');
+    const formattedNote = note.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px; color: #000;">${p.trim()}</p>`).join('');
+    const formattedFin = fin.split('\n').map(p => `<p style="text-indent: 1.25cm; text-align: justify; margin-bottom: 10px; color: #000;">${p.trim()}</p>`).join('');
 
     const html = `
       <!-- СТРАНИЦА 1: ЗАКОН -->
-      <div class="a4-page" style="page-break-after: always; position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white;">
+      <div class="a4-page" style="page-break-after: always; position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white; color: #000;">
+        
+        <!-- ДИНАМИЧЕСКАЯ ШАПКА -->
         <div style="text-align: right; font-size: 11pt; line-height: 1.2; margin-bottom: 50px;">
-          Внесен Губернатором области<br>Проект № ____
+          ${initiativeText}<br>
+          ${currentUser.name}<br>
+          Проект № ____
         </div>
+
         <div style="text-align: center; margin-bottom: 20px;">
           <div style="font-size: 14pt; font-weight: bold; letter-spacing: 1px;">НИЖЕГОРОДСКАЯ ОБЛАСТЬ</div>
           <div style="font-size: 24pt; font-weight: bold; letter-spacing: 5px; margin: 15px 0;">З А К О Н</div>
@@ -521,11 +535,11 @@ window.previewLegisDoc = function() {
           <div style="font-size: 12pt; line-height: 1.2;">Губернатор<br>Нижегородской области</div>
           <div style="font-size: 12pt; font-weight: bold;">И.В. Шаповал</div>
         </div>
-        <div style="margin-top: 30px; font-size: 12pt;">Нижний Новгород<br>«___» _________ 2026 года<br>№ ____</div>
+        <div style="margin-top: 30px; font-size: 12pt;">г. Южный<br>«___» _________ 2026 года<br>№ ____</div>
       </div>
 
       <!-- СТРАНИЦА 2: ПОЯСНИТЕЛЬНАЯ ЗАПИСКА -->
-      <div class="a4-page" style="page-break-after: always; position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white;">
+      <div class="a4-page" style="page-break-after: always; position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white; color: #000;">
         <div style="text-align: center; margin-bottom: 30px;">
           <div style="font-size: 14pt; font-weight: bold; margin-bottom: 20px;">ПОЯСНИТЕЛЬНАЯ ЗАПИСКА</div>
           <div style="font-size: 12pt;">к проекту закона Нижегородской области «${title}»</div>
@@ -536,7 +550,7 @@ window.previewLegisDoc = function() {
       </div>
 
       <!-- СТРАНИЦА 3: ФИНАНСОВО-ЭКОНОМИЧЕСКОЕ ОБОСНОВАНИЕ -->
-      <div class="a4-page" style="position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white;">
+      <div class="a4-page" style="position: relative; width: 100%; min-height: 297mm; padding: 20mm; box-sizing: border-box; background: white; color: #000;">
         <div style="text-align: center; margin-bottom: 30px;">
           <div style="font-size: 14pt; font-weight: bold; margin-bottom: 20px;">ФИНАНСОВО-ЭКОНОМИЧЕСКОЕ ОБОСНОВАНИЕ</div>
           <div style="font-size: 12pt;">проекта закона Нижегородской области «${title}»</div>

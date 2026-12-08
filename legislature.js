@@ -65,7 +65,7 @@ export function renderLegislature(user) {
       <div class="card" style="border-top-color: var(--primary-blue); padding: 20px;">
         <div class="tabs" style="margin-bottom: 25px; flex-wrap: wrap;">
           <button class="tab-btn active" id="tabLegisChairman" onclick="window.switchLegisTab('chairman')">Председатель</button>
-          <button class="tab-btn" id="tabLegisBills" onclick="window.switchLegisTab('bills')">📜 Законопроекты</button>
+          <button class="tab-btn" id="tabLegisBills" onclick="window.switchLegisTab('bills')">Законопроекты</button>
           <button class="tab-btn" id="tabLegisDeputies" onclick="window.switchLegisTab('deputies')">Депутаты</button>
           <button class="tab-btn" id="tabLegisCommittees" onclick="window.switchLegisTab('committees')">Комитеты</button>
           <button class="tab-btn" id="tabLegisSessions" onclick="window.switchLegisTab('sessions')">Заседания</button>

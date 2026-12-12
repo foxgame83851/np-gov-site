@@ -268,3 +268,37 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
 .footer-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
 .footer-col h4 { color: var(--white); font-size: 16px; margin-bottom: 15px; font-weight: 700; }
 .footer-disclaimer { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 20px; margin-top: 10px; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+/* --- Дополнительные стили для ЭДО --- */
+.doc-header-blue { color: #000080; text-align: center; margin-bottom: 25px; }
+.doc-header-blue h1 { font-size: 18pt; font-weight: bold; margin-bottom: 5px; font-family: 'Times New Roman', serif; letter-spacing: 1px; }
+.doc-header-blue h2 { font-size: 14pt; font-weight: bold; text-transform: uppercase; }
+.doc-header-blue p { font-size: 12pt; margin-bottom: 2px; }
+
+.doc-letter-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 11pt; }
+.doc-letter-sender { width: 50%; color: #000080; font-weight: bold; }
+.doc-letter-sender p { margin-bottom: 3px; color: #000; font-weight: normal; font-size: 10pt; }
+.doc-letter-recipient { width: 45%; text-align: right; line-height: 1.2; }
+
+.doc-signature-block { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; }
+.doc-signature-fio { font-size: 14pt; font-weight: bold; }
+.doc-signature-img { font-family: 'Brush Script MT', cursive; font-size: 28pt; color: #1a237e; transform: rotate(-5deg); margin-bottom: -10px; }
+
+/* Печать (Имитация) */
+.doc-stamp {
+  position: absolute;
+  bottom: 50px; left: 100px;
+  width: 140px; height: 140px;
+  border: 3px solid #4a148c;
+  border-radius: 50%;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  color: #4a148c; font-family: 'Times New Roman', serif; font-size: 8pt; text-align: center;
+  opacity: 0.7; transform: rotate(-15deg);
+  pointer-events: none;
+}
+.doc-stamp-inner { border: 1px solid #4a148c; border-radius: 50%; width: 90px; height: 90px; display: flex; justify-content: center; align-items: center; font-weight: bold; margin-top: 5px; }
+
+/* Карточки документов на публичной странице */
+.pub-doc-card { background: #fff; border: 1px solid var(--border-color); border-left: 4px solid var(--primary-blue); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.pub-doc-title { font-size: 16px; font-weight: bold; color: var(--primary-blue); margin-bottom: 10px; }
+.pub-doc-meta { font-size: 13px; color: var(--text-gray); margin-bottom: 15px; }
+.pub-doc-btn { align-self: flex-start; background: var(--primary-blue); color: #fff; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }

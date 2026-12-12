@@ -1,318 +1,396 @@
 import { db, ref, set, get, push, remove, onValue } from './firebase-config.js';
 import { escapeHtml, canCreateEdo } from './utils.js';
 
+const EDO_TYPES = ['Указ', 'Постановление', 'Распоряжение', 'Приказ', 'Письмо'];
+const GAME_NOTICE = 'ИГРОВОЙ ДОКУМЕНТ · НЕ ЯВЛЯЕТСЯ ОФИЦИАЛЬНЫМ НОРМАТИВНЫМ ПРАВОВЫМ АКТОМ';
+let edoArchiveUnsubscribe = null;
+
+function getEdoElement(id) {
+    return document.getElementById(id);
+}
+
+function getEdoSigner(uid) {
+    return (typeof allUsersData !== 'undefined' && allUsersData && allUsersData[uid]) || null;
+}
+
+function getSignerDepartment(signer) {
+    return String(signer?.department || signer?.ministry || signer?.organization || 'Правительство Нижегородской области').trim();
+}
+
+function canSignEdo(signer) {
+    if (!signer || signer.status !== 'Подтвержден' || !signer.signature) return false;
+    const position = String(signer.position || '').toLowerCase();
+    const department = getSignerDepartment(signer);
+    return signer.role === 'admin'
+        || signer.role === 'governor'
+        || signer.role === 'deputy_governor'
+        || department === 'Аппарат Правительства'
+        || position.includes('министр')
+        || position.includes('губернатор')
+        || position.includes('заместитель губернатора');
+}
+
+function getAvailableEdoTypes(signer) {
+    if (!signer) return [];
+    const position = String(signer.position || '').toLowerCase();
+    const isAdminOrGovernor = signer.role === 'admin'
+        || signer.role === 'governor'
+        || position.includes('губернатор');
+    const isDeputyOrApparatus = signer.role === 'deputy_governor'
+        || position.includes('заместитель губернатора')
+        || getSignerDepartment(signer) === 'Аппарат Правительства';
+    const isMinister = position.includes('министр');
+
+    if (isAdminOrGovernor) return EDO_TYPES.slice();
+    if (isDeputyOrApparatus) return ['Постановление', 'Распоряжение', 'Письмо'];
+    if (isMinister) return ['Приказ', 'Письмо'];
+    return [];
+}
+
+function appendOption(select, value, label) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+}
+
 window.switchEdoTab = function(tab) {
-    if(tab === 'create') {
-        document.getElementById('tabEdoCreate').classList.add('active');
-        document.getElementById('tabEdoArchive').classList.remove('active');
-        document.getElementById('edoCreateSection').style.display = 'block';
-        document.getElementById('edoArchiveSection').style.display = 'none';
-    } else {
-        document.getElementById('tabEdoCreate').classList.remove('active');
-        document.getElementById('tabEdoArchive').classList.add('active');
-        document.getElementById('edoCreateSection').style.display = 'none';
-        document.getElementById('edoArchiveSection').style.display = 'block';
-        renderEdoArchive();
-    }
+    const createTab = getEdoElement('tabEdoCreate');
+    const archiveTab = getEdoElement('tabEdoArchive');
+    const createSection = getEdoElement('edoCreateSection');
+    const archiveSection = getEdoElement('edoArchiveSection');
+    if (!createTab || !archiveTab || !createSection || !archiveSection) return;
+
+    const showCreate = tab === 'create';
+    createTab.classList.toggle('active', showCreate);
+    archiveTab.classList.toggle('active', !showCreate);
+    createSection.style.display = showCreate ? 'block' : 'none';
+    archiveSection.style.display = showCreate ? 'none' : 'block';
+    if (!showCreate) window.renderEdoArchive();
 };
 
-// Заполняем список подписантов и типов документов
 window.updateEdoFormTypes = function() {
-    const signerSelect = document.getElementById('edoSignerSelect');
-    const typeSelect = document.getElementById('edoDocType');
-    const currentVal = signerSelect.value;
+    const departmentSelect = getEdoElement('edoDepartmentSelect');
+    const signerSelect = getEdoElement('edoSignerSelect');
+    if (!departmentSelect || !signerSelect) return;
 
-    signerSelect.innerHTML = '<option value="">-- Выберите подписанта --</option>';
-    typeSelect.innerHTML = '<option value="">-- Выберите тип --</option>';
+    const previousDepartment = departmentSelect.value;
+    const previousSigner = signerSelect.value;
+    const departments = new Set();
 
-    let availableTypes = new Set();
-
-    for (const uid in allUsersData) {
-        const u = allUsersData[uid];
-        if (!u) continue; // Пропускаем пустых пользователей
-
-        if (u.status === 'Подтвержден' && u.signature) {
-            // Принудительно делаем строки в нижнем регистре, чтобы избежать ошибок undefined
-            const pos = String(u.position || '').toLowerCase();
-            const dept = String(u.department || '');
-
-            let isAdmin = (u.role === 'admin');
-            let isGov = (u.role === 'governor' || pos.includes('губернатор'));
-            let isDeputy = (u.role === 'deputy_governor' || pos.includes('заместитель губернатора'));
-            let isApparatus = (dept === 'Аппарат Правительства');
-            let isMinister = pos.includes('министр');
-
-            if (isAdmin || isGov || isDeputy || isApparatus || isMinister) {
-                const opt = document.createElement('option');
-                opt.value = uid;
-                opt.textContent = `${u.name || 'Без имени'} (${u.position || (isAdmin ? 'Администратор' : 'Госслужащий')})`;
-                signerSelect.appendChild(opt);
-
-                if (isAdmin || isGov) {
-                    // Админ и Губернатор могут создавать всё
-                    availableTypes.add('Указ');
-                    availableTypes.add('Постановление');
-                    availableTypes.add('Распоряжение');
-                    availableTypes.add('Приказ');
-                    availableTypes.add('Письмо');
-                } else if (isDeputy || isApparatus) {
-                    availableTypes.add('Постановление');
-                    availableTypes.add('Распоряжение');
-                    availableTypes.add('Письмо');
-                } else if (isMinister) {
-                    availableTypes.add('Приказ');
-                    availableTypes.add('Письмо');
-                }
-            }
-        }
-    }
-
-    signerSelect.value = currentVal;
-
-    Array.from(availableTypes).forEach(t => {
-        const opt = document.createElement('option');
-        opt.value = t;
-        opt.textContent = t;
-        typeSelect.appendChild(opt);
+    Object.values(typeof allUsersData !== 'undefined' && allUsersData ? allUsersData : {}).forEach(user => {
+        if (canSignEdo(user)) departments.add(getSignerDepartment(user));
     });
+
+    departmentSelect.innerHTML = '';
+    appendOption(departmentSelect, '', '-- Выберите ведомство --');
+    [...departments].sort((a, b) => a.localeCompare(b, 'ru')).forEach(dept => appendOption(departmentSelect, dept, dept));
+    departmentSelect.value = departments.has(previousDepartment) ? previousDepartment : '';
+
+    signerSelect.innerHTML = '';
+    appendOption(signerSelect, '', '-- Выберите подписанта --');
+    Object.entries(typeof allUsersData !== 'undefined' && allUsersData ? allUsersData : {})
+        .filter(([, user]) => canSignEdo(user) && (!departmentSelect.value || getSignerDepartment(user) === departmentSelect.value))
+        .sort((a, b) => String(a[1].name || '').localeCompare(String(b[1].name || ''), 'ru'))
+        .forEach(([uid, user]) => appendOption(
+            signerSelect,
+            uid,
+            `${user.name || 'Без имени'} (${user.position || 'Госслужащий'})`
+        ));
+
+    signerSelect.value = [...signerSelect.options].some(option => option.value === previousSigner) ? previousSigner : '';
+    window.updateEdoDocTypeOptions();
 };
 
+window.updateEdoDocTypeOptions = function() {
+    const signerSelect = getEdoElement('edoSignerSelect');
+    const typeSelect = getEdoElement('edoDocType');
+    if (!signerSelect || !typeSelect) return;
+
+    const previousType = typeSelect.value;
+    const signer = getEdoSigner(signerSelect.value);
+    const availableTypes = getAvailableEdoTypes(signer);
+    typeSelect.innerHTML = '';
+    appendOption(typeSelect, '', '-- Выберите тип --');
+    availableTypes.forEach(type => appendOption(typeSelect, type, type));
+    typeSelect.value = availableTypes.includes(previousType) ? previousType : '';
+    window.updateEdoDocTypeUI();
+};
 
 window.updateEdoDocTypeUI = function() {
-    const type = document.getElementById('edoDocType').value;
-    const isLetter = (type === 'Письмо');
-    document.getElementById('edoRecipientGroup').style.display = isLetter ? 'block' : 'none';
-    document.getElementById('edoGreetingGroup').style.display = isLetter ? 'block' : 'none';
+    const typeSelect = getEdoElement('edoDocType');
+    if (!typeSelect) return;
+    const isLetter = typeSelect.value === 'Письмо';
+    const recipient = getEdoElement('edoRecipientGroup');
+    const greeting = getEdoElement('edoGreetingGroup');
+    if (recipient) recipient.style.display = isLetter ? 'block' : 'none';
+    if (greeting) greeting.style.display = isLetter ? 'block' : 'none';
 };
 
-// Вспомогательная функция для генерации блока Электронной подписи
 function getEdoSignatureBlock(signer) {
-    const sig = signer.signature || {};
+    const signature = signer.signature || {};
+    const owner = signature.owner || signer.name || 'Не указан';
+    const certificate = signature.certId || 'Не указан';
+    const validFrom = signature.validFrom || '—';
+    const validTo = signature.validTo || '—';
+
     return `
-        <div class="ep-block" style="margin-top: 30px; margin-left: auto;">
-            <div class="ep-header">
-                <div class="ep-icon" style="font-size: 24px;">🛡️</div>
-                <div class="ep-text-top">
-                    Владелец: <strong>${escapeHtml(signer.name)}</strong><br>
-                    Должность: ${escapeHtml(signer.position || '—')}
-                </div>
-            </div>
-            <div class="ep-black-bar">ДОКУМЕНТ ПОДПИСАН ЭЛЕКТРОННОЙ ПОДПИСЬЮ</div>
-            <div class="ep-details">
-                Сертификат: ${sig.certId || 'Нет данных'}<br>
-                Владелец: ${sig.owner || signer.name}<br>
-                Действителен: с ${sig.validFrom || '—'} до ${sig.validTo || '—'}
-            </div>
+      <section class="edo-signature-area">
+        <div class="edo-signature-line">
+          <div class="edo-signature-position">${escapeHtml(signer.position || 'Уполномоченное лицо')}</div>
+          <div class="edo-signature-mark">подпись</div>
+          <div class="edo-signature-name">${escapeHtml(signer.name || 'Без имени')}</div>
         </div>
+        <div class="ep-block">
+          <div class="ep-seal">ЭП</div>
+          <div class="ep-content">
+            <div class="ep-heading">СВЕДЕНИЯ ОБ ЭЛЕКТРОННОЙ ПОДПИСИ</div>
+            <div class="ep-status">ПОДПИСАНО В ИГРОВОЙ СИСТЕМЕ ДОКУМЕНТООБОРОТА</div>
+            <div class="ep-details">
+              Владелец: <strong>${escapeHtml(owner)}</strong><br>
+              Должность: ${escapeHtml(signer.position || '—')}<br>
+              Идентификатор: ${escapeHtml(certificate)}<br>
+              Период действия: ${escapeHtml(validFrom)} — ${escapeHtml(validTo)}
+            </div>
+            <div class="ep-note">Визуальный реквизит игрового проекта. Не является квалифицированной электронной подписью.</div>
+          </div>
+        </div>
+      </section>
+    `;
+}
+
+function getDocumentHeader(type, department) {
+    const titleByType = {
+        'Указ': 'УКАЗ',
+        'Постановление': 'ПОСТАНОВЛЕНИЕ',
+        'Распоряжение': 'РАСПОРЯЖЕНИЕ',
+        'Приказ': 'ПРИКАЗ'
+    };
+    const authority = type === 'Указ'
+        ? 'Губернатор Нижегородской области'
+        : type === 'Постановление' || type === 'Распоряжение'
+            ? 'Правительство Нижегородской области'
+            : department;
+
+    return `
+      <header class="edo-document-header">
+        <img class="edo-document-coat" src="coat.png" alt="Герб игрового региона">
+        <div class="edo-document-authority">${escapeHtml(authority)}</div>
+        <div class="edo-document-region">НИЖЕГОРОДСКАЯ ОБЛАСТЬ</div>
+        <h1 class="edo-document-kind">${titleByType[type]}</h1>
+      </header>
+    `;
+}
+
+function getDocumentMeta(date, number) {
+    return `
+      <div class="edo-document-meta">
+        <span class="edo-meta-date">${escapeHtml(date)} г.</span>
+        <span class="edo-meta-place">г. Южный</span>
+        <span class="edo-meta-number">№ <strong>${escapeHtml(number)}</strong></span>
+      </div>
+    `;
+}
+
+function formatDocumentBody(body) {
+    return body.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+        .map(line => `<p>${escapeHtml(line)}</p>`).join('');
+}
+
+function getLetterMarkup(signer, department, date, number, recipient, greeting, title, bodyHtml) {
+    return `
+      <header class="edo-letter-header">
+        <img class="edo-document-coat edo-letter-coat" src="coat.png" alt="Герб игрового региона">
+        <div class="edo-letter-sender">
+          <strong>${escapeHtml(department)}</strong>
+          <span>Нижегородская область, г. Южный</span>
+          <span>Адрес: ул. Карла Маркса, д. 2</span>
+        </div>
+        <div class="edo-letter-recipient">${escapeHtml(recipient).replace(/\r?\n/g, '<br>')}</div>
+      </header>
+      <div class="edo-letter-meta"><span>${escapeHtml(date)}</span><span>№ ${escapeHtml(number)}</span></div>
+      <h2 class="edo-document-title edo-letter-title">${escapeHtml(title)}</h2>
+      ${greeting ? `<p class="edo-letter-greeting">${escapeHtml(greeting)}</p>` : ''}
+      <div class="a4-body">${bodyHtml}</div>
+      ${getEdoSignatureBlock(signer)}
     `;
 }
 
 window.previewEdo = function() {
-    if(!canCreateEdo(currentUser)) { alert('У вас нет прав на создание документов.'); return; }
-    
-    const signerUid = document.getElementById('edoSignerSelect').value;
-    const type = document.getElementById('edoDocType').value;
-    const date = document.getElementById('edoDate').value || '__.__.____';
-    const number = document.getElementById('edoNumber').value || '___';
-    const title = document.getElementById('edoTitle').value.trim();
-    const body = document.getElementById('edoBody').value.trim();
-    const recipient = document.getElementById('edoRecipient').value.trim();
-    const greeting = document.getElementById('edoGreeting').value.trim();
-
-    if (!signerUid || !type || !title || !body) { alert('Заполните все обязательные поля!'); return; }
-
-    const signer = allUsersData[signerUid];
-    let html = '';
-
-    const bodyFormatted = body.split('\n').filter(p => p.trim()).map(p => `<p>${escapeHtml(p)}</p>`).join('');
-
-    if (type === 'Указ') {
-        html = `
-            <div class="doc-header-red">
-                <h1>УКАЗ</h1>
-                <h2>Губернатора Нижегородской области</h2>
-            </div>
-            <div class="doc-meta">
-                <span>${date} г.</span>
-                <span>№ <span class="doc-meta-line">${number}</span></span>
-            </div>
-            <div class="doc-title">${escapeHtml(title)}</div>
-            <div class="a4-body">${bodyFormatted}</div>
-            ${getEdoSignatureBlock(signer)}
-            <div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>
-        `;
-    } else if (type === 'Постановление') {
-        html = `
-            <div class="doc-header-red">
-                <h1>Правительство Нижегородской области</h1>
-                <h2>ПОСТАНОВЛЕНИЕ</h2>
-            </div>
-            <div class="doc-meta">
-                <span>${date} г.</span>
-                <span>№ <span class="doc-meta-line">${number}</span></span>
-            </div>
-            <div class="doc-title">${escapeHtml(title)}</div>
-            <div class="a4-body">${bodyFormatted}</div>
-            ${getEdoSignatureBlock(signer)}
-            <div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>
-        `;
-    } else if (type === 'Распоряжение') {
-        html = `
-            <div class="doc-header-red">
-                <h1>Правительство Нижегородской области</h1>
-                <h2>РАСПОРЯЖЕНИЕ</h2>
-            </div>
-            <div class="doc-meta">
-                <span>${date} г.</span>
-                <span>№ <span class="doc-meta-line">${number}</span></span>
-            </div>
-            <div class="doc-title">${escapeHtml(title)}</div>
-            <div class="a4-body">${bodyFormatted}</div>
-            ${getEdoSignatureBlock(signer)}
-            <div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>
-        `;
-    } else if (type === 'Приказ') {
-        html = `
-            <div class="doc-header-blue">
-                <p>${signer.department}</p>
-                <h1>ПРИКАЗ</h1>
-            </div>
-            <div class="doc-meta">
-                <span>${date}</span>
-                <span style="text-align:center;">г. Южный</span>
-                <span>№ <span class="doc-meta-line">${number}</span></span>
-            </div>
-            <div class="doc-title">${escapeHtml(title)}</div>
-            <div class="a4-body">${bodyFormatted}</div>
-            ${getEdoSignatureBlock(signer)}
-            <div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>
-        `;
-    } else if (type === 'Письмо') {
-        html = `
-            <div class="doc-letter-header">
-                <div class="doc-letter-sender">
-                    <h2>${escapeHtml(signer.position)}</h2>
-                    <p>Адрес места нахождения: г. Южный, ул. Карла Маркса, д. 2</p>
-                    <p>тел. 444-22-01, факс 444-22-02</p>
-                    <p>e-mail: government@nobl.motion.com</p>
-                    <div style="display:flex; justify-content:space-between; margin-top:15px; border-bottom:1px solid #000; color:#000;">
-                        <span>${date}</span>
-                        <span>№ ${number}</span>
-                    </div>
-                </div>
-                <div class="doc-letter-recipient">
-                    ${escapeHtml(recipient).replace(/\n/g, '<br>')}
-                </div>
-            </div>
-            <div class="doc-title" style="text-align:left; margin-top:20px;">${escapeHtml(title)}</div>
-            <div class="a4-body" style="text-align:center; margin-bottom: 20px;">
-                <strong>${escapeHtml(greeting)}</strong>
-            </div>
-            <div class="a4-body">${bodyFormatted}</div>
-            ${getEdoSignatureBlock(signer)}
-            <div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>
-        `;
+    if (!canCreateEdo(currentUser)) {
+        alert('У вас нет прав на создание документов.');
+        return;
     }
 
-    document.getElementById('edoPreview').innerHTML = html;
-    document.getElementById('btnPublishEdo').style.display = 'block';
-    document.getElementById('btnDownloadEdo').style.display = 'block';
+    const department = getEdoElement('edoDepartmentSelect')?.value || '';
+    const signerUid = getEdoElement('edoSignerSelect')?.value || '';
+    const type = getEdoElement('edoDocType')?.value || '';
+    const date = getEdoElement('edoDate')?.value.trim() || '__.__.____';
+    const number = getEdoElement('edoNumber')?.value.trim() || '___';
+    const title = getEdoElement('edoTitle')?.value.trim() || '';
+    const body = getEdoElement('edoBody')?.value.trim() || '';
+    const recipient = getEdoElement('edoRecipient')?.value.trim() || '';
+    const greeting = getEdoElement('edoGreeting')?.value.trim() || '';
+
+    if (!department || !signerUid || !type || !title || !body) {
+        alert('Выберите ведомство, подписанта и тип документа, заполните заголовок и текст.');
+        return;
+    }
+
+    const signer = getEdoSigner(signerUid);
+    if (!signer || !getAvailableEdoTypes(signer).includes(type)) {
+        alert('Выбранный подписант не имеет полномочий для этого типа документа.');
+        return;
+    }
+    if (type === 'Письмо' && !recipient) {
+        alert('Укажите адресата письма.');
+        return;
+    }
+
+    const bodyHtml = formatDocumentBody(body);
+    const heading = type === 'Письмо'
+        ? getLetterMarkup(signer, department, date, number, recipient, greeting, title, bodyHtml)
+        : `
+          ${getDocumentHeader(type, department)}
+          ${getDocumentMeta(date, number)}
+          <h2 class="edo-document-title">${escapeHtml(title)}</h2>
+          <div class="a4-body">${bodyHtml}</div>
+          ${getEdoSignatureBlock(signer)}
+        `;
+
+    const preview = getEdoElement('edoPreview');
+    preview.innerHTML = `
+      <article class="edo-document">
+        ${heading}
+        <footer class="doc-disclaimer">${GAME_NOTICE}</footer>
+      </article>
+    `;
+    getEdoElement('btnPublishEdo').style.display = 'block';
+    getEdoElement('btnDownloadEdo').style.display = 'block';
 };
 
 window.downloadEdoJpg = function() {
-    const element = document.getElementById('edoPreview');
-    if (!element || !element.innerHTML) return;
-    
-    html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = `Документ_${new Date().getTime()}.jpg`;
-        link.href = canvas.toDataURL('image/jpeg', 0.95);
-        link.click();
-    }).catch(err => {
-        alert('Ошибка при создании картинки: ' + err.message);
-    });
+    const element = getEdoElement('edoPreview');
+    if (!element || !element.querySelector('.edo-document')) return;
+    if (typeof html2canvas !== 'function') {
+        alert('Не удалось загрузить модуль экспорта изображения.');
+        return;
+    }
+
+    html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' })
+        .then(canvas => {
+            const link = document.createElement('a');
+            link.download = `Игровой_документ_${Date.now()}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.click();
+        })
+        .catch(error => alert('Ошибка при создании изображения: ' + error.message));
 };
 
 window.publishEdo = async function() {
-    const signerUid = document.getElementById('edoSignerSelect').value;
-    const type = document.getElementById('edoDocType').value;
-    const date = document.getElementById('edoDate').value;
-    const number = document.getElementById('edoNumber').value;
-    const title = document.getElementById('edoTitle').value.trim();
-    const isPublic = document.getElementById('edoPublishPublic').checked;
-    const htmlContent = document.getElementById('edoPreview').innerHTML;
+    const signerUid = getEdoElement('edoSignerSelect')?.value || '';
+    const signer = getEdoSigner(signerUid);
+    const type = getEdoElement('edoDocType')?.value || '';
+    const title = getEdoElement('edoTitle')?.value.trim() || '';
+    const htmlContent = getEdoElement('edoPreview')?.innerHTML || '';
+    if (!signer || !title || !htmlContent || !getEdoElement('edoPreview').querySelector('.edo-document')) {
+        alert('Сначала сформируйте документ.');
+        return;
+    }
 
-    if (!title || !htmlContent) { alert('Сначала сформируйте бланк!'); return; }
+    const docData = {
+        type,
+        date: getEdoElement('edoDate').value.trim(),
+        number: getEdoElement('edoNumber').value.trim(),
+        title,
+        department: getEdoElement('edoDepartmentSelect').value,
+        signerName: signer.name || 'Неизвестно',
+        signerPosition: signer.position || '',
+        html: htmlContent,
+        createdAt: Date.now(),
+        isPublic: getEdoElement('edoPublishPublic').checked
+    };
 
     try {
-        const docData = {
-            type, date, number, title,
-            signerName: allUsersData[signerUid] ? allUsersData[signerUid].name : 'Неизвестно',
-            signerPosition: allUsersData[signerUid] ? allUsersData[signerUid].position : '',
-            html: htmlContent,
-            createdAt: Date.now(),
-            isPublic: isPublic
-        };
-
         await set(push(ref(db, 'edo_archive')), docData);
+        if (docData.isPublic) await set(push(ref(db, 'public_docs')), docData);
+        alert('Документ сохранён в архив.');
 
-        if (isPublic) {
-            await set(push(ref(db, 'public_docs')), docData);
-        }
-
-        alert('Документ сохранен!');
-        
-        document.getElementById('edoTitle').value = '';
-        document.getElementById('edoBody').value = '';
-        document.getElementById('edoPreview').innerHTML = '<div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif;">Заполните форму и нажмите «Сформировать бланк»</div>';
-        document.getElementById('btnPublishEdo').style.display = 'none';
-        document.getElementById('btnDownloadEdo').style.display = 'none';
-        document.getElementById('edoPublishPublic').checked = false;
-        
-    } catch (e) {
-        alert('Ошибка при сохранении: ' + e.message);
+        getEdoElement('edoTitle').value = '';
+        getEdoElement('edoBody').value = '';
+        getEdoElement('edoPreview').innerHTML = '<div class="edo-empty-preview">Заполните параметры и нажмите «Сформировать документ»</div>';
+        getEdoElement('btnPublishEdo').style.display = 'none';
+        getEdoElement('btnDownloadEdo').style.display = 'none';
+        getEdoElement('edoPublishPublic').checked = false;
+    } catch (error) {
+        alert('Ошибка при сохранении: ' + error.message);
     }
 };
 
 window.renderEdoArchive = function() {
-    const tbody = document.getElementById('edoArchiveBody');
+    const tbody = getEdoElement('edoArchiveBody');
     if (!tbody) return;
+    if (edoArchiveUnsubscribe) {
+        edoArchiveUnsubscribe();
+        edoArchiveUnsubscribe = null;
+    }
 
-    onValue(ref(db, 'edo_archive'), (snapshot) => {
+    edoArchiveUnsubscribe = onValue(ref(db, 'edo_archive'), snapshot => {
         tbody.innerHTML = '';
-        if (snapshot.exists()) {
-            const docs = Object.entries(snapshot.val()).sort((a,b) => b[1].createdAt - a[1].createdAt);
-            docs.forEach(([id, doc]) => {
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${doc.date || '—'}</td>
-                        <td>${doc.type}</td>
-                        <td>${doc.signerName}</td>
-                        <td>${escapeHtml(doc.title)}</td>
-                        <td>
-                            <button class="btn-view" onclick="viewEdoArchiveDoc('${id}')">Смотреть</button>
-                            <button class="btn-del-row" onclick="deleteEdoDoc('${id}')">×</button>
-                        </td>
-                    </tr>
-                `;
-            });
-        } else {
+        if (!snapshot.exists()) {
             tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Архив пуст</td></tr>';
+            return;
         }
+
+        const docs = Object.entries(snapshot.val()).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+        docs.forEach(([id, doc]) => {
+            const row = document.createElement('tr');
+            const values = [doc.date || '—', doc.type || '—', doc.signerName || '—', doc.title || '—'];
+            values.forEach(value => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actions = document.createElement('td');
+            const viewButton = document.createElement('button');
+            viewButton.className = 'btn-view';
+            viewButton.textContent = 'Смотреть';
+            viewButton.addEventListener('click', () => window.viewEdoArchiveDoc(id));
+            const deleteButton = document.createElement('button');
+            deleteButton.className = 'btn-del-row';
+            deleteButton.textContent = '×';
+            deleteButton.setAttribute('aria-label', 'Удалить документ');
+            deleteButton.addEventListener('click', () => window.deleteEdoDoc(id));
+            actions.append(viewButton, deleteButton);
+            row.appendChild(actions);
+            tbody.appendChild(row);
+        });
+    }, error => {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Не удалось загрузить архив.</td></tr>';
+        console.error('EDO archive error:', error);
     });
 };
 
 window.viewEdoArchiveDoc = async function(id) {
-    const snap = await get(ref(db, 'edo_archive/' + id));
-    if(!snap.exists()) return;
-    const doc = snap.val();
-    document.getElementById('edoPreview').innerHTML = doc.html;
-    switchEdoTab('create');
-    document.getElementById('btnPublishEdo').style.display = 'none';
-    document.getElementById('btnDownloadEdo').style.display = 'block';
+    try {
+        const snapshot = await get(ref(db, 'edo_archive/' + id));
+        if (!snapshot.exists()) return;
+        const doc = snapshot.val();
+        getEdoElement('edoPreview').innerHTML = doc.html || '<div class="edo-empty-preview">Документ не содержит сохранённого макета.</div>';
+        window.switchEdoTab('create');
+        getEdoElement('btnPublishEdo').style.display = 'none';
+        getEdoElement('btnDownloadEdo').style.display = doc.html ? 'block' : 'none';
+    } catch (error) {
+        alert('Не удалось открыть документ: ' + error.message);
+    }
 };
 
 window.deleteEdoDoc = async function(id) {
-    if(!confirm('Удалить документ из архива?')) return;
-    await remove(ref(db, 'edo_archive/' + id));
+    if (!confirm('Удалить документ из архива?')) return;
+    try {
+        await remove(ref(db, 'edo_archive/' + id));
+    } catch (error) {
+        alert('Не удалось удалить документ: ' + error.message);
+    }
 };

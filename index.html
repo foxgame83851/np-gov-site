@@ -29,6 +29,29 @@
   </div>
 
 
+  <!-- Экран ограниченного доступа: только подтверждённые аккаунты -->
+  <div id="approvedAccessScreen" class="maintenance-screen approved-access-screen" style="display:none;" role="status" aria-live="polite">
+    <div class="maintenance-orbit maintenance-orbit--one"></div>
+    <div class="maintenance-orbit maintenance-orbit--two"></div>
+    <div class="maintenance-card">
+      <div class="maintenance-emblem"><span class="maintenance-emblem-core">✓</span></div>
+      <div class="maintenance-kicker"><span class="maintenance-status-dot"></span> ДОСТУП ПО ПОДТВЕРЖДЕНИЮ</div>
+      <h1>Доступ ограничен</h1>
+      <p class="maintenance-lead">Сайт доступен только пользователям с подтверждённой администратором учётной записью.</p>
+      <div class="maintenance-divider"></div>
+      <p class="maintenance-description">Если вы уже зарегистрированы, войдите в свой аккаунт. Если вы новый пользователь, создайте аккаунт и дождитесь подтверждения администратора.</p>
+      <div class="approved-access-actions">
+        <button id="approvedAccessLogin" class="maintenance-admin-login" type="button" onclick='navigate("login")'>Войти в аккаунт <span aria-hidden="true">→</span></button>
+        <button id="approvedAccessRegister" class="maintenance-admin-login" type="button" onclick='navigate("register")'>Регистрация <span aria-hidden="true">＋</span></button>
+        <button id="approvedAccessLogout" class="maintenance-admin-login" type="button" onclick='logout()' style="display:none;">Выйти из аккаунта <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="maintenance-progress"><span></span></div>
+      <div class="maintenance-foot"><span>После подтверждения доступ откроется автоматически</span><span class="maintenance-foot-mark">MOTION PROJECT</span></div>
+    </div>
+    <div class="maintenance-bottom">Информационный портал MOTION PROJECT</div>
+  </div>
+
+
   <!-- Модальные окна -->
   <div class="doc-modal-overlay" id="publicDocModal">
     <div class="doc-modal-content">
@@ -696,6 +719,17 @@
           </div>
         </div>
         <button type="button" id="maintenanceToggleButton" class="maintenance-toggle-button" onclick="toggleMaintenanceMode()" disabled>Загрузка…</button>
+      </section>
+      <section class="maintenance-admin-panel approved-access-admin-panel">
+        <div class="maintenance-admin-copy">
+          <div class="maintenance-admin-icon">✓</div>
+          <div>
+            <h3>Доступ только для подтверждённых пользователей</h3>
+            <p id="approvedAccessAdminDescription">Управление доступом к сайту по статусу учётной записи.</p>
+            <span id="approvedAccessAdminStatus" class="maintenance-admin-status">Проверка состояния…</span>
+          </div>
+        </div>
+        <button type="button" id="approvedAccessToggleButton" class="maintenance-toggle-button" onclick="toggleApprovedAccessMode()" disabled>Загрузка…</button>
       </section>
       <div class="tabs" style="margin-bottom: 20px;">
         <button class="tab-btn active" id="tabAdminUsers" onclick="switchAdminTab('users')">Пользователи</button>

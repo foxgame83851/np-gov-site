@@ -1,5 +1,5 @@
 import { escapeHtml } from './utils.js';
-import { db, ref, update, onValue } from './firebase-config.js';
+import { db, ref, update, set, push, onValue } from './firebase-config.js';
 
 let pendingGovernorBills = {};
 
@@ -35,15 +35,37 @@ window.signGovernorBill = async function(id) {
   }
   if (!confirm('Подписать законопроект «' + bill.title + '» электронной подписью? После подписания его статус изменится на «Принят закон».')) return;
   try {
+    const signedAt = Date.now();
+    const publicDocRef = bill.publicDocumentId
+      ? ref(db, 'public_docs/' + bill.publicDocumentId)
+      : push(ref(db, 'public_docs'));
+    const publicDocumentId = bill.publicDocumentId || publicDocRef.key;
+    const lawHtml = '<article class="published-law"><h1>Закон Нижегородской области</h1><h2>' + escapeHtml(bill.title || 'Без названия') + '</h2><p>Закон № ' + escapeHtml(bill.billNumber || '—') + ' от ' + escapeHtml(bill.date ? new Date(bill.date).toLocaleDateString('ru-RU') : '—') + '</p>' + (bill.htmlText || '<p>Текст закона не приложен к карточке законопроекта.</p>') + '<div style="margin-top:32px;border-top:1px solid #bbb;padding-top:12px;">Подписан Губернатором Нижегородской области ' + escapeHtml(currentUser.name || '') + '<br>Сертификат ЭП: ' + escapeHtml(signature.certId) + '</div></article>';
+    await set(publicDocRef, {
+      type: 'Закон Нижегородской области',
+      category: 'laws',
+      title: bill.title || 'Закон Нижегородской области',
+      number: bill.billNumber || '',
+      date: bill.date || signedAt,
+      department: 'Законодательное Собрание Нижегородской области',
+      signerName: currentUser.name || '',
+      signerPosition: 'Губернатор Нижегородской области',
+      signerUid: currentUser.uid,
+      html: lawHtml,
+      createdAt: signedAt,
+      isPublic: true,
+      sourceBillId: id
+    });
     await update(ref(db, 'legislature/documents/' + id), {
       status: 'Принят закон',
-      governorSignedAt: Date.now(),
+      governorSignedAt: signedAt,
       governorSignedBy: currentUser.uid,
       governorSignerName: currentUser.name,
       governorSignatureCertId: signature.certId,
-      governorSignatureValidTo: signature.validTo || ''
+      governorSignatureValidTo: signature.validTo || '',
+      publicDocumentId
     });
-    alert('Законопроект подписан. Он считается принятым.');
+    alert('Закон подписан электронной подписью и опубликован в разделе «Законы Нижегородской области».');
   } catch (e) { alert('Не удалось подписать законопроект: ' + e.message); }
 };
 

@@ -358,7 +358,7 @@ window.openBillDetails = function(id) {
 
   let statusSelect = '';
   let deleteBtn = '';
-  if (isMgmt && bill.status !== 'Принят закон') {
+  if ((isMgmt && bill.status !== 'Принят закон') || currentUser?.role === 'admin') {
     statusSelect = `
       <div style="margin-top: 15px; background: var(--light-blue); padding: 15px; border-radius: 4px; display: flex; align-items: center; gap: 15px;">
         <strong style="font-size: 14px;">Изменить статус:</strong>
@@ -420,6 +420,12 @@ window.openBillDetails = function(id) {
 };
 
 window.deleteBill = async function(id) {
+  const bill = legisDocumentsData[id];
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  if (!bill || (!isAdmin && (!canManageLegislature() || bill.status === 'Принят закон'))) {
+    alert('Удалять законопроекты может администратор. Принятые законы доступны для удаления только администратору.');
+    return;
+  }
   if (!confirm('Вы уверены, что хотите полностью удалить этот законопроект?')) return;
   try {
     await remove(ref(db, 'legislature/documents/' + id));

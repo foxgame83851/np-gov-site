@@ -1,5 +1,6 @@
 // Импорт модулей (side-effects: регистрируют onValue-слушатели и window.X-функции)
 import './auth.js';
+import './maintenance.js';
 import './org-structure.js';
 import './admin.js';
 import './news.js';

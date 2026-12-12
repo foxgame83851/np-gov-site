@@ -68,6 +68,9 @@ onAuthStateChanged(auth, async (user) => {
 
   updateAuthUI();
   if (typeof updateMaintenanceAccess === 'function') updateMaintenanceAccess();
+  if (typeof updateGovernorBillsAccess === 'function') updateGovernorBillsAccess();
+  if (typeof refreshNewsList === 'function') refreshNewsList();
+  if (typeof updateTenderAccess === 'function') updateTenderAccess();
 
   if (document.getElementById('fouoEventsBody')) renderFouoEvents();
   if (document.getElementById('cabinetEventsContent')) renderCabinetEvents();

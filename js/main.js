@@ -26,6 +26,12 @@ onValue(ref(db, 'users'), (snapshot) => {
   if (document.getElementById('fouoSyncEmployeesBody')) {
      renderFouoSyncEmployees();
   }
+  if (document.getElementById('fouoKpiBody') && window.renderFouoKpi) {
+     window.renderFouoKpi();
+  }
+  if (document.getElementById('cabinetKpiContent') && window.renderCabinetKpi) {
+     window.renderCabinetKpi();
+  }
   if (currentUser && allUsersData[currentUser.uid]) {
      currentUser = { uid: currentUser.uid, ...allUsersData[currentUser.uid] };
      updateAuthUI();

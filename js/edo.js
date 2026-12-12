@@ -133,11 +133,13 @@ function getEdoSignatureBlock(signer, documentType = 'Письмо') {
     const certificate = signature.certId || 'Не указан';
     const validFrom = signature.validFrom || '—';
     const validTo = signature.validTo || '—';
-    const position = documentType === 'Письмо'
-        ? (signer.position || 'Уполномоченное лицо')
-        : documentType === 'Приказ'
-            ? (String(signer.position || '').toLowerCase().includes('министр') ? 'Министр' : (signer.position || 'Руководитель ведомства'))
-            : 'Губернатор';
+    // Не подменяем должность подписанта: постановление или распоряжение
+    // может подписывать уполномоченный заместитель, а не только губернатор.
+    const position = signer.position || (
+        signer.role === 'governor' ? 'Губернатор' :
+        signer.role === 'deputy_governor' ? 'Заместитель губернатора' :
+        documentType === 'Приказ' ? 'Руководитель ведомства' : 'Уполномоченное лицо'
+    );
 
     return `
       <section class="edo-signature-area">
@@ -204,7 +206,7 @@ function getDocumentMeta(date, number, type) {
 
 function formatDocumentBody(body) {
     return body.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
-        .map(line => `<p>${escapeHtml(line)}</p>`).join('');
+        .map(line => `<p>${escapeHtml(line).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>`).join('');
 }
 
 function getLetterMarkup(signer, type, department, date, number, recipient, greeting, title, bodyHtml) {
@@ -298,13 +300,23 @@ window.downloadEdoJpg = function() {
 };
 
 window.publishEdo = async function() {
+    if (!canCreateEdo(currentUser)) {
+        alert('У вас нет прав на сохранение документов.');
+        return;
+    }
+
     const signerUid = getEdoElement('edoSignerSelect')?.value || '';
     const signer = getEdoSigner(signerUid);
     const type = getEdoElement('edoDocType')?.value || '';
+    const department = getEdoElement('edoDepartmentSelect')?.value || '';
     const title = getEdoElement('edoTitle')?.value.trim() || '';
     const htmlContent = getEdoElement('edoPreview')?.innerHTML || '';
-    if (!signer || !title || !htmlContent || !getEdoElement('edoPreview').querySelector('.edo-document')) {
-        alert('Сначала сформируйте документ.');
+    if (!signer || !canSignEdo(signer) || !department
+        || getSignerDepartment(signer) !== department
+        || !getAvailableEdoTypes(signer).includes(type)
+        || !title || !htmlContent
+        || !getEdoElement('edoPreview')?.querySelector('.edo-document')) {
+        alert('Данные документа или полномочия подписанта изменились. Проверьте форму и сформируйте документ заново.');
         return;
     }
 
@@ -313,7 +325,9 @@ window.publishEdo = async function() {
         date: getEdoElement('edoDate').value.trim(),
         number: getEdoElement('edoNumber').value.trim(),
         title,
-        department: getEdoElement('edoDepartmentSelect').value,
+        department,
+        signerUid,
+        createdBy: currentUser.uid,
         signerName: signer.name || 'Неизвестно',
         signerPosition: signer.position || '',
         html: htmlContent,
@@ -367,12 +381,15 @@ window.renderEdoArchive = function() {
             viewButton.className = 'btn-view';
             viewButton.textContent = 'Смотреть';
             viewButton.addEventListener('click', () => window.viewEdoArchiveDoc(id));
-            const deleteButton = document.createElement('button');
-            deleteButton.className = 'btn-del-row';
-            deleteButton.textContent = '×';
-            deleteButton.setAttribute('aria-label', 'Удалить документ');
-            deleteButton.addEventListener('click', () => window.deleteEdoDoc(id));
-            actions.append(viewButton, deleteButton);
+            actions.append(viewButton);
+            if (currentUser && (currentUser.role === 'admin' || doc.createdBy === currentUser.uid)) {
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'btn-del-row';
+                deleteButton.textContent = '×';
+                deleteButton.setAttribute('aria-label', 'Удалить документ');
+                deleteButton.addEventListener('click', () => window.deleteEdoDoc(id));
+                actions.append(deleteButton);
+            }
             row.appendChild(actions);
             tbody.appendChild(row);
         });
@@ -397,8 +414,16 @@ window.viewEdoArchiveDoc = async function(id) {
 };
 
 window.deleteEdoDoc = async function(id) {
-    if (!confirm('Удалить документ из архива?')) return;
+    if (!currentUser) return;
     try {
+        const snapshot = await get(ref(db, 'edo_archive/' + id));
+        if (!snapshot.exists()) return;
+        const doc = snapshot.val();
+        if (currentUser.role !== 'admin' && doc.createdBy !== currentUser.uid) {
+            alert('Удалить документ может только его автор или администратор.');
+            return;
+        }
+        if (!confirm('Удалить документ из архива?')) return;
         await remove(ref(db, 'edo_archive/' + id));
     } catch (error) {
         alert('Не удалось удалить документ: ' + error.message);

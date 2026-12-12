@@ -36,7 +36,7 @@ onValue(ref(db, 'users'), (snapshot) => {
   if (document.getElementById('edoArchiveBody')) renderEdoArchive();
 
   if (document.getElementById('page-edo') && document.getElementById('page-edo').classList.contains('active')) {
-      updateEdoForm();
+      updateEdoFormTypes();
   }
 });
 

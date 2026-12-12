@@ -1374,3 +1374,202 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
   text-align: center;
   font-weight: 700;
 }
+
+
+
+/* Режим технических работ */
+.maintenance-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 28px 18px 62px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(35, 91, 157, .28), transparent 48%),
+    linear-gradient(135deg, #071426 0%, #0b1e36 52%, #102b49 100%);
+  color: #fff;
+  font-family: Inter, Arial, sans-serif;
+}
+.maintenance-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .16;
+  background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse at center, #000 8%, transparent 78%);
+}
+.maintenance-card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 650px);
+  padding: clamp(30px, 6vw, 58px);
+  box-sizing: border-box;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(19, 42, 69, .94), rgba(11, 28, 49, .92));
+  box-shadow: 0 30px 90px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(18px);
+  animation: maintenanceRise .7s ease both;
+}
+.maintenance-emblem {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 23px;
+  border: 1px solid rgba(128,184,255,.38);
+  background: linear-gradient(145deg, rgba(65,132,205,.28), rgba(24,67,113,.2));
+  box-shadow: 0 0 44px rgba(68,147,229,.2);
+}
+.maintenance-emblem-core {
+  color: #9dcaff;
+  font-size: 38px;
+  line-height: 1;
+  animation: maintenanceSpin 12s linear infinite;
+}
+.maintenance-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #91bce9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+}
+.maintenance-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64c5a4;
+  box-shadow: 0 0 12px rgba(100,197,164,.8);
+}
+.maintenance-card h1 {
+  margin: 20px 0 14px;
+  color: #fff;
+  font-size: clamp(27px, 5vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -.8px;
+  font-weight: 750;
+}
+.maintenance-lead {
+  margin: 0 auto;
+  max-width: 490px;
+  color: #c6d8eb;
+  font-size: clamp(15px, 2.5vw, 18px);
+  line-height: 1.55;
+}
+.maintenance-divider {
+  width: 54px;
+  height: 2px;
+  margin: 27px auto;
+  background: linear-gradient(90deg, transparent, #6eace9, transparent);
+}
+.maintenance-description {
+  max-width: 470px;
+  margin: 0 auto;
+  color: #8fa9c4;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.maintenance-progress {
+  height: 3px;
+  margin: 34px 0 25px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(255,255,255,.09);
+}
+.maintenance-progress span {
+  display: block;
+  width: 36%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4b8fd1, #a5d2ff);
+  box-shadow: 0 0 14px rgba(100,170,235,.65);
+  animation: maintenanceLoading 2.4s ease-in-out infinite alternate;
+}
+.maintenance-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  color: #9bb1c8;
+  font-size: 11px;
+}
+.maintenance-foot-mark { color: #6684a2; letter-spacing: 1.2px; font-weight: 700; }
+.maintenance-bottom {
+  position: absolute;
+  z-index: 2;
+  bottom: 23px;
+  color: rgba(181,205,229,.52);
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+.maintenance-orbit {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border: 1px solid rgba(120,174,226,.09);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.maintenance-orbit::before, .maintenance-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 42px;
+  border: 1px solid rgba(120,174,226,.07);
+  border-radius: 50%;
+}
+.maintenance-orbit--one { transform: translate(-58%, -45%); }
+.maintenance-orbit--two { transform: translate(60%, 47%) scale(.72); }
+.maintenance-admin-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin: 0 0 24px;
+  padding: 22px 24px;
+  border: 1px solid rgba(40,105,174,.18);
+  border-left: 4px solid #347fc2;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #f3f8fd, #fff);
+  box-shadow: 0 5px 18px rgba(23,61,99,.06);
+}
+.maintenance-admin-copy { display: flex; align-items: center; gap: 16px; }
+.maintenance-admin-icon {
+  width: 48px; height: 48px; flex: 0 0 48px;
+  display: grid; place-items: center; border-radius: 13px;
+  color: #276ba9; background: #e2effb; font-size: 25px;
+}
+.maintenance-admin-copy h3 { margin: 0 0 5px; color: #183b5d; font-size: 17px; }
+.maintenance-admin-copy p { margin: 0 0 7px; color: #667b90; font-size: 13px; }
+.maintenance-admin-status { color: #64788b; font-size: 12px; font-weight: 700; }
+.maintenance-admin-status.is-active { color: #b45309; }
+.maintenance-toggle-button {
+  flex: 0 0 auto; border: 0; border-radius: 8px; padding: 12px 19px;
+  color: #fff; background: #b45309; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: transform .2s, filter .2s;
+}
+.maintenance-toggle-button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+.maintenance-toggle-button.is-active { background: #237b58; }
+.maintenance-toggle-button:disabled { opacity: .55; cursor: wait; }
+@keyframes maintenanceSpin { to { transform: rotate(360deg); } }
+@keyframes maintenanceLoading { from { transform: translateX(-8%); } to { transform: translateX(190%); } }
+@keyframes maintenanceRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) {
+  .maintenance-card { padding: 32px 22px; border-radius: 18px; }
+  .maintenance-foot { flex-direction: column; align-items: center; }
+  .maintenance-admin-panel { align-items: stretch; flex-direction: column; }
+  .maintenance-toggle-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .maintenance-emblem-core, .maintenance-progress span, .maintenance-card { animation: none; }
+}
+

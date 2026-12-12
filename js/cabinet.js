@@ -85,6 +85,29 @@ window.renderCabinetAwards = function() {
   el.innerHTML = '<p style="color: var(--text-gray);">Наград и поощрений пока нет.</p>';
 };
 
+onValue(ref(db, 'fouo/kpi'), snapshot => {
+  window.cabinetKpiData = snapshot.exists() ? snapshot.val() : {};
+  if (document.getElementById('cabinetKpiContent')) window.renderCabinetKpi();
+});
+
+window.renderCabinetKpi = function() {
+  const el = document.getElementById('cabinetKpiContent');
+  if (!el) return;
+  if (!currentUser) { el.innerHTML = '<p style="color:var(--text-gray);">Войдите в личный кабинет.</p>'; return; }
+  const data = window.cabinetKpiData || {};
+  const rows = Object.entries(data).map(([uid,stats]) => ({
+    uid, s:Math.max(0,Number(stats.s)||0), e:Math.max(0,Number(stats.e)||0), p:Math.max(0,Number(stats.p)||0),
+    name:(allUsersData && allUsersData[uid] && allUsersData[uid].name) || ''
+  }));
+  const maxS=Math.max(0,...rows.map(x=>x.s)), maxE=Math.max(0,...rows.map(x=>x.e)), maxP=Math.max(0,...rows.map(x=>x.p));
+  rows.forEach(x=>x.kpi=(maxS?x.s/maxS*40:0)+(maxE?x.e/maxE*40:0)+(maxP?x.p/maxP*20:0));
+  rows.sort((a,b)=>b.kpi-a.kpi || a.name.localeCompare(b.name,'ru'));
+  const mine=rows.findIndex(x=>x.uid===currentUser.uid);
+  if (mine<0) { el.innerHTML='<p style="color:var(--text-gray);">Вы пока не включены в рейтинг KPI.</p>'; return; }
+  const x=rows[mine];
+  el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div><div style="font-size:13px;color:var(--text-gray);">Ваше место в рейтинге</div><strong style="font-size:28px;color:var(--primary-blue);">№ '+(mine+1)+'</strong></div><div style="text-align:right;"><div style="font-size:13px;color:var(--text-gray);">Итоговый показатель</div><strong style="font-size:26px;color:var(--primary-blue);">'+x.kpi.toFixed(1)+'%</strong></div></div><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:13px;"><span>Скриншоты: <b>'+x.s+'</b></span><span>Мероприятия: <b>'+x.e+'</b></span><span>Участие: <b>'+x.p+'</b></span></div>';
+};
+
 window.renderCabinetEvents = function() {
   const el = document.getElementById('cabinetEventsContent');
   if (!el) return;

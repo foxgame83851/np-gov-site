@@ -90,23 +90,40 @@
 
     <!-- ГЛАВНАЯ -->
     <div class="page active" id="page-home">
-      <section class="governor-block">
-        <div class="avatar-circle" id="homeGovInitials">ШИ</div>
-        <div class="governor-info">
-          <h2 id="homeGovName">Шаповал Иван Владимирович</h2>
-          <p id="homeGovPosition">Губернатор Нижегородской области, Председатель Правительства</p>
+      <section class="home-hero">
+        <div class="home-hero-content">
+          <span class="home-eyebrow">ОФИЦИАЛЬНЫЙ ИНФОРМАЦИОННЫЙ ПОРТАЛ</span>
+          <h1>Правительство<br><em>Нижегородской области</em></h1>
+          <p>Решения, инициативы и работа органов исполнительной власти. Актуальная информация о деятельности Правительства и государственных сервисах региона.</p>
+          <div class="home-hero-actions">
+            <button class="home-primary-action" onclick="navigate('government')">Структура Правительства <span>→</span></button>
+            <button class="home-secondary-action" onclick="navigate('news')">Последние новости</button>
+          </div>
+        </div>
+        <div class="home-hero-seal"><div class="home-seal-ring"><span>52</span><small>НИЖЕГОРОДСКАЯ<br>ОБЛАСТЬ</small></div></div>
+        <div class="home-hero-watermark">Н</div>
+      </section>
+
+      <section class="home-welcome-row">
+        <div><span class="home-eyebrow home-eyebrow--blue">РАБОТА ОРГАНОВ ВЛАСТИ</span><h2>Открытость. Ответственность. Развитие.</h2><p>На портале собраны официальные публикации, сведения о работе ведомств и инструменты взаимодействия с органами власти.</p></div>
+        <button class="home-text-link" onclick="navigate('docs')">Перейти к документам <span>↗</span></button>
+      </section>
+
+      <section class="home-services">
+        <div class="home-section-heading"><div><span class="home-eyebrow home-eyebrow--blue">РАЗДЕЛЫ ПОРТАЛА</span><h2>Государственные институты и сервисы</h2></div><p>Быстрый доступ к ключевой информации</p></div>
+        <div class="home-service-grid">
+          <button class="home-service-card" onclick="navigate('governor')"><span class="home-service-icon">♙</span><strong>Губернатор</strong><span>Полномочия, биография и деятельность главы региона</span><b>Открыть раздел ↗</b></button>
+          <button class="home-service-card" onclick="navigate('government')"><span class="home-service-icon">▥</span><strong>Правительство</strong><span>Структура исполнительной власти и региональные министерства</span><b>Открыть раздел ↗</b></button>
+          <button class="home-service-card" onclick="navigate('legislature')"><span class="home-service-icon">▤</span><strong>Законодательное Собрание</strong><span>Депутаты, комитеты, заседания и законодательные инициативы</span><b>Открыть раздел ↗</b></button>
+          <button class="home-service-card" onclick="navigate('tenders')"><span class="home-service-icon">⌑</span><strong>Госзакупки</strong><span>Планы закупок, конкурсные процедуры и исполнение контрактов</span><b>Открыть раздел ↗</b></button>
+          <button class="home-service-card" onclick="navigate('docs')"><span class="home-service-icon">▧</span><strong>Документы</strong><span>Законы, указы, постановления и распоряжения</span><b>Открыть раздел ↗</b></button>
+          <button class="home-service-card" onclick="navigate('contacts')"><span class="home-service-icon">⌖</span><strong>Контакты</strong><span>Справочная информация и каналы связи</span><b>Открыть раздел ↗</b></button>
         </div>
       </section>
-      <h2 class="section-title">Приоритеты Правительства</h2>
-      <div class="grid-3">
-        <div class="card"><h3>Развитие инфраструктуры</h3><p>Модернизация дорог, обновление автопарка и повышение качества ЖКХ.</p></div>
-        <div class="card"><h3>Безопасность и правопорядок</h3><p>Усиление патрулирования, борьба с преступностью и поддержка МВД.</p></div>
-        <div class="card"><h3>Экономическая стабильность</h3><p>Поддержка бизнеса, привлечение инвестиций и создание рабочих мест.</p></div>
-      </div>
-      <section class="stats-section">
-        <div class="stat-item"><h4>3 200 000</h4><p>Жителей области</p></div>
-        <div class="stat-item"><h4>76 600 км²</h4><p>Площадь региона</p></div>
-        <div class="stat-item"><h4>87%</h4><p>Доверие власти</p></div>
+
+      <section class="home-news-banner">
+        <div><span class="home-eyebrow">БУДЬТЕ В КУРСЕ</span><h2>Решения и события региона</h2><p>Следите за официальными сообщениями, инициативами и публикациями Правительства.</p></div>
+        <button onclick="navigate('news')">Все новости <span>→</span></button>
       </section>
     </div>
 
@@ -178,13 +195,13 @@
     <div class="page" id="page-region">
       <h2 class="section-title">Нижегородская область</h2>
       <section class="governor-block" style="border-left-color: var(--primary-blue);"><div class="avatar-circle" style="font-size:30px;">52</div><div class="governor-info"><h2>Нижегородская область</h2><p>Регион с богатой историей, развитой промышленностью и сильными традициями местного самоуправления.</p></div></section>
-      <div class="stats-section"><div class="stat-item"><h4>3 200 000</h4><p>Жителей региона (RP)</p></div><div class="stat-item"><h4>76 600 км²</h4><p>Площадь (RP)</p></div><div class="stat-item"><h4>52</h4><p>Региональный код</p></div></div>
+      <div class="stats-section"><div class="stat-item"><h4>3 200 000</h4><p>Жителей региона</p></div><div class="stat-item"><h4>76 600 км²</h4><p>Площадь</p></div><div class="stat-item"><h4>52</h4><p>Региональный код</p></div></div>
       <div class="grid-3">
         <article class="card" style="grid-column:1 / -1;"><h3>Географическое положение</h3><p>Нижегородская область расположена в центральной части европейской территории России, в месте слияния Волги и Оки. Выгодное транспортное положение связывает регион с ключевыми промышленными, культурными и экономическими центрами страны.</p></article>
         <article class="card"><h3>Экономика и промышленность</h3><p>Важнейшие направления региональной экономики — машиностроение, автомобилестроение, металлургия, химическая промышленность, энергетика, сельское хозяйство и малый бизнес. Правительство поддерживает инвестиционные проекты, модернизацию производств и создание рабочих мест.</p></article>
         <article class="card"><h3>Культура и наследие</h3><p>Регион известен историческими городами, народными промыслами, музеями, театрами и архитектурными памятниками. Сохранение культурного наследия и доступность культурных мероприятий остаются важными направлениями государственной политики.</p></article>
         <article class="card"><h3>Инфраструктура и развитие</h3><p>Приоритеты развития включают ремонт автомобильных дорог, обновление общественного транспорта, повышение качества коммунальных услуг, строительство социальных объектов и цифровизацию государственных сервисов.</p></article>
-        <article class="card" style="grid-column:1 / -1;"><h3>Административный центр и органы власти</h3><p>В рамках ролевого проекта административным центром региона выступает город Южный. Исполнительную власть осуществляет Губернатор и Правительство Нижегородской области, законодательную — Законодательное Собрание. Органы местного самоуправления обеспечивают решение вопросов развития муниципальных образований.</p></article>
+        <article class="card" style="grid-column:1 / -1;"><h3>Административный центр и органы власти</h3><p>Административным центром региона является город Южный. Исполнительную власть осуществляет Губернатор и Правительство Нижегородской области, законодательную — Законодательное Собрание. Органы местного самоуправления обеспечивают решение вопросов развития муниципальных образований.</p></article>
       </div>
       <p style="margin-top:15px; color:var(--text-gray); font-size:12px;">Информация на этой странице используется в рамках ролевого проекта MOTION PROJECT и может отличаться от реальных официальных данных.</p>
     </div>
@@ -259,7 +276,7 @@
     <!-- ДОКУМЕНТЫ -->
     <div class="page" id="page-docs">
       <h2 class="section-title">Официальные документы</h2>
-      <div class="news-grid" id="publicDocsContainer">
+      <div id="publicDocsContainer" class="public-docs-container">
         <p style="color: var(--text-gray);">Загрузка документов...</p>
       </div>
     </div>

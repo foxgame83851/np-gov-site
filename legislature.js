@@ -279,7 +279,8 @@ function renderLegisBills() {
         <button class="tab-btn ${currentBillFilter==='Внесение'?'active':''}" onclick="window.setBillFilter('Внесение')">Рассмотрение</button>
         <button class="tab-btn ${currentBillFilter==='1 чтение'?'active':''}" onclick="window.setBillFilter('1 чтение')">1 чтение</button>
         <button class="tab-btn ${currentBillFilter==='2 чтение'?'active':''}" onclick="window.setBillFilter('2 чтение')">2 чтение</button>
-        <button class="tab-btn ${currentBillFilter==='Принят закон'?'active':''}" onclick="window.setBillFilter('Принят закон')">Принят закон</button>
+        <button class="tab-btn ${currentBillFilter==='На подписи губернатора'?'active':''}" onclick="window.setBillFilter('На подписи губернатора')">На подписи</button>
+        <button class="tab-btn ${currentBillFilter==='Принят закон'?'active':''}" onclick="window.setBillFilter('Принят закон')">Принятые</button>
       </div>
       <div>
         <input type="text" id="billSearchInput" placeholder="+ Поиск" value="${currentBillSearch}" oninput="window.setBillSearch(this.value)" style="padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 20px; width: 250px; font-size: 14px;">
@@ -343,7 +344,7 @@ window.openBillDetails = function(id) {
   const dateStr = new Date(bill.date).toLocaleDateString('ru-RU');
   const isMgmt = canManageLegislature();
 
-  const stages = ['Внесение', '1 чтение', '2 чтение', 'Принят закон'];
+  const stages = ['Внесение', '1 чтение', '2 чтение', 'На подписи губернатора', 'Принят закон'];
   let currentStageIdx = stages.indexOf(bill.status) !== -1 ? stages.indexOf(bill.status) : 0;
   
   let timelineHtml = '<div style="display:flex; border:1px solid var(--border-color); border-radius:4px; overflow:hidden; margin-bottom: 20px; margin-top: 20px;">';
@@ -365,7 +366,7 @@ window.openBillDetails = function(id) {
           <option value="Внесение" ${bill.status === 'Внесение' ? 'selected' : ''}>Внесение (Рассмотрение)</option>
           <option value="1 чтение" ${bill.status === '1 чтение' ? 'selected' : ''}>1 чтение</option>
           <option value="2 чтение" ${bill.status === '2 чтение' ? 'selected' : ''}>2 чтение</option>
-          <option value="Принят закон" ${bill.status === 'Принят закон' ? 'selected' : ''}>Принят закон</option>
+          <option value="На подписи губернатора" ${bill.status === 'На подписи губернатора' ? 'selected' : ''}>Направить Губернатору на подпись</option>
         </select>
       </div>
     `;
@@ -429,10 +430,19 @@ window.deleteBill = async function(id) {
 };
 
 window.changeBillStatus = async function(id, newStatus) {
+  if (!canManageLegislature()) { alert('Изменять этапы законопроекта могут только Председатель или Заместитель председателя Законодательного Собрания.'); return; }
+  const allowedStages = ['Внесение', '1 чтение', '2 чтение', 'На подписи губернатора'];
+  if (!allowedStages.includes(newStatus)) { alert('Окончательный статус присваивается после подписи Губернатора.'); return; }
   try {
-    await update(ref(db, 'legislature/documents/' + id), { status: newStatus });
-    openBillDetails(id); // обновляем модалку
-    renderLegisBills(); // обновляем список
+    const changes = { status: newStatus, statusUpdatedAt: Date.now(), statusUpdatedBy: currentUser.uid };
+    if (newStatus === 'На подписи губернатора') {
+      changes.submittedToGovernorAt = Date.now();
+      changes.submittedToGovernorBy = currentUser.uid;
+      changes.submittedToGovernorName = currentUser.name;
+    }
+    await update(ref(db, 'legislature/documents/' + id), changes);
+    openBillDetails(id);
+    renderLegisBills();
   } catch(e) { alert(e.message); }
 };
 

@@ -1891,3 +1891,35 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .site-footer .footer-legal-links{align-items:stretch;flex-direction:column}
   .site-footer .footer-legal-links button{width:100%}
 }
+
+
+/* Интерактивная карта области на главной */
+.home-map-section{margin:0 0 38px}
+.home-map-heading{margin-bottom:17px}
+.home-map-card{overflow:hidden;border:1px solid var(--border-color);border-radius:14px;background:#fff;box-shadow:var(--surface-shadow)}
+.home-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 18px;border-bottom:1px solid #e8edf2}
+.home-map-legend{display:flex;flex-wrap:wrap;gap:7px}
+.map-region-control{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 11px;border:1px solid transparent;border-radius:7px;background:#f4f7fa;color:#53677b;font-size:11px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.map-region-control:hover{border-color:#d6e1ea;background:#edf3f8;color:#234d70}
+.map-region-control.is-active{border-color:#cbdce9;background:#eaf2f8;color:#194d74}
+.map-legend-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%}
+.map-legend-dot--all{background:#52728c}
+.map-legend-dot--yellow{background:#e4c52a}
+.map-legend-dot--blue{background:#5651d6}
+.map-legend-dot--red{background:#e05252}
+.home-map-hint{color:#8a98a7;font-size:10px;text-align:right}
+.home-map-viewport{position:relative;overflow:hidden;isolation:isolate;background:#087bb7;aspect-ratio:1163/758}
+.home-map-image{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
+.home-map-overlay{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.map-hit-area{fill:rgba(255,255,255,0);stroke:rgba(255,255,255,0);stroke-width:3;vector-effect:non-scaling-stroke;cursor:pointer;pointer-events:all;transition:fill .2s,stroke .2s,filter .2s}
+.map-hit-area:hover,.map-hit-area:focus-visible{fill:rgba(255,255,255,.09);stroke:rgba(255,255,255,.75);outline:none}
+.home-map-viewport[data-selected-region="lytkarino"] .map-area--lytkarino,
+.home-map-viewport[data-selected-region="busaevsky"] .map-area--busaevsky,
+.home-map-viewport[data-selected-region="yuzhny"] .map-area--yuzhny{fill:rgba(255,255,255,.17);stroke:rgba(255,255,255,.92);stroke-width:4;filter:drop-shadow(0 0 5px rgba(255,255,255,.8))}
+.home-map-selection{position:absolute;left:17px;bottom:17px;display:flex;flex-direction:column;gap:3px;max-width:min(310px,calc(100% - 34px));padding:12px 15px;border:1px solid rgba(255,255,255,.48);border-radius:9px;background:rgba(15,35,53,.82);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.15);backdrop-filter:blur(8px);pointer-events:none}
+.home-map-selection-kicker{color:#b9d1e4;font-size:8px;font-weight:700;letter-spacing:1.2px}
+.home-map-selection strong{font-size:14px;line-height:1.35}
+.home-map-selection>span:last-child{color:#d0dce6;font-size:10px}
+.home-map-footnote{display:flex;align-items:center;gap:8px;padding:11px 17px;color:#8291a1;font-size:10px}
+.home-map-footnote-mark{width:6px;height:6px;border-radius:50%;background:#7d9bb4}
+@media(max-width:700px){.home-map-toolbar{align-items:flex-start;flex-direction:column}.home-map-hint{text-align:left}.home-map-legend{gap:6px}.map-region-control{font-size:10px;padding:7px 9px}.home-map-selection{left:9px;bottom:9px;padding:9px 11px}.home-map-selection strong{font-size:12px}.home-map-selection>span:last-child{font-size:9px}}

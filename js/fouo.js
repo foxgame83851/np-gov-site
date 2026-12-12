@@ -73,30 +73,81 @@ window.renderFouoEvents = function() {
   if (!tbody) return;
   tbody.innerHTML = '';
 
-  if (Object.keys(fouoEventsData).length > 0) {
-    const sorted = Object.entries(fouoEventsData).sort((a,b) => new Date(a[1].date) - new Date(b[1].date));
-    sorted.forEach(([id, ev]) => {
-      const orgName = allUsersData[ev.organizerUid] ? allUsersData[ev.organizerUid].name : 'Неизвестно';
-      let actions = '';
-      if (currentUser && (currentUser.uid === ev.organizerUid || currentUser.role === 'admin')) {
-         actions = `<button class="btn-del-row" onclick="deleteFouoEvent('${id}')" title="Удалить">×</button>`;
-      }
+  const events = Object.entries(fouoEventsData || {})
+    .filter(([, ev]) => ev && ev.date && ev.info)
+    .sort((a, b) => new Date(a[1].date) - new Date(b[1].date));
 
-      tbody.innerHTML += `
-        <tr>
-          <td>${new Date(ev.date).toLocaleDateString('ru-RU')}</td>
-          <td>${escapeHtml(ev.dept)}</td>
-          <td>${escapeHtml(orgName)}</td>
-          <td>${escapeHtml(ev.info)}</td>
-          <td style="text-align:center;">
-            <button class="btn-view" style="padding: 4px 8px;" onclick="openParticipantsModal('${id}')">Участники</button>
-          </td>
-          <td style="white-space: nowrap;">${actions}</td>
-        </tr>
-      `;
-    });
-  } else {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Мероприятий нет</td></tr>';
+  if (!events.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Мероприятий пока нет</td></tr>';
+    return;
+  }
+
+  events.forEach(([id, ev]) => {
+    const users = allUsersData || {};
+    const organizer = users[ev.organizerUid];
+    const coOrganizer = ev.coOrganizerUid ? users[ev.coOrganizerUid] : null;
+    const orgName = organizer?.name || 'Неизвестно';
+    const coOrgHtml = coOrganizer
+      ? `<div style="font-size:12px;color:var(--text-gray);margin-top:4px;">Соорганизатор: ${escapeHtml(coOrganizer.name || 'Неизвестно')}</div>`
+      : '';
+    const isParticipant = !!(currentUser && ev.participants && ev.participants[currentUser.uid]);
+    const isStaff = currentUser && currentUser.role && currentUser.role !== 'user';
+    let actions = '';
+
+    if (currentUser && isStaff && currentUser.uid !== ev.organizerUid && currentUser.uid !== ev.coOrganizerUid) {
+      actions += isParticipant
+        ? `<button class="btn-view" style="padding:5px 9px;background:var(--danger);" onclick="leaveFouoEvent('${id}')">Открепиться</button>`
+        : `<button class="btn-view" style="padding:5px 9px;" onclick="joinFouoEvent('${id}')">Участвовать</button>`;
+    }
+    if (currentUser && (currentUser.uid === ev.organizerUid || currentUser.role === 'admin')) {
+      actions += ` <button class="btn-del-row" onclick="deleteFouoEvent('${id}')" title="Удалить">×</button>`;
+    }
+
+    const participantCount = ev.participants ? Object.keys(ev.participants).length : 0;
+    const eventDate = new Date(ev.date);
+    const dateLabel = Number.isNaN(eventDate.getTime()) ? escapeHtml(ev.date) : eventDate.toLocaleDateString('ru-RU');
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${dateLabel}</td>
+        <td>${escapeHtml(ev.dept || '—')}</td>
+        <td>${escapeHtml(orgName)}${coOrgHtml}</td>
+        <td>${escapeHtml(ev.info)}</td>
+        <td style="text-align:center;">
+          <button class="btn-view" style="padding:4px 8px;" onclick="openParticipantsModal('${id}')">Участники (${participantCount})</button>
+        </td>
+        <td style="white-space:nowrap;">${actions || '—'}</td>
+      </tr>
+    `;
+  });
+};
+
+window.joinFouoEvent = async function(eventId) {
+  if (!currentUser || !currentUser.uid || !currentUser.role || currentUser.role === 'user') {
+    alert('Для записи на мероприятие необходимо войти в подтверждённую учётную запись сотрудника.');
+    return;
+  }
+  const ev = (fouoEventsData || {})[eventId];
+  if (!ev) { alert('Мероприятие не найдено.'); return; }
+  if (currentUser.uid === ev.organizerUid || currentUser.uid === ev.coOrganizerUid) {
+    alert('Вы уже указаны организатором или соорганизатором этого мероприятия.');
+    return;
+  }
+  try {
+    await set(ref(db, 'fouo/events/' + eventId + '/participants/' + currentUser.uid), true);
+  } catch (e) {
+    alert('Не удалось прикрепиться к мероприятию: ' + e.message);
+  }
+};
+
+window.leaveFouoEvent = async function(eventId) {
+  if (!currentUser || !currentUser.uid) return;
+  const ev = (fouoEventsData || {})[eventId];
+  if (!ev || !ev.participants || !ev.participants[currentUser.uid]) return;
+  try {
+    await remove(ref(db, 'fouo/events/' + eventId + '/participants/' + currentUser.uid));
+  } catch (e) {
+    alert('Не удалось открепиться от мероприятия: ' + e.message);
   }
 };
 
@@ -111,7 +162,7 @@ window.openParticipantsModal = function(eventId) {
     if (pUids.length > 0) {
       pUids.forEach(uid => {
         const u = allUsersData[uid];
-        if (u) list.innerHTML += `<li style="padding:8px 0; border-bottom:1px solid #eee;">${u.name} (${u.position || 'Госслужащий'})</li>`;
+        if (u) list.innerHTML += `<li style="padding:8px 0; border-bottom:1px solid #eee;">${escapeHtml(u.name || 'Без имени')} (${escapeHtml(u.position || 'Госслужащий')})</li>`;
       });
     } else {
       list.innerHTML = '<li>Пока никто не записался</li>';

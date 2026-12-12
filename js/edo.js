@@ -125,6 +125,8 @@ window.updateEdoDocTypeUI = function() {
     const greeting = getEdoElement('edoGreetingGroup');
     if (recipient) recipient.style.display = isLetter ? 'block' : 'none';
     if (greeting) greeting.style.display = isLetter ? 'block' : 'none';
+    const titleGroup = getEdoElement('edoTitleGroup');
+    if (titleGroup) titleGroup.style.display = isLetter ? 'none' : 'block';
 };
 
 function formatSignerShortName(fullName) {
@@ -227,7 +229,7 @@ function formatDocumentBody(body) {
 }
 
 function getLetterMarkup(signer, type, department, date, number, recipient, greeting, title, bodyHtml) {
-    const salutation = greeting || title;
+    const salutation = greeting;
     return `
       <header class="edo-letter-header">
         <div class="edo-letter-sender">
@@ -267,8 +269,10 @@ window.previewEdo = function() {
     const recipient = getEdoElement('edoRecipient')?.value.trim() || '';
     const greeting = getEdoElement('edoGreeting')?.value.trim() || '';
 
-    if (!department || !signerUid || !type || !title || !body) {
-        alert('Выберите ведомство, подписанта и тип документа, заполните заголовок и текст.');
+    if (!department || !signerUid || !type || (type !== 'Письмо' && !title) || !body) {
+        alert(type === 'Письмо'
+            ? 'Выберите ведомство, подписанта и тип документа, заполните обращение и текст письма.'
+            : 'Выберите ведомство, подписанта и тип документа, заполните заголовок и текст.');
         return;
     }
 
@@ -337,7 +341,7 @@ window.publishEdo = async function() {
     if (!signer || !canSignEdo(signer) || !department
         || getSignerDepartment(signer) !== department
         || !getAvailableEdoTypes(signer).includes(type)
-        || !title || !htmlContent
+        || (type !== 'Письмо' && !title) || !htmlContent
         || !getEdoElement('edoPreview')?.querySelector('.edo-document')) {
         alert('Данные документа или полномочия подписанта изменились. Проверьте форму и сформируйте документ заново.');
         return;
@@ -347,7 +351,7 @@ window.publishEdo = async function() {
         type,
         date: getEdoElement('edoDate').value.trim(),
         number: getEdoElement('edoNumber').value.trim(),
-        title,
+        title: title || (type === 'Письмо' ? `Письмо: ${getEdoElement('edoRecipient').value.trim()}` : ''),
         department,
         signerUid,
         createdBy: currentUser.uid,

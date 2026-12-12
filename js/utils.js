@@ -70,6 +70,13 @@ export function canCreateEdo(user) {
   return position.includes('министр');
 }
 
+export function canManageTenderStatus(user = currentUser) {
+  if (!user) return false;
+  if (user.role === 'admin' || user.role === 'governor' || user.role === 'deputy_governor') return true;
+  const position = String(user.position || '').trim().toLowerCase();
+  return ['губернатор', 'первый заместитель губернатора', 'заместитель губернатора'].includes(position);
+}
+
 export function canCreateTender() {
   if (!currentUser) return false;
   if (currentUser.role === 'admin') return true;

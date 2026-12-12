@@ -153,25 +153,26 @@ function getEdoSignatureBlock(signer, documentType = 'Письмо') {
     );
 
     return `
-      <section class="edo-signature-area">
-        <div class="edo-signature-line">
-          <div class="edo-signature-position">${escapeHtml(position)}</div>
-          <div class="edo-signature-name">${escapeHtml(formatSignerShortName(signer.name))}</div>
-        </div>
+      <section class="edo-signature-area" aria-label="Подписание документа">
+        <div class="edo-signature-position">${escapeHtml(position)}</div>
         <div class="ep-block" role="group" aria-label="Сведения об электронной подписи игрового документа">
-          <div class="ep-brand">
-            <img src="./logo.png" alt="" class="ep-emblem">
-          </div>
-          <div class="ep-content">
-            <div class="ep-topline">Документ подписан электронной подписью. Подлинник документа хранится в системе электронного документооборота.</div>
-            <div class="ep-heading">СВЕДЕНИЯ О СЕРТИФИКАТЕ ЭП</div>
-            <div class="ep-details">
-              Сертификат: <strong>${escapeHtml(certificate)}</strong><br>
-              Кому выдан: ${escapeHtml(owner)}<br>
-              Действителен: с ${escapeHtml(validFrom)} по ${escapeHtml(validTo)}
+          <div class="ep-header">
+            <div class="ep-icon">
+              <img src="./logo.png" alt="" class="ep-emblem">
+            </div>
+            <div class="ep-text-top">
+              Подлинник электронного документа, подписанного ЭП,<br>
+              хранится в системе электронного документооборота
             </div>
           </div>
+          <div class="ep-black-bar">СВЕДЕНИЯ О СЕРТИФИКАТЕ ЭП</div>
+          <div class="ep-details">
+            <strong>Сертификат:</strong> ${escapeHtml(certificate)}<br>
+            <strong>Кому выдан:</strong> ${escapeHtml(owner)}<br>
+            <strong>Действителен:</strong> с ${escapeHtml(validFrom)} до ${escapeHtml(validTo)}
+          </div>
         </div>
+        <div class="edo-signature-name">${escapeHtml(formatSignerShortName(signer.name))}</div>
       </section>
     `;
 }

@@ -202,8 +202,13 @@ function getDocumentHeader(type, department) {
     return `
       <header class="edo-document-header edo-document-header--${headerClass}">
         <img class="edo-document-coat" src="./coat.png" alt="Герб игрового региона">
+        ${type === 'Приказ' ? `
+        <div class="edo-document-authority">${authority}</div>
+        <h1 class="edo-document-kind">${titleByType[type] || 'ДОКУМЕНТ'}</h1>
+        ` : `
         <h1 class="edo-document-kind">${titleByType[type] || 'ДОКУМЕНТ'}</h1>
         <div class="edo-document-authority">${authority}</div>
+        `}
       </header>
     `;
 }

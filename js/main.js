@@ -64,6 +64,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   updateAuthUI();
+  if (typeof updateMaintenanceAccess === 'function') updateMaintenanceAccess();
 
   if (document.getElementById('fouoEventsBody')) renderFouoEvents();
   if (document.getElementById('cabinetEventsContent')) renderCabinetEvents();

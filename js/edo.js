@@ -222,8 +222,10 @@ function formatDocumentBody(body) {
 
 function getLetterMarkup(signer, type, department, date, number, recipient, greeting, title, bodyHtml) {
     return `
-      <header class="edo-letter-header">
+      <div class="edo-letter-coat-wrap">
         <img class="edo-document-coat edo-letter-coat" src="./coat.png" alt="Герб игрового региона">
+      </div>
+      <header class="edo-letter-header">
         <div class="edo-letter-sender">
           <strong>${escapeHtml(department)}</strong>
           <span>Нижегородская область, г. Южный</span>

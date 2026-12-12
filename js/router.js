@@ -114,6 +114,7 @@ window.navigate = function(route) {
   }
 
   if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
+  if (typeof updateMaintenanceAccess === 'function') updateMaintenanceAccess();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 

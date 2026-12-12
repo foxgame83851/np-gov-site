@@ -109,6 +109,38 @@
         <button class="home-text-link" onclick="navigate('docs')">Перейти к документам <span>↗</span></button>
       </section>
 
+      <section class="home-map-section" aria-labelledby="homeMapTitle">
+        <div class="home-section-heading home-map-heading">
+          <div><span class="home-eyebrow home-eyebrow--blue">ТЕРРИТОРИАЛЬНОЕ УСТРОЙСТВО</span><h2 id="homeMapTitle">Карта области</h2></div>
+          <p>Интерактивная схема районов и городских округов</p>
+        </div>
+        <div class="home-map-card">
+          <div class="home-map-toolbar">
+            <div class="home-map-legend" role="group" aria-label="Выбор территории">
+              <button type="button" class="map-region-control is-active" data-map-region="all" aria-pressed="true"><span class="map-legend-dot map-legend-dot--all"></span>Вся область</button>
+              <button type="button" class="map-region-control" data-map-region="lytkarino" aria-pressed="false"><span class="map-legend-dot map-legend-dot--yellow"></span>г. о. Лыткарино</button>
+              <button type="button" class="map-region-control" data-map-region="busaevsky" aria-pressed="false"><span class="map-legend-dot map-legend-dot--blue"></span>Бусаевский район</button>
+              <button type="button" class="map-region-control" data-map-region="yuzhny" aria-pressed="false"><span class="map-legend-dot map-legend-dot--red"></span>г. о. Южный</button>
+            </div>
+            <span class="home-map-hint">Нажмите на территорию или выберите её в списке</span>
+          </div>
+          <div class="home-map-viewport" id="homeMapViewport" data-selected-region="all">
+            <img class="home-map-image" src="map.png" alt="Игровая карта области с обозначенными границами районов и городских округов" draggable="false">
+            <svg class="home-map-overlay" viewBox="0 0 1163 758" role="group" aria-label="Интерактивные границы территорий">
+              <polygon class="map-hit-area map-area--lytkarino" data-map-region="lytkarino" tabindex="0" role="button" aria-label="Выбрать городской округ город Лыткарино" points="65,50 230,50 390,65 490,115 485,300 455,340 390,385 360,505 375,610 395,675 300,690 205,675 145,605 105,450 65,250"/>
+              <polygon class="map-hit-area map-area--busaevsky" data-map-region="busaevsky" tabindex="0" role="button" aria-label="Выбрать Бусаевский район" points="490,115 575,70 680,40 760,55 825,120 875,225 900,280 845,330 760,355 675,370 665,520 665,690 560,695 395,690 375,610 360,505 390,385 455,340 485,300"/>
+              <polygon class="map-hit-area map-area--yuzhny" data-map-region="yuzhny" tabindex="0" role="button" aria-label="Выбрать городской округ город Южный" points="835,130 930,120 1030,110 1100,115 1130,190 1115,350 1130,540 1135,690 1090,750 980,745 825,695 665,690 665,520 675,370 760,355 845,330 900,280"/>
+            </svg>
+            <div class="home-map-selection" id="homeMapSelection" aria-live="polite">
+              <span class="home-map-selection-kicker">ВЫБРАННАЯ ТЕРРИТОРИЯ</span>
+              <strong>Вся область</strong>
+              <span>Выберите цветную область на карте</span>
+            </div>
+          </div>
+          <div class="home-map-footnote"><span class="home-map-footnote-mark"></span>Границы показаны по игровой карте MOTION PROJECT</div>
+        </div>
+      </section>
+
       <section class="home-services">
         <div class="home-section-heading"><div><span class="home-eyebrow home-eyebrow--blue">РАЗДЕЛЫ ПОРТАЛА</span><h2>Государственные институты и сервисы</h2></div><p>Быстрый доступ к ключевой информации</p></div>
         <div class="home-service-grid">

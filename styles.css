@@ -1189,3 +1189,53 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
   }
   #edoPreview .edo-signature-name { text-align: right; }
 }
+
+/* Реквизиты приказа: подчёркнутая дата и место издания под строкой даты/номера */
+#edoPreview .edo-document-meta .edo-meta-date {
+  box-sizing: border-box;
+  display: inline-block;
+  min-width: 29mm;
+  padding: 0 3mm 1.2mm;
+  border-bottom: 1px solid #111;
+  text-align: center;
+}
+#edoPreview .edo-document-meta .edo-meta-number {
+  box-sizing: border-box;
+  display: inline-block;
+  min-width: 29mm;
+  padding: 0 3mm 1.2mm;
+  border-bottom: 1px solid #111;
+  text-align: center;
+  white-space: nowrap;
+}
+#edoPreview .edo-document-meta .edo-meta-number strong {
+  display: inline;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  font-weight: normal;
+}
+#edoPreview .edo-document-city {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3mm;
+  min-height: 7mm;
+  margin: -5mm 0 9mm;
+  color: #111;
+  font: 12pt/1.2 "Times New Roman", Times, serif;
+  text-align: center;
+}
+#edoPreview .edo-document-city-bracket {
+  display: block;
+  width: 3mm;
+  height: 4mm;
+  border-top: 1px solid #172b66;
+  border-bottom: 1px solid #172b66;
+}
+#edoPreview .edo-document-city-bracket--left {
+  border-left: 1px solid #172b66;
+}
+#edoPreview .edo-document-city-bracket--right {
+  border-right: 1px solid #172b66;
+}

@@ -1573,3 +1573,27 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
   .maintenance-emblem-core, .maintenance-progress span, .maintenance-card { animation: none; }
 }
 
+
+
+/* Кнопка входа администратора на экране технических работ */
+.maintenance-admin-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 26px auto 0;
+  padding: 12px 19px;
+  border: 1px solid rgba(157,202,255,.42);
+  border-radius: 10px;
+  color: #dcecff;
+  background: rgba(68,132,195,.16);
+  font: 700 13px/1.2 Inter, Arial, sans-serif;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.maintenance-admin-login:hover {
+  transform: translateY(-2px);
+  border-color: rgba(157,202,255,.8);
+  background: rgba(68,132,195,.3);
+}
+.maintenance-admin-login span { color: #9dcaff; font-size: 18px; }

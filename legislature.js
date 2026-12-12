@@ -358,7 +358,7 @@ window.openBillDetails = function(id) {
 
   let statusSelect = '';
   let deleteBtn = '';
-  if (isMgmt) {
+  if (isMgmt && bill.status !== 'Принят закон') {
     statusSelect = `
       <div style="margin-top: 15px; background: var(--light-blue); padding: 15px; border-radius: 4px; display: flex; align-items: center; gap: 15px;">
         <strong style="font-size: 14px;">Изменить статус:</strong>
@@ -431,6 +431,8 @@ window.deleteBill = async function(id) {
 
 window.changeBillStatus = async function(id, newStatus) {
   if (!canManageLegislature()) { alert('Изменять этапы законопроекта могут только Председатель или Заместитель председателя Законодательного Собрания.'); return; }
+  const existingBill = legisDocumentsData[id];
+  if (existingBill && existingBill.status === 'Принят закон') { alert('Подписанный Губернатором законопроект нельзя вернуть на предыдущую стадию.'); return; }
   const allowedStages = ['Внесение', '1 чтение', '2 чтение', 'На подписи губернатора'];
   if (!allowedStages.includes(newStatus)) { alert('Окончательный статус присваивается после подписи Губернатора.'); return; }
   try {

@@ -76,6 +76,16 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   updateAuthUI();
+
+  // После определения текущего пользователя обновляем KPI:
+  // данные рейтинга могли загрузиться раньше авторизации.
+  if (document.getElementById('cabinetKpiContent') && window.renderCabinetKpi) {
+    window.renderCabinetKpi();
+  }
+  if (document.getElementById('fouoKpiBody') && window.renderFouoKpi) {
+    window.renderFouoKpi();
+  }
+
   if (typeof updateMaintenanceAccess === 'function') updateMaintenanceAccess();
   if (typeof updateGovernorBillsAccess === 'function') updateGovernorBillsAccess();
   if (typeof refreshNewsList === 'function') refreshNewsList();

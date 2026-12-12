@@ -147,7 +147,7 @@ function getEdoSignatureBlock(signer, documentType = 'Письмо') {
         </div>
         <div class="ep-block" role="group" aria-label="Сведения об электронной подписи игрового документа">
           <div class="ep-brand">
-            <img src="logo.png" alt="" class="ep-emblem">
+            <img src="./logo.png" alt="" class="ep-emblem">
           </div>
           <div class="ep-content">
             <div class="ep-topline">Документ подписан электронной подписью. Подлинник документа хранится в системе электронного документооборота.</div>
@@ -170,7 +170,7 @@ function getDocumentHeader(type, department) {
         'Распоряжение': 'РАСПОРЯЖЕНИЕ',
         'Приказ': 'ПРИКАЗ'
     };
-    const coat = '<img class="edo-document-coat" src="coat.png" alt="Герб игрового региона">';
+    const coat = '<img class="edo-document-coat" src="./coat.png" alt="Герб игрового региона">';
 
     if (type === 'Постановление') {
         return `
@@ -222,7 +222,7 @@ function formatDocumentBody(body) {
 function getLetterMarkup(signer, type, department, date, number, recipient, greeting, title, bodyHtml) {
     return `
       <header class="edo-letter-header">
-        <img class="edo-document-coat edo-letter-coat" src="coat.png" alt="Герб игрового региона">
+        <img class="edo-document-coat edo-letter-coat" src="./coat.png" alt="Герб игрового региона">
         <div class="edo-letter-sender">
           <strong>${escapeHtml(department)}</strong>
           <span>Нижегородская область, г. Южный</span>

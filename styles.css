@@ -1347,3 +1347,22 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
   #edoPreview .edo-letter-recipient { font-size: 10pt; }
   #edoPreview .edo-letter-meta { gap: 12mm; }
 }
+
+/* Герб письма центрируется относительно левой колонки отправителя */
+#edoPreview .edo-letter-header .edo-letter-sender .edo-letter-coat-wrap {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  margin: 0 0 5mm;
+  padding: 0;
+  text-align: center;
+}
+#edoPreview .edo-letter-header .edo-letter-sender .edo-letter-coat {
+  display: block;
+  width: 18mm;
+  height: 21mm;
+  margin: 0 auto;
+  object-fit: contain;
+}

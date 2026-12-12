@@ -30,6 +30,8 @@ onValue(ref(db, 'users'), (snapshot) => {
      updateAuthUI();
   if (typeof updateMaintenanceAccess === 'function') updateMaintenanceAccess();
   if (typeof updateGovernorBillsAccess === 'function') updateGovernorBillsAccess();
+  if (typeof refreshNewsList === 'function') refreshNewsList();
+  if (typeof updateTenderAccess === 'function') updateTenderAccess();
   }
   updateNewsCreatorVisibility();
   loadUsersForSelect();

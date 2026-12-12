@@ -186,12 +186,13 @@ function getDocumentHeader(type, department) {
         'Распоряжение': 'Р А С П О Р Я Ж Е Н И Е',
         'Приказ': 'П Р И К А З'
     };
-    const isGovernorAct = type === 'Указ' || type === 'Распоряжение';
-    const authority = type === 'Постановление'
-        ? 'ПРАВИТЕЛЬСТВО НИЖЕГОРОДСКОЙ ОБЛАСТИ'
-        : isGovernorAct
-            ? 'ГУБЕРНАТОР НИЖЕГОРОДСКОЙ ОБЛАСТИ'
-            : escapeHtml(department).toUpperCase();
+    const authorityByType = {
+        'Указ': 'Указ Губернатора НО',
+        'Постановление': 'Постановление Правительства НО',
+        'Распоряжение': 'Распоряжение Правительства НО'
+    };
+    const isGovernorAct = type === 'Указ';
+    const authority = authorityByType[type] || escapeHtml(department).toUpperCase();
     const headerClass = type === 'Постановление'
         ? 'resolution'
         : isGovernorAct
@@ -228,6 +229,13 @@ function formatDocumentBody(body) {
         .map(line => `<p>${escapeHtml(line).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>`).join('');
 }
 
+function getLetterheadTitle(signer, department) {
+    const position = String(signer?.position || '').toLowerCase();
+    if (position.includes('первый заместитель губернатора')) return 'Первый заместитель Губернатора Нижегородской области';
+    if (position.includes('заместитель губернатора')) return 'Заместитель Губернатора Нижегородской области';
+    return department;
+}
+
 function getLetterMarkup(signer, type, department, date, number, recipient, greeting, title, bodyHtml) {
     const salutation = greeting;
     return `
@@ -236,7 +244,7 @@ function getLetterMarkup(signer, type, department, date, number, recipient, gree
           <div class="edo-letter-coat-wrap">
             <img class="edo-document-coat edo-letter-coat" src="./coat.png" alt="Герб игрового региона">
           </div>
-          <strong>${escapeHtml(department)}</strong>
+          <strong>${escapeHtml(getLetterheadTitle(signer, department))}</strong>
           <span>Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092</span>
           <span>тел. 444-22-05, факс 444-22-06</span>
           <span>e-mail: mvp@nn-reg.ru</span>
@@ -349,6 +357,12 @@ window.publishEdo = async function() {
 
     const docData = {
         type,
+        category: ({
+            'Указ': 'governor-decrees',
+            'Постановление': 'government-resolutions',
+            'Распоряжение': 'government-orders',
+            'Приказ': 'ministry-orders'
+        })[type] || '',
         date: getEdoElement('edoDate').value.trim(),
         number: getEdoElement('edoNumber').value.trim(),
         title: title || (type === 'Письмо' ? `Письмо: ${getEdoElement('edoRecipient').value.trim()}` : ''),

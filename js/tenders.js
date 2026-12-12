@@ -38,6 +38,10 @@ window.saveTender = async function() {
   }
 };
 
+window.updateTenderAccess = function() {
+  document.querySelectorAll('.tender-status-editor').forEach(el => { el.style.display = canManageTenderStatus() ? 'block' : 'none'; });
+};
+
 window.changeTenderStatus = async function(id, status) {
   if (!canManageTenderStatus()) { alert('Изменять статус закупок могут только Губернатор и его заместители.'); return; }
   if (!tenderStatuses.includes(status)) return;
@@ -146,7 +150,7 @@ onValue(ref(db, 'tenders'), (snapshot) => {
       const formattedPrice = ten.price.toLocaleString('ru-RU', { minimumFractionDigits: 2 });
       const canEditStatus = canManageTenderStatus();
       const statusOptions = tenderStatuses.map(status => '<option value="' + status + '" ' + (ten.status === status ? 'selected' : '') + '>' + status + '</option>').join('');
-      const statusControl = canEditStatus ? '<select aria-label="Изменить статус закупки" onchange="changeTenderStatus(\'' + id + '\', this.value)" style="margin-top:8px; max-width:220px; padding:7px; border:1px solid var(--border-color); border-radius:6px;">' + statusOptions + (!tenderStatuses.includes(ten.status) ? '<option value="' + ten.status + '" selected>' + ten.status + '</option>' : '') + '</select>' : '';
+      const statusControl = '<select class="tender-status-editor" aria-label="Изменить статус закупки" onchange="changeTenderStatus(\\'' + id + '\\', this.value)" style="display:' + (canEditStatus ? 'block' : 'none') + '; margin-top:8px; max-width:220px; padding:7px; border:1px solid var(--border-color); border-radius:6px;">' + statusOptions + (!tenderStatuses.includes(ten.status) ? '<option value="' + ten.status + '" selected>' + ten.status + '</option>' : '') + '</select>';
 
       container.innerHTML += `
         <div class="tender-card">

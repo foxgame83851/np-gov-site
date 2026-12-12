@@ -127,32 +127,36 @@ window.updateEdoDocTypeUI = function() {
     if (greeting) greeting.style.display = isLetter ? 'block' : 'none';
 };
 
-function getEdoSignatureBlock(signer) {
+function getEdoSignatureBlock(signer, documentType) {
     const signature = signer.signature || {};
     const owner = signature.owner || signer.name || 'Не указан';
     const certificate = signature.certId || 'Не указан';
     const validFrom = signature.validFrom || '—';
     const validTo = signature.validTo || '—';
+    const position = documentType === 'Письмо'
+        ? (signer.position || 'Уполномоченное лицо')
+        : documentType === 'Приказ'
+            ? (String(signer.position || '').toLowerCase().includes('министр') ? 'Министр' : (signer.position || 'Руководитель ведомства'))
+            : 'Губернатор';
 
     return `
       <section class="edo-signature-area">
         <div class="edo-signature-line">
-          <div class="edo-signature-position">${escapeHtml(signer.position || 'Уполномоченное лицо')}</div>
-          <div class="edo-signature-mark">подпись</div>
+          <div class="edo-signature-position">${escapeHtml(position)}</div>
           <div class="edo-signature-name">${escapeHtml(signer.name || 'Без имени')}</div>
         </div>
-        <div class="ep-block">
-          <div class="ep-seal">ЭП</div>
+        <div class="ep-block" role="group" aria-label="Сведения об электронной подписи игрового документа">
+          <div class="ep-brand">
+            <img src="coat.png" alt="" class="ep-emblem">
+          </div>
           <div class="ep-content">
-            <div class="ep-heading">СВЕДЕНИЯ ОБ ЭЛЕКТРОННОЙ ПОДПИСИ</div>
-            <div class="ep-status">ПОДПИСАНО В ИГРОВОЙ СИСТЕМЕ ДОКУМЕНТООБОРОТА</div>
+            <div class="ep-topline">Документ подписан электронной подписью. Подлинник документа хранится в системе электронного документооборота.</div>
+            <div class="ep-heading">СВЕДЕНИЯ О СЕРТИФИКАТЕ ЭП</div>
             <div class="ep-details">
-              Владелец: <strong>${escapeHtml(owner)}</strong><br>
-              Должность: ${escapeHtml(signer.position || '—')}<br>
-              Идентификатор: ${escapeHtml(certificate)}<br>
-              Период действия: ${escapeHtml(validFrom)} — ${escapeHtml(validTo)}
+              Сертификат: <strong>${escapeHtml(certificate)}</strong><br>
+              Кому выдан: ${escapeHtml(owner)}<br>
+              Действителен: с ${escapeHtml(validFrom)} по ${escapeHtml(validTo)}
             </div>
-            <div class="ep-note">Визуальный реквизит игрового проекта. Не является квалифицированной электронной подписью.</div>
           </div>
         </div>
       </section>
@@ -161,33 +165,48 @@ function getEdoSignatureBlock(signer) {
 
 function getDocumentHeader(type, department) {
     const titleByType = {
-        'Указ': 'УКАЗ',
+        'Указ': 'У К А З',
         'Постановление': 'ПОСТАНОВЛЕНИЕ',
         'Распоряжение': 'РАСПОРЯЖЕНИЕ',
         'Приказ': 'ПРИКАЗ'
     };
-    const authority = type === 'Указ'
-        ? 'Губернатор Нижегородской области'
-        : type === 'Постановление' || type === 'Распоряжение'
-            ? 'Правительство Нижегородской области'
-            : department;
+
+    if (type === 'Постановление') {
+        return `
+          <header class="edo-document-header edo-document-header--resolution">
+            <div class="edo-document-authority">Правительство Нижегородской области</div>
+            <h1 class="edo-document-kind">${titleByType[type]}</h1>
+          </header>
+        `;
+    }
+
+    if (type === 'Указ' || type === 'Распоряжение') {
+        const subtitle = 'Губернатора Нижегородской области';
+        return `
+          <header class="edo-document-header edo-document-header--governor">
+            <h1 class="edo-document-kind">${titleByType[type]}</h1>
+            <div class="edo-document-authority">${subtitle}</div>
+          </header>
+        `;
+    }
 
     return `
-      <header class="edo-document-header">
-        <img class="edo-document-coat" src="coat.png" alt="Герб игрового региона">
-        <div class="edo-document-authority">${escapeHtml(authority)}</div>
-        <div class="edo-document-region">НИЖЕГОРОДСКАЯ ОБЛАСТЬ</div>
+      <header class="edo-document-header edo-document-header--department">
+        <div class="edo-document-authority">${escapeHtml(department)}</div>
         <h1 class="edo-document-kind">${titleByType[type]}</h1>
       </header>
     `;
 }
 
-function getDocumentMeta(date, number) {
+function getDocumentMeta(date, number, type) {
+    const dateLabel = escapeHtml(date);
+    const numberLabel = escapeHtml(number);
+    const place = 'г. Южный';
     return `
-      <div class="edo-document-meta">
-        <span class="edo-meta-date">${escapeHtml(date)} г.</span>
-        <span class="edo-meta-place">г. Южный</span>
-        <span class="edo-meta-number">№ <strong>${escapeHtml(number)}</strong></span>
+      <div class="edo-document-meta edo-document-meta--${type === 'Указ' ? 'ukaz' : type === 'Распоряжение' ? 'order' : type === 'Постановление' ? 'resolution' : 'department'}">
+        <span class="edo-meta-date">${dateLabel}</span>
+        <span class="edo-meta-place">${place}</span>
+        <span class="edo-meta-number">№ <strong>${numberLabel}</strong></span>
       </div>
     `;
 }
@@ -212,7 +231,7 @@ function getLetterMarkup(signer, department, date, number, recipient, greeting, 
       <h2 class="edo-document-title edo-letter-title">${escapeHtml(title)}</h2>
       ${greeting ? `<p class="edo-letter-greeting">${escapeHtml(greeting)}</p>` : ''}
       <div class="a4-body">${bodyHtml}</div>
-      ${getEdoSignatureBlock(signer)}
+      ${getEdoSignatureBlock(signer, type)}
     `;
 }
 
@@ -252,7 +271,7 @@ window.previewEdo = function() {
         ? getLetterMarkup(signer, department, date, number, recipient, greeting, title, bodyHtml)
         : `
           ${getDocumentHeader(type, department)}
-          ${getDocumentMeta(date, number)}
+          ${getDocumentMeta(date, number, type)}
           <h2 class="edo-document-title">${escapeHtml(title)}</h2>
           <div class="a4-body">${bodyHtml}</div>
           ${getEdoSignatureBlock(signer)}

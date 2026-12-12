@@ -312,50 +312,70 @@
         <h2 class="section-title" style="margin: 0;">Электронный документооборот</h2>
         <button class="btn-edit" onclick="navigate('fouo')">← Назад в ДСП</button>
       </div>
+
       <div class="edo-tabs">
         <button class="edo-tab-btn active" id="tabEdoCreate" onclick="switchEdoTab('create')">Создать документ</button>
         <button class="edo-tab-btn" id="tabEdoArchive" onclick="switchEdoTab('archive')">Архив документов</button>
       </div>
+
       <div id="edoCreateSection">
         <div class="edo-layout">
           <div class="doc-form-card">
             <h3 style="margin-bottom: 15px; color: var(--primary-blue);">Параметры документа</h3>
+            
             <div class="form-group">
-              <label>Ведомство</label>
-              <select id="edoMinistry" onchange="updateEdoForm()">
-                <option value="">-- Выберите ведомство --</option>
-                <option value="apparatus">Аппарат Правительства</option>
-                <option value="min_internal">Мин. внутренней политики</option>
-                <option value="min_culture">Мин. культуры и инф. политики</option>
-                <option value="min_finance">Мин. финансов</option>
-                <option value="min_construction">Мин. строительства и инфраструктуры</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Подписант</label>
+              <label>Подписант (Ведомство)</label>
               <select id="edoSignerSelect" onchange="updateEdoFormTypes()">
-                <option value="">-- Сначала выберите ведомство --</option>
+                <option value="">-- Выберите подписанта --</option>
               </select>
             </div>
+
             <div class="form-group">
               <label>Тип документа</label>
               <select id="edoDocType" onchange="updateEdoDocTypeUI()">
                 <option value="">-- Выберите тип --</option>
               </select>
             </div>
-            <div class="form-group"><label>Дата (ДД.ММ.ГГГГ)</label><input type="text" id="edoDate" placeholder="17.08.2026"></div>
-            <div class="form-group"><label>Номер документа</label><input type="text" id="edoNumber" placeholder="007"></div>
+
+            <div class="form-group">
+              <label>Дата (ДД.ММ.ГГГГ)</label>
+              <input type="text" id="edoDate" placeholder="17.08.2026">
+            </div>
+            <div class="form-group">
+              <label>Номер документа</label>
+              <input type="text" id="edoNumber" placeholder="007">
+            </div>
+            
             <div class="form-group" id="edoRecipientGroup" style="display: none;">
               <label>Кому адресовано (для писем)</label>
               <textarea id="edoRecipient" rows="3" placeholder="Президенту РФ В.В. Путину..."></textarea>
             </div>
-            <div class="form-group"><label>Заголовок (о чем документ)</label><input type="text" id="edoTitle" placeholder="О выделении денежных средств"></div>
-            <div class="form-group"><label>Обращение (Уважаемый...)</label><input type="text" id="edoGreeting" placeholder="Уважаемый Владимир Владимирович!"></div>
-            <div class="form-group"><label>Текст документа (каждый абзац с новой строки)</label><textarea id="edoBody" rows="8" placeholder="В соответствии с..."></textarea></div>
+            
+            <div class="form-group">
+              <label>Заголовок (о чем документ)</label>
+              <input type="text" id="edoTitle" placeholder="О выделении денежных средств">
+            </div>
+
+            <div class="form-group" id="edoGreetingGroup" style="display: none;">
+              <label>Обращение (Уважаемый...)</label>
+              <input type="text" id="edoGreeting" placeholder="Уважаемый Владимир Владимирович!">
+            </div>
+
+            <div class="form-group">
+              <label>Текст документа (каждый абзац с новой строки)</label>
+              <textarea id="edoBody" rows="8" placeholder="В соответствии с..."></textarea>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; gap: 10px; background: var(--light-blue); padding: 10px; border-radius: 4px;">
+              <input type="checkbox" id="edoPublishPublic" style="width: 18px; height: 18px; cursor: pointer;">
+              <label for="edoPublishPublic" style="margin-bottom: 0; cursor: pointer; font-size: 14px;">Опубликовать на сайте (в разделе Документы)</label>
+            </div>
+
             <button class="auth-submit" onclick="previewEdo()" style="margin-bottom: 10px;">Сформировать бланк</button>
-            <button class="auth-submit" id="btnPublishEdo" onclick="publishEdo()" style="background: var(--success); display: none;">Опубликовать в архив</button>
+            <button class="auth-submit" id="btnPublishEdo" onclick="publishEdo()" style="background: var(--success); display: none;">Сохранить в архив</button>
             <button class="auth-submit" id="btnDownloadEdo" onclick="downloadEdoJpg()" style="background: var(--accent-blue); display: none; margin-top: 10px;">Скачать в JPG</button>
           </div>
+
           <div class="a4-wrapper">
             <div class="a4-page" id="edoPreview">
               <div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif;">
@@ -365,13 +385,18 @@
           </div>
         </div>
       </div>
+
       <div id="edoArchiveSection" style="display: none;">
         <div class="admin-table-wrapper">
           <table class="admin-table">
             <thead>
-              <tr><th>Дата</th><th>Тип</th><th>Ведомство</th><th>Заголовок</th><th>Подписант</th><th>Действия</th></tr>
+              <tr>
+                <th>Дата</th><th>Тип</th><th>Подписант</th><th>Заголовок</th><th>Действия</th>
+              </tr>
             </thead>
-            <tbody id="edoArchiveBody"><tr><td colspan="6" style="text-align:center;">Загрузка архива...</td></tr></tbody>
+            <tbody id="edoArchiveBody">
+              <tr><td colspan="5" style="text-align:center;">Загрузка архива...</td></tr>
+            </tbody>
           </table>
         </div>
       </div>

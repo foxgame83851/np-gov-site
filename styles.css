@@ -406,3 +406,46 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
 @media (max-width:1100px) { .edo-layout { grid-template-columns:1fr; } .a4-wrapper { padding:10px; } }
 @media (max-width:600px) { .edo-tabs { flex-wrap:wrap; } .edo-tab-btn { flex:1; padding:10px 12px; font-size:14px; } .a4-wrapper { margin:0 -10px; } .ep-block { max-width:100%; } }
 @media print { .a4-wrapper { padding:0; background:#fff; } .a4-page { box-shadow:none; margin:0; } }
+
+/* Финальные размеры гербов ЭДО (после базовых правил компонентов) */
+.edo-document .edo-document-coat {
+  display:block;
+  width:25mm;
+  height:29mm;
+  max-width:100%;
+  margin:0 auto 5mm;
+  object-fit:contain;
+  object-position:center;
+  filter:none;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+.edo-document .edo-document-header--governor .edo-document-coat,
+.edo-document .edo-document-header--resolution .edo-document-coat { width:27mm; height:31mm; margin-bottom:4mm; }
+.edo-document .edo-document-header--department .edo-document-coat { width:24mm; height:28mm; margin-bottom:4mm; }
+.edo-document .ep-brand {
+  width:10mm;
+  min-width:10mm;
+  min-height:15mm;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1mm;
+  border:1px solid #777;
+  background:#fff;
+}
+.edo-document .ep-emblem {
+  display:block;
+  width:7mm;
+  height:9mm;
+  max-width:100%;
+  object-fit:contain;
+  object-position:center;
+  filter:grayscale(1) contrast(1.35);
+  -webkit-filter:grayscale(1) contrast(1.35);
+}
+@media (max-width:600px) {
+  .edo-document .edo-document-coat { width:22mm; height:26mm; }
+  .edo-document .edo-document-header--governor .edo-document-coat,
+  .edo-document .edo-document-header--resolution .edo-document-coat { width:24mm; height:28mm; }
+}

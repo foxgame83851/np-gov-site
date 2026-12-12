@@ -227,6 +227,7 @@ function formatDocumentBody(body) {
 }
 
 function getLetterMarkup(signer, type, department, date, number, recipient, greeting, title, bodyHtml) {
+    const salutation = greeting || title;
     return `
       <div class="edo-letter-coat-wrap">
         <img class="edo-document-coat edo-letter-coat" src="./coat.png" alt="Герб игрового региона">
@@ -234,15 +235,18 @@ function getLetterMarkup(signer, type, department, date, number, recipient, gree
       <header class="edo-letter-header">
         <div class="edo-letter-sender">
           <strong>${escapeHtml(department)}</strong>
-          <span>Нижегородская область, г. Южный</span>
-          <span>Адрес: ул. Карла Маркса, д. 2</span>
+          <span>Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092</span>
+          <span>тел. 444-22-05, факс 444-22-06</span>
+          <span>e-mail: mvp@nn-reg.ru</span>
         </div>
         <div class="edo-letter-recipient">${escapeHtml(recipient).replace(/\r?\n/g, '<br>')}</div>
       </header>
-      <div class="edo-letter-meta"><span>${escapeHtml(date)}</span><span>№ ${escapeHtml(number)}</span></div>
-      <h2 class="edo-document-title edo-letter-title">${escapeHtml(title)}</h2>
-      ${greeting ? `<p class="edo-letter-greeting">${escapeHtml(greeting)}</p>` : ''}
-      <div class="a4-body">${bodyHtml}</div>
+      <div class="edo-letter-meta">
+        <span class="edo-letter-date">${escapeHtml(date)}</span>
+        <span class="edo-letter-number">№ <strong>${escapeHtml(number)}</strong></span>
+      </div>
+      ${salutation ? `<p class="edo-letter-greeting">${escapeHtml(salutation)}</p>` : ''}
+      <div class="a4-body edo-letter-body">${bodyHtml}</div>
       ${getEdoSignatureBlock(signer, type)}
     `;
 }

@@ -127,6 +127,17 @@ window.updateEdoDocTypeUI = function() {
     if (greeting) greeting.style.display = isLetter ? 'block' : 'none';
 };
 
+function formatSignerShortName(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 3) {
+        return `${parts[1][0].toLocaleUpperCase('ru-RU')}.${parts[2][0].toLocaleUpperCase('ru-RU')}. ${parts[0]}`;
+    }
+    if (parts.length === 2) {
+        return `${parts[1][0].toLocaleUpperCase('ru-RU')}. ${parts[0]}`;
+    }
+    return parts[0] || 'Без имени';
+}
+
 function getEdoSignatureBlock(signer, documentType = 'Письмо') {
     const signature = signer.signature || {};
     const owner = signature.owner || signer.name || 'Не указан';
@@ -145,11 +156,11 @@ function getEdoSignatureBlock(signer, documentType = 'Письмо') {
       <section class="edo-signature-area">
         <div class="edo-signature-line">
           <div class="edo-signature-position">${escapeHtml(position)}</div>
-          <div class="edo-signature-name">${escapeHtml(signer.name || 'Без имени')}</div>
+          <div class="edo-signature-name">${escapeHtml(formatSignerShortName(signer.name))}</div>
         </div>
         <div class="ep-block" role="group" aria-label="Сведения об электронной подписи игрового документа">
           <div class="ep-brand">
-            <img src="/logo.png" alt="" class="ep-emblem">
+            <img src="./logo.png" alt="" class="ep-emblem">
           </div>
           <div class="ep-content">
             <div class="ep-topline">Документ подписан электронной подписью. Подлинник документа хранится в системе электронного документооборота.</div>
@@ -186,7 +197,7 @@ function getDocumentHeader(type, department) {
 
     return `
       <header class="edo-document-header edo-document-header--${headerClass}">
-        <img class="edo-document-coat" src="/coat.png" alt="Герб игрового региона">
+        <img class="edo-document-coat" src="./coat.png" alt="Герб игрового региона">
         <h1 class="edo-document-kind">${titleByType[type] || 'ДОКУМЕНТ'}</h1>
         <div class="edo-document-authority">${authority}</div>
       </header>

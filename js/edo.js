@@ -127,7 +127,7 @@ window.updateEdoDocTypeUI = function() {
     if (greeting) greeting.style.display = isLetter ? 'block' : 'none';
 };
 
-function getEdoSignatureBlock(signer, documentType) {
+function getEdoSignatureBlock(signer, documentType = 'Письмо') {
     const signature = signer.signature || {};
     const owner = signature.owner || signer.name || 'Не указан';
     const certificate = signature.certId || 'Не указан';
@@ -274,7 +274,7 @@ window.previewEdo = function() {
           ${getDocumentMeta(date, number, type)}
           <h2 class="edo-document-title edo-document-title--${type === "Распоряжение" ? "order" : type === "Постановление" ? "resolution" : type === "Указ" ? "ukaz" : "department"}">${escapeHtml(title)}</h2>
           <div class="a4-body">${bodyHtml}</div>
-          ${getEdoSignatureBlock(signer)}
+          ${getEdoSignatureBlock(signer, type)}
         `;
 
     const preview = getEdoElement('edoPreview');

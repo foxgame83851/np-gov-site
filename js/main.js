@@ -29,6 +29,7 @@ onValue(ref(db, 'users'), (snapshot) => {
      currentUser = { uid: currentUser.uid, ...allUsersData[currentUser.uid] };
      updateAuthUI();
   if (typeof updateMaintenanceAccess === 'function') updateMaintenanceAccess();
+  if (typeof updateGovernorBillsAccess === 'function') updateGovernorBillsAccess();
   }
   updateNewsCreatorVisibility();
   loadUsersForSelect();

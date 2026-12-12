@@ -229,11 +229,11 @@ function formatDocumentBody(body) {
 function getLetterMarkup(signer, type, department, date, number, recipient, greeting, title, bodyHtml) {
     const salutation = greeting || title;
     return `
-      <div class="edo-letter-coat-wrap">
-        <img class="edo-document-coat edo-letter-coat" src="./coat.png" alt="Герб игрового региона">
-      </div>
       <header class="edo-letter-header">
         <div class="edo-letter-sender">
+          <div class="edo-letter-coat-wrap">
+            <img class="edo-document-coat edo-letter-coat" src="./coat.png" alt="Герб игрового региона">
+          </div>
           <strong>${escapeHtml(department)}</strong>
           <span>Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092</span>
           <span>тел. 444-22-05, факс 444-22-06</span>

@@ -316,6 +316,49 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
 .edo-public-option label { margin:0!important; cursor:pointer; font-weight:400!important; }
 .a4-wrapper { min-width:0; overflow:auto; padding:16px; background:#d9d9d9; border-radius:4px; }
 .a4-page { width:210mm; min-height:297mm; height:auto; padding:16mm 18mm 13mm; margin:0 auto; box-sizing:border-box; background:#fff; color:#111; font-family:"Times New Roman",serif; font-size:14pt; line-height:1.45; }
+
+/* Гербовые изображения в бланках ЭДО */
+.edo-document-coat {
+  display:block;
+  width:25mm;
+  height:29mm;
+  max-width:100%;
+  margin:0 auto 5mm;
+  object-fit:contain;
+  object-position:center;
+  filter:none;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+.edo-document-header--governor .edo-document-coat { width:27mm; height:31mm; margin-bottom:4mm; }
+.edo-document-header--resolution .edo-document-coat { width:27mm; height:31mm; margin-bottom:5mm; }
+.edo-document-header--department .edo-document-coat { width:24mm; height:28mm; margin-bottom:4mm; }
+.ep-brand {
+  width:10mm;
+  min-width:10mm;
+  min-height:15mm;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1mm;
+  border:1px solid #777;
+  background:#fff;
+}
+.ep-emblem {
+  display:block;
+  width:7mm;
+  height:9mm;
+  max-width:100%;
+  object-fit:contain;
+  object-position:center;
+  filter:grayscale(1) contrast(1.35);
+  -webkit-filter:grayscale(1) contrast(1.35);
+}
+@media (max-width:600px) {
+  .edo-document-coat { width:22mm; height:26mm; }
+  .edo-document-header--governor .edo-document-coat,
+  .edo-document-header--resolution .edo-document-coat { width:24mm; height:28mm; }
+}
 .edo-document { min-height:267mm; display:flex; flex-direction:column; color:#111; font-family:"Times New Roman",serif; }
 .edo-document-header { margin:0 0 17mm; color:#111; }
 .edo-document-header--resolution,.edo-document-header--governor,.edo-document-header--department { text-align:center; }

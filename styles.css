@@ -1597,3 +1597,56 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
   background: rgba(68,132,195,.3);
 }
 .maintenance-admin-login span { color: #9dcaff; font-size: 18px; }
+
+
+/* Обновлённая главная страница */
+.home-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:35px;min-height:390px;margin:8px 0 42px;padding:clamp(30px,5vw,62px);overflow:hidden;border-radius:22px;background:linear-gradient(112deg,#071d37 0%,#123b63 58%,#1d5682 100%);color:#fff;box-shadow:0 20px 50px rgba(10,39,68,.18)}
+.home-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,20,39,.2),transparent 75%),radial-gradient(circle at 80% 30%,rgba(130,190,235,.22),transparent 35%);pointer-events:none}
+.home-hero-content{position:relative;z-index:2;max-width:680px}
+.home-eyebrow{display:block;margin-bottom:15px;color:#a9c8e5;font-size:10px;font-weight:800;letter-spacing:2.1px}
+.home-eyebrow--blue{color:#3976a8}
+.home-hero h1{margin:0 0 18px;color:#fff;font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-1.6px}
+.home-hero h1 em{color:#a9d2f3;font-style:normal}
+.home-hero-content>p{max-width:590px;margin:0;color:#d0dfed;font-size:15px;line-height:1.8}
+.home-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.home-primary-action,.home-secondary-action{padding:13px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .2s,background .2s}
+.home-primary-action{border:0;background:#fff;color:#123b63}.home-primary-action span{margin-left:18px}
+.home-secondary-action{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.07);color:#fff}
+.home-primary-action:hover,.home-secondary-action:hover{transform:translateY(-2px)}
+.home-hero-seal{position:relative;z-index:2;display:grid;place-items:center;flex:0 0 220px;width:220px;height:220px;border:1px solid rgba(207,229,248,.26);border-radius:50%;box-shadow:0 0 0 16px rgba(255,255,255,.035),0 0 0 34px rgba(255,255,255,.025)}
+.home-seal-ring{display:flex;flex-direction:column;align-items:center;justify-content:center;width:166px;height:166px;border:2px solid rgba(211,232,249,.55);border-radius:50%;color:#fff;text-align:center}
+.home-seal-ring span{font-family:Georgia,serif;font-size:62px;line-height:1}
+.home-seal-ring small{margin-top:9px;color:#c5dced;font-size:9px;font-weight:700;letter-spacing:1.5px;line-height:1.5}
+.home-hero-watermark{position:absolute;right:17%;bottom:-125px;color:rgba(255,255,255,.035);font:500 480px/1 Georgia,serif;pointer-events:none}
+.home-welcome-row{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin:0 0 42px;padding:0 5px}
+.home-welcome-row h2,.home-section-heading h2{margin:0 0 10px;color:var(--text-dark);font-size:clamp(21px,3vw,28px)}
+.home-welcome-row p{max-width:720px;margin:0;color:var(--text-gray);font-size:14px;line-height:1.7}
+.home-text-link{flex:0 0 auto;padding:10px 0;border:0;background:none;color:var(--primary-blue);font-weight:700;cursor:pointer}.home-text-link span{margin-left:8px}
+.home-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}
+.home-section-heading>p{margin:0 0 10px;color:var(--text-gray);font-size:12px}
+.home-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-service-card{display:flex;flex-direction:column;align-items:flex-start;min-height:190px;padding:22px;border:1px solid var(--border-color);border-radius:13px;background:var(--card-bg,#fff);text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.home-service-card:hover{transform:translateY(-4px);border-color:#9bbbd6;box-shadow:0 14px 28px rgba(20,54,84,.09)}
+.home-service-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:15px;border-radius:11px;background:#edf4fa;color:#245b88;font-size:22px}
+.home-service-card strong{margin-bottom:7px;color:var(--text-dark);font-size:16px}
+.home-service-card>span:not(.home-service-icon){color:var(--text-gray);font-size:12px;line-height:1.6}
+.home-service-card b{margin-top:auto;padding-top:16px;color:var(--primary-blue);font-size:11px}
+.home-news-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:38px 0 8px;padding:27px 30px;border-radius:14px;background:#edf4f9;border:1px solid #dce8f1}
+.home-news-banner h2{margin:0 0 7px;color:#183d5e;font-size:22px}.home-news-banner p{margin:0;color:#60768a;font-size:13px}
+.home-news-banner button{flex:0 0 auto;padding:12px 18px;border:0;border-radius:8px;background:#174d78;color:#fff;font-weight:700;cursor:pointer}.home-news-banner button span{margin-left:12px}
+/* Подразделы опубликованных документов */
+.public-docs-container{display:flex;flex-direction:column;gap:22px}
+.public-doc-section{padding:22px;border:1px solid var(--border-color);border-radius:14px;background:var(--card-bg,#fff);box-shadow:0 5px 18px rgba(18,45,72,.035)}
+.public-doc-section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px;padding-bottom:14px;border-bottom:1px solid var(--border-color)}
+.public-doc-section-heading h3{margin:0;color:var(--text-dark);font-size:18px}
+.public-doc-eyebrow{display:block;margin-bottom:5px;color:var(--primary-blue);font-size:9px;font-weight:800;letter-spacing:1.5px}
+.public-doc-count{display:grid;place-items:center;min-width:32px;height:32px;padding:0 8px;border-radius:20px;background:#edf4fa;color:#245b88;font-size:12px;font-weight:800}
+.public-doc-empty{margin:0;padding:14px 2px;color:var(--text-gray);font-size:13px}
+.public-doc-list{display:flex;flex-direction:column;gap:10px}
+.public-doc-section .pub-doc-card{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0;padding:15px 16px;border:1px solid #e8edf2;border-radius:10px;background:#fbfcfd}
+.public-doc-section .pub-doc-title{margin-bottom:6px;color:var(--text-dark);font-size:14px;font-weight:700}
+.public-doc-section .pub-doc-meta{color:var(--text-gray);font-size:11px;line-height:1.6}
+.public-doc-section .pub-doc-btn{flex:0 0 auto;padding:9px 13px;border:1px solid #c8d8e6;border-radius:7px;background:#fff;color:#245b88;font-size:11px;font-weight:700;cursor:pointer}
+.public-doc-section .pub-doc-btn:hover{background:#edf4fa}
+@media(max-width:800px){.home-hero-seal{flex-basis:150px;width:150px;height:150px}.home-seal-ring{width:116px;height:116px}.home-seal-ring span{font-size:43px}.home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-hero{min-height:0;padding:30px 23px}.home-hero-seal{display:none}.home-welcome-row,.home-section-heading,.home-news-banner{align-items:flex-start;flex-direction:column}.home-service-grid{grid-template-columns:1fr}.home-service-card{min-height:160px}.home-news-banner{padding:22px}.public-doc-section{padding:15px}.public-doc-section .pub-doc-card{align-items:flex-start;flex-direction:column}.public-doc-section .pub-doc-btn{width:100%}}

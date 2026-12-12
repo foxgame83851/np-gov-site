@@ -93,19 +93,78 @@ onValue(ref(db, 'fouo/kpi'), snapshot => {
 window.renderCabinetKpi = function() {
   const el = document.getElementById('cabinetKpiContent');
   if (!el) return;
-  if (!currentUser) { el.innerHTML = '<p style="color:var(--text-gray);">Войдите в личный кабинет.</p>'; return; }
+  if (!currentUser) {
+    el.innerHTML = '<p style="color:var(--text-gray);">Войдите в личный кабинет.</p>';
+    return;
+  }
+
   const data = window.cabinetKpiData || {};
-  const rows = Object.entries(data).map(([uid,stats]) => ({
-    uid, s:Math.max(0,Number(stats.s)||0), e:Math.max(0,Number(stats.e)||0), p:Math.max(0,Number(stats.p)||0),
-    name:(allUsersData && allUsersData[uid] && allUsersData[uid].name) || ''
-  }));
-  const maxS=Math.max(0,...rows.map(x=>x.s)), maxE=Math.max(0,...rows.map(x=>x.e)), maxP=Math.max(0,...rows.map(x=>x.p));
-  rows.forEach(x=>x.kpi=(maxS?x.s/maxS*40:0)+(maxE?x.e/maxE*40:0)+(maxP?x.p/maxP*20:0));
-  rows.sort((a,b)=>b.kpi-a.kpi || a.name.localeCompare(b.name,'ru'));
-  const mine=rows.findIndex(x=>x.uid===currentUser.uid);
-  if (mine<0) { el.innerHTML='<p style="color:var(--text-gray);">Вы пока не включены в рейтинг KPI.</p>'; return; }
-  const x=rows[mine];
-  el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div><div style="font-size:13px;color:var(--text-gray);">Ваше место в рейтинге</div><strong style="font-size:28px;color:var(--primary-blue);">№ '+(mine+1)+'</strong></div><div style="text-align:right;"><div style="font-size:13px;color:var(--text-gray);">Итоговый показатель</div><strong style="font-size:26px;color:var(--primary-blue);">'+x.kpi.toFixed(1)+'%</strong></div></div><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:13px;"><span>Скриншоты: <b>'+x.s+'</b></span><span>Мероприятия: <b>'+x.e+'</b></span><span>Участие: <b>'+x.p+'</b></span></div>';
+  const users = allUsersData || {};
+  // Используем тот же набор сотрудников и ту же формулу, что и в общей таблице ДСП.
+  const rows = Object.entries(data)
+    .filter(([uid, stats]) => !!users[uid] && !!stats && typeof stats === 'object')
+    .map(([uid, stats]) => ({
+      uid,
+      name: users[uid].name || 'Без имени',
+      position: users[uid].position || users[uid].department || '',
+      s: Math.max(0, Number(stats.s) || 0),
+      e: Math.max(0, Number(stats.e) || 0),
+      p: Math.max(0, Number(stats.p) || 0)
+    }));
+
+  const maxS = Math.max(0, ...rows.map(x => x.s));
+  const maxE = Math.max(0, ...rows.map(x => x.e));
+  const maxP = Math.max(0, ...rows.map(x => x.p));
+
+  rows.forEach(x => {
+    x.kpi = (maxS ? x.s / maxS * 40 : 0)
+      + (maxE ? x.e / maxE * 40 : 0)
+      + (maxP ? x.p / maxP * 20 : 0);
+  });
+  rows.sort((a, b) => b.kpi - a.kpi || a.name.localeCompare(b.name, 'ru'));
+
+  const mine = rows.findIndex(x => x.uid === currentUser.uid);
+  if (mine < 0) {
+    el.innerHTML = '<p style="color:var(--text-gray);margin:0;">Вы пока не включены в рейтинг KPI.</p>';
+    return;
+  }
+
+  const x = rows[mine];
+  const level = x.kpi >= 80
+    ? '<span class="pos-pill green">Отличник</span>'
+    : x.kpi >= 50
+      ? '<span class="pos-pill orange">Хорошист</span>'
+      : '<span class="pos-pill red">Отстающий</span>';
+
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:13px;color:var(--text-gray);">Ваше место в рейтинге</div>
+        <strong style="display:block;font-size:30px;line-height:1.25;color:var(--primary-blue);">№ ${mine + 1}</strong>
+        <div style="font-size:13px;color:var(--text-gray);margin-top:3px;">из ${rows.length} сотрудников</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:13px;color:var(--text-gray);">Итоговый показатель</div>
+        <strong style="display:block;font-size:28px;line-height:1.25;color:var(--primary-blue);">${x.kpi.toFixed(1)}%</strong>
+        <div style="margin-top:5px;">${level}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;">
+      <div style="padding:10px 8px;background:var(--light-blue);border-radius:8px;text-align:center;">
+        <div style="font-size:12px;color:var(--text-gray);">Скриншоты (S)</div>
+        <strong style="display:block;font-size:20px;color:var(--primary-blue);">${x.s}</strong>
+      </div>
+      <div style="padding:10px 8px;background:var(--light-blue);border-radius:8px;text-align:center;">
+        <div style="font-size:12px;color:var(--text-gray);">Мероприятия (E)</div>
+        <strong style="display:block;font-size:20px;color:var(--primary-blue);">${x.e}</strong>
+      </div>
+      <div style="padding:10px 8px;background:var(--light-blue);border-radius:8px;text-align:center;">
+        <div style="font-size:12px;color:var(--text-gray);">Участие (P)</div>
+        <strong style="display:block;font-size:20px;color:var(--primary-blue);">${x.p}</strong>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--text-gray);margin:12px 0 0;">Показатели обновляются автоматически при изменении рейтинга в разделе ДСП.</p>
+  `;
 };
 
 window.renderCabinetEvents = function() {

@@ -210,8 +210,13 @@ function getDocumentMeta(date, number, type) {
     const numberLabel = escapeHtml(number);
     return `
       <div class="edo-document-meta edo-document-meta--${type === 'Указ' ? 'ukaz' : type === 'Распоряжение' ? 'order' : type === 'Постановление' ? 'resolution' : 'department'}">
-        <span class="edo-meta-date">${dateLabel} г.</span>
+        <span class="edo-meta-date">${dateLabel}</span>
         <span class="edo-meta-number">№ <strong>${numberLabel}</strong></span>
+      </div>
+      <div class="edo-document-city" aria-label="Место издания документа">
+        <span class="edo-document-city-bracket edo-document-city-bracket--left" aria-hidden="true"></span>
+        <span>г. Южный</span>
+        <span class="edo-document-city-bracket edo-document-city-bracket--right" aria-hidden="true"></span>
       </div>
     `;
 }

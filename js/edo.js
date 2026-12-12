@@ -77,15 +77,6 @@ window.updateEdoFormTypes = function() {
     });
 };
 
-    signerSelect.value = currentVal;
-    
-    Array.from(availableTypes).forEach(t => {
-        const opt = document.createElement('option');
-        opt.value = t;
-        opt.textContent = t;
-        typeSelect.appendChild(opt);
-    });
-};
 
 window.updateEdoDocTypeUI = function() {
     const type = document.getElementById('edoDocType').value;

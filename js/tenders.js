@@ -1,5 +1,7 @@
-import { db, ref, set, get, push, onValue } from './firebase-config.js';
-import { canCreateTender } from './utils.js';
+import { db, ref, set, get, push, update, onValue } from './firebase-config.js';
+import { canCreateTender, canManageTenderStatus } from './utils.js';
+
+const tenderStatuses = ['Подача заявок', 'Работа комиссии', 'Исполнение', 'Исполнение завершено'];
 
 window.toggleTenderForm = function() {
   const form = document.getElementById('tenderFormContainer');
@@ -34,6 +36,14 @@ window.saveTender = async function() {
   } catch (e) {
     alert('Ошибка: ' + e.message);
   }
+};
+
+window.changeTenderStatus = async function(id, status) {
+  if (!canManageTenderStatus()) { alert('Изменять статус закупок могут только Губернатор и его заместители.'); return; }
+  if (!tenderStatuses.includes(status)) return;
+  try {
+    await update(ref(db, 'tenders/' + id), { status, updatedAt: Date.now(), updatedBy: currentUser.uid });
+  } catch (e) { alert('Не удалось изменить статус закупки: ' + e.message); }
 };
 
 window.viewTender = async function(id) {
@@ -134,6 +144,9 @@ onValue(ref(db, 'tenders'), (snapshot) => {
       const pubD = ten.pubDate ? new Date(ten.pubDate).toLocaleDateString('ru-RU') : '—';
       const endD = ten.endDate ? new Date(ten.endDate).toLocaleDateString('ru-RU') : '—';
       const formattedPrice = ten.price.toLocaleString('ru-RU', { minimumFractionDigits: 2 });
+      const canEditStatus = canManageTenderStatus();
+      const statusOptions = tenderStatuses.map(status => '<option value="' + status + '" ' + (ten.status === status ? 'selected' : '') + '>' + status + '</option>').join('');
+      const statusControl = canEditStatus ? '<select aria-label="Изменить статус закупки" onchange="changeTenderStatus(\'' + id + '\', this.value)" style="margin-top:8px; max-width:220px; padding:7px; border:1px solid var(--border-color); border-radius:6px;">' + statusOptions + (!tenderStatuses.includes(ten.status) ? '<option value="' + ten.status + '" selected>' + ten.status + '</option>' : '') + '</select>' : '';
 
       container.innerHTML += `
         <div class="tender-card">
@@ -142,6 +155,7 @@ onValue(ref(db, 'tenders'), (snapshot) => {
             <div>
               <span class="tender-number">${ten.number}</span>
               <span class="tender-status" style="color: ${ten.status === 'Завершена' ? 'var(--danger)' : 'var(--success)'};">${ten.status}</span>
+              ${statusControl}
             </div>
             <div class="tender-obj-title">Объект закупки</div>
             <div class="tender-obj-text">${ten.object}</div>

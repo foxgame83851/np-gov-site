@@ -8,7 +8,9 @@ function isAdmin() {
 
 function renderMaintenanceState() {
   const screen = document.getElementById('maintenanceScreen');
-  if (screen) screen.style.display = maintenanceEnabled && !isAdmin() ? 'flex' : 'none';
+  const currentRoute = location.hash.replace('#', '') || 'home';
+  const loginRouteActive = currentRoute === 'login' || currentRoute === 'register';
+  if (screen) screen.style.display = maintenanceEnabled && !isAdmin() && !loginRouteActive ? 'flex' : 'none';
 
   const status = document.getElementById('maintenanceAdminStatus');
   const button = document.getElementById('maintenanceToggleButton');

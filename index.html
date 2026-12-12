@@ -778,270 +778,6 @@
         </div>
       </div>
     </div>
-
-    // --- ЭДО ---
-    function renderEdoArchive() {
-        const tbody = document.getElementById('edoArchiveBody');
-        if (!tbody) return;
-        // Здесь в будущем можно выводить сохраненные документы
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Архив документов пуст</td></tr>';
-    }
-
-    window.switchEdoTab = function(tab) {
-        if(tab === 'create') {
-            document.getElementById('tabEdoCreate').classList.add('active');
-            document.getElementById('tabEdoArchive').classList.remove('active');
-            document.getElementById('edoCreateSection').style.display = 'block';
-            document.getElementById('edoArchiveSection').style.display = 'none';
-        } else {
-            document.getElementById('tabEdoCreate').classList.remove('active');
-            document.getElementById('tabEdoArchive').classList.add('active');
-            document.getElementById('edoCreateSection').style.display = 'none';
-            document.getElementById('edoArchiveSection').style.display = 'block';
-            renderEdoArchive();
-        }
-    };
-
-    // Заполнение выпадающих списков
-    window.updateEdoForm = function() {
-        const ministry = document.getElementById('edoMinistry').value;
-        const signerSelect = document.getElementById('edoSignerSelect');
-        const docTypeSelect = document.getElementById('edoDocType');
-        
-        signerSelect.innerHTML = '<option value="">-- Выберите подписанта --</option>';
-        docTypeSelect.innerHTML = '<option value="">-- Выберите тип --</option>';
-        
-        if(!ministry) return;
-        
-        // Ищем подписантов в выбранном ведомстве (у которых есть ЭП)
-        for (const uid in allUsersData) {
-            const u = allUsersData[uid];
-            let isMatch = false;
-            
-            if(ministry === 'apparatus' && u.department === 'Аппарат Правительства') isMatch = true;
-            if(ministry === 'min_internal' && u.department === 'Министерство внутренней региональной и муниципальной политики') isMatch = true;
-            if(ministry === 'min_finance' && u.department === 'Министерство финансов и налогообложения') isMatch = true;
-            if(ministry === 'min_construction' && u.department === 'Министерство строительства и инфраструктуры') isMatch = true;
-            if(ministry === 'min_culture' && u.department === 'Министерство культуры и информационной политики') isMatch = true;
-
-            // Добавляем в список только тех, у кого есть ЭП и кто относится к ведомству
-            if(isMatch && u.signature) {
-                const opt = document.createElement('option');
-                opt.value = uid;
-                opt.textContent = `${u.name} (${u.position || 'Должность'})`;
-                signerSelect.appendChild(opt);
-            }
-        }
-        
-        // Набор доступных документов
-        let opts = [];
-        if(ministry === 'apparatus') {
-            opts = ['Постановление', 'Распоряжение', 'Письмо'];
-        } else {
-            opts = ['Приказ', 'Распоряжение', 'Письмо'];
-        }
-        
-        opts.forEach(o => {
-            const opt = document.createElement('option');
-            opt.value = o;
-            opt.textContent = o;
-            docTypeSelect.appendChild(opt);
-        });
-    };
-
-    window.updateEdoDocTypeUI = function() {
-        const type = document.getElementById('edoDocType').value;
-        // Поле "Кому адресовано" нужно только для писем
-        document.getElementById('edoRecipientGroup').style.display = (type === 'Письмо') ? 'block' : 'none';
-    };
-
-    // Генерация самого бланка
-    window.previewEdo = function() {
-        const ministry = document.getElementById('edoMinistry').value;
-        const signerUid = document.getElementById('edoSignerSelect').value;
-        const type = document.getElementById('edoDocType').value;
-        const dateInput = document.getElementById('edoDate').value || '__.__.____';
-        const number = document.getElementById('edoNumber').value || '___';
-        const title = document.getElementById('edoTitle').value.trim();
-        const greeting = document.getElementById('edoGreeting').value.trim();
-        let body = document.getElementById('edoBody').value.trim();
-        const recipient = document.getElementById('edoRecipient').value.trim();
-        
-        const signer = allUsersData[signerUid];
-
-        if (!ministry || !signer || !type) { alert('Заполните ведомство, подписанта и тип документа!'); return; }
-        if (!title || !body) { alert('Заполните заголовок и текст документа!'); return; }
-        if (!signer.signature) { alert('У выбранного подписанта нет электронной подписи!'); return; }
-
-        // Перевод даты в текстовый формат (17.08.2026 -> 17 августа 2026 года)
-        const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
-        let ruDate = dateInput;
-        try {
-            const parts = dateInput.split('.');
-            if(parts.length === 3) {
-               ruDate = `${parseInt(parts[0])} ${MONTHS[parseInt(parts[1])-1]} ${parts[2]} года`;
-            }
-        } catch(e) {}
-
-        let html = '';
-        const herbUrl = "coat.png"; 
-
-        // Формируем шапку в зависимости от типа
-        if (type === 'Указ') {
-            html += `
-              <div class="doc-herb"><img src="${herbUrl}"></div>
-              <div class="doc-header-red">
-                <h1>У К А З</h1>
-                <h2>ГУБЕРНАТОРА НИЖЕГОРОДСКОЙ ОБЛАСТИ</h2>
-              </div>
-            `;
-        } else if (type === 'Письмо') {
-            html += `
-              <div style="text-align: center; margin-bottom: 20px;"><img src="${herbUrl}" style="height: 80px;"></div>
-              <div class="doc-header-letter">
-                <div class="left">
-                  <h1>ПРАВИТЕЛЬСТВО</h1>
-                  <h2>НИЖЕГОРОДСКОЙ ОБЛАСТИ</h2>
-                  <p>Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092<br>
-                  тел. 444-22-01, факс 444-22-02<br>
-                  e-mail: government@nobl.mn-p.com</p>
-                </div>
-                <div class="right">${recipient.replace(/\n/g, '<br>')}</div>
-              </div>
-            `;
-        } else if (type === 'Приказ') {
-            let minName = '';
-            if (ministry === 'min_internal') minName = 'МИНИСТЕРСТВО ВНУТРЕННЕЙ РЕГИОНАЛЬНОЙ И МУНИЦИПАЛЬНОЙ ПОЛИТИКИ';
-            else if (ministry === 'min_finance') minName = 'МИНИСТЕРСТВО ФИНАНСОВ И НАЛОГООБЛОЖЕНИЯ';
-            else if (ministry === 'min_construction') minName = 'МИНИСТЕРСТВО СТРОИТЕЛЬСТВА И ИНФРАСТРУКТУРЫ';
-            else if (ministry === 'min_culture') minName = 'МИНИСТЕРСТВО КУЛЬТУРЫ И ИНФОРМАЦИОННОЙ ПОЛИТИКИ';
-            
-            html += `
-              <div class="doc-herb"><img src="${herbUrl}"></div>
-              <div class="doc-header-red">
-                <h1>${minName}</h1>
-                <h2>П Р И К А З</h2>
-              </div>
-            `;
-        } else {
-            // Постановление, Распоряжение
-            html += `
-              <div class="doc-herb"><img src="${herbUrl}"></div>
-              <div class="doc-header-red">
-                <h1>ПРАВИТЕЛЬСТВО НИЖЕГОРОДСКОЙ ОБЛАСТИ</h1>
-                <h2>${type === 'Постановление' ? 'П О С Т А Н О В Л Е Н И Е' : 'Р А С П О Р Я Ж Е Н И Е'}</h2>
-              </div>
-            `;
-        }
-
-        // Дата и номер
-        if (type === 'Письмо') {
-             html += `<div style="font-size: 11pt; margin-bottom: 20px;">Исх. № ${number} от ${ruDate}</div>`;
-        } else {
-             html += `
-               <div class="doc-meta">
-                 <div style="display: flex; gap: 5px;"><span class="doc-meta-line">${dateInput} г.</span></div>
-                 <div style="display: flex; gap: 5px;">№ <span class="doc-meta-line">${number}</span></div>
-               </div>
-             `;
-        }
-
-        // Заголовок и обращение
-        if (type !== 'Письмо') {
-            html += `<div class="doc-title">${title}</div>`;
-        }
-
-        if (greeting) {
-            html += `<div style="text-align: center; font-weight: bold; margin-bottom: 20px;">${greeting}</div>`;
-        }
-
-        // Основной текст (с красной строкой)
-        const formattedBody = body.split('\n').map(p => {
-            let cleanP = p.trim();
-            if(!cleanP) return '';
-            cleanP = cleanP.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
-            return `<p>${cleanP}</p>`;
-        }).join('');
-        
-        html += `<div class="a4-body">${formattedBody}</div>`;
-
-        // Блок подписи
-        const signerRole = signer.position || 'Должность';
-        const posHtml = signerRole.replace(/\n/g, '<br>'); 
-        
-        let nameHtml = signer.name.trim();
-        const parts = nameHtml.split(/\s+/);
-        if (parts.length >= 3) {
-            nameHtml = `${parts[1][0]}.${parts[2][0]}. ${parts[0]}`;
-        } else if (parts.length === 2) {
-            nameHtml = `${parts[1][0]}. ${parts[0]}`;
-        }
-
-        const sig = signer.signature;
-        
-        html += `
-          <div class="doc-footer">
-            <div class="doc-signer-pos">${posHtml}</div>
-            
-            <div class="ep-block">
-              <div class="ep-header">
-                <div class="ep-icon"><img src="logo.png"></div>
-                <div class="ep-text-top">
-                  Подлинник электронного документа, подписанного ЭП,<br>
-                  хранится в системе электронного документооборота
-                </div>
-              </div>
-              <div class="ep-black-bar">СВЕДЕНИЯ О СЕРТИФИКАТЕ ЭП</div>
-              <div class="ep-details">
-                <strong>Сертификат:</strong> ${sig.certId}<br>
-                <strong>Кому выдан:</strong> ${sig.owner}<br>
-                <strong>Действителен:</strong> с ${sig.validFrom} до ${sig.validTo}
-              </div>
-            </div>
-
-            <div class="doc-signer-name">${nameHtml}</div>
-          </div>
-        `;
-
-        // Подвал страницы
-        html += `<div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>`;
-
-        document.getElementById('edoPreview').innerHTML = html;
-        document.getElementById('btnPublishEdo').style.display = 'block';
-        document.getElementById('btnDownloadEdo').style.display = 'block';
-    };
-
-    window.downloadEdoJpg = function() {
-        const element = document.getElementById('edoPreview');
-        if(!element) return;
-        
-        html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
-            const link = document.createElement('a');
-            link.download = `Документ_${new Date().getTime()}.jpg`;
-            link.href = canvas.toDataURL('image/jpeg', 0.95);
-            link.click();
-        }).catch(err => {
-            alert('Ошибка при создании JPG. Убедитесь, что в браузере отключена блокировка отслеживания (Tracking Prevention).');
-        });
-    };
-
-    window.publishEdo = async function() {
-        if (!confirm('Опубликовать документ на главной странице в разделе «Документы»?')) return;
-        
-        const title = document.getElementById('edoTitle').value || 'Официальный документ';
-        const htmlContent = document.getElementById('edoPreview').innerHTML;
-        
-        try {
-            await set(push(ref(db, 'public_documents')), {
-                title: title,
-                html: htmlContent,
-                date: Date.now(),
-                author: currentUser.name
-            });
-            alert('Документ успешно опубликован!');
-            document.getElementById('btnPublishEdo').style.display = 'none';
-        } catch (e) { alert('Ошибка: ' + e.message); }
-    };
     
     <!-- ТЕНДЕРЫ -->
     <div class="page" id="page-tenders">
@@ -1773,6 +1509,270 @@
         document.getElementById('adminOrgSection').style.display = 'block';
         loadAdminOrgForm();
       }
+    };
+
+        // --- ЭДО ---
+    function renderEdoArchive() {
+        const tbody = document.getElementById('edoArchiveBody');
+        if (!tbody) return;
+        // Здесь в будущем можно выводить сохраненные документы
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Архив документов пуст</td></tr>';
+    }
+
+    window.switchEdoTab = function(tab) {
+        if(tab === 'create') {
+            document.getElementById('tabEdoCreate').classList.add('active');
+            document.getElementById('tabEdoArchive').classList.remove('active');
+            document.getElementById('edoCreateSection').style.display = 'block';
+            document.getElementById('edoArchiveSection').style.display = 'none';
+        } else {
+            document.getElementById('tabEdoCreate').classList.remove('active');
+            document.getElementById('tabEdoArchive').classList.add('active');
+            document.getElementById('edoCreateSection').style.display = 'none';
+            document.getElementById('edoArchiveSection').style.display = 'block';
+            renderEdoArchive();
+        }
+    };
+
+    // Заполнение выпадающих списков
+    window.updateEdoForm = function() {
+        const ministry = document.getElementById('edoMinistry').value;
+        const signerSelect = document.getElementById('edoSignerSelect');
+        const docTypeSelect = document.getElementById('edoDocType');
+        
+        signerSelect.innerHTML = '<option value="">-- Выберите подписанта --</option>';
+        docTypeSelect.innerHTML = '<option value="">-- Выберите тип --</option>';
+        
+        if(!ministry) return;
+        
+        // Ищем подписантов в выбранном ведомстве (у которых есть ЭП)
+        for (const uid in allUsersData) {
+            const u = allUsersData[uid];
+            let isMatch = false;
+            
+            if(ministry === 'apparatus' && u.department === 'Аппарат Правительства') isMatch = true;
+            if(ministry === 'min_internal' && u.department === 'Министерство внутренней региональной и муниципальной политики') isMatch = true;
+            if(ministry === 'min_finance' && u.department === 'Министерство финансов и налогообложения') isMatch = true;
+            if(ministry === 'min_construction' && u.department === 'Министерство строительства и инфраструктуры') isMatch = true;
+            if(ministry === 'min_culture' && u.department === 'Министерство культуры и информационной политики') isMatch = true;
+
+            // Добавляем в список только тех, у кого есть ЭП и кто относится к ведомству
+            if(isMatch && u.signature) {
+                const opt = document.createElement('option');
+                opt.value = uid;
+                opt.textContent = `${u.name} (${u.position || 'Должность'})`;
+                signerSelect.appendChild(opt);
+            }
+        }
+        
+        // Набор доступных документов
+        let opts = [];
+        if(ministry === 'apparatus') {
+            opts = ['Постановление', 'Распоряжение', 'Письмо'];
+        } else {
+            opts = ['Приказ', 'Распоряжение', 'Письмо'];
+        }
+        
+        opts.forEach(o => {
+            const opt = document.createElement('option');
+            opt.value = o;
+            opt.textContent = o;
+            docTypeSelect.appendChild(opt);
+        });
+    };
+
+    window.updateEdoDocTypeUI = function() {
+        const type = document.getElementById('edoDocType').value;
+        // Поле "Кому адресовано" нужно только для писем
+        document.getElementById('edoRecipientGroup').style.display = (type === 'Письмо') ? 'block' : 'none';
+    };
+
+    // Генерация самого бланка
+    window.previewEdo = function() {
+        const ministry = document.getElementById('edoMinistry').value;
+        const signerUid = document.getElementById('edoSignerSelect').value;
+        const type = document.getElementById('edoDocType').value;
+        const dateInput = document.getElementById('edoDate').value || '__.__.____';
+        const number = document.getElementById('edoNumber').value || '___';
+        const title = document.getElementById('edoTitle').value.trim();
+        const greeting = document.getElementById('edoGreeting').value.trim();
+        let body = document.getElementById('edoBody').value.trim();
+        const recipient = document.getElementById('edoRecipient').value.trim();
+        
+        const signer = allUsersData[signerUid];
+
+        if (!ministry || !signer || !type) { alert('Заполните ведомство, подписанта и тип документа!'); return; }
+        if (!title || !body) { alert('Заполните заголовок и текст документа!'); return; }
+        if (!signer.signature) { alert('У выбранного подписанта нет электронной подписи!'); return; }
+
+        // Перевод даты в текстовый формат (17.08.2026 -> 17 августа 2026 года)
+        const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+        let ruDate = dateInput;
+        try {
+            const parts = dateInput.split('.');
+            if(parts.length === 3) {
+               ruDate = `${parseInt(parts[0])} ${MONTHS[parseInt(parts[1])-1]} ${parts[2]} года`;
+            }
+        } catch(e) {}
+
+        let html = '';
+        const herbUrl = "coat.png"; 
+
+        // Формируем шапку в зависимости от типа
+        if (type === 'Указ') {
+            html += `
+              <div class="doc-herb"><img src="${herbUrl}"></div>
+              <div class="doc-header-red">
+                <h1>У К А З</h1>
+                <h2>ГУБЕРНАТОРА НИЖЕГОРОДСКОЙ ОБЛАСТИ</h2>
+              </div>
+            `;
+        } else if (type === 'Письмо') {
+            html += `
+              <div style="text-align: center; margin-bottom: 20px;"><img src="${herbUrl}" style="height: 80px;"></div>
+              <div class="doc-header-letter">
+                <div class="left">
+                  <h1>ПРАВИТЕЛЬСТВО</h1>
+                  <h2>НИЖЕГОРОДСКОЙ ОБЛАСТИ</h2>
+                  <p>Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092<br>
+                  тел. 444-22-01, факс 444-22-02<br>
+                  e-mail: government@nobl.mn-p.com</p>
+                </div>
+                <div class="right">${recipient.replace(/\n/g, '<br>')}</div>
+              </div>
+            `;
+        } else if (type === 'Приказ') {
+            let minName = '';
+            if (ministry === 'min_internal') minName = 'МИНИСТЕРСТВО ВНУТРЕННЕЙ РЕГИОНАЛЬНОЙ И МУНИЦИПАЛЬНОЙ ПОЛИТИКИ';
+            else if (ministry === 'min_finance') minName = 'МИНИСТЕРСТВО ФИНАНСОВ И НАЛОГООБЛОЖЕНИЯ';
+            else if (ministry === 'min_construction') minName = 'МИНИСТЕРСТВО СТРОИТЕЛЬСТВА И ИНФРАСТРУКТУРЫ';
+            else if (ministry === 'min_culture') minName = 'МИНИСТЕРСТВО КУЛЬТУРЫ И ИНФОРМАЦИОННОЙ ПОЛИТИКИ';
+            
+            html += `
+              <div class="doc-herb"><img src="${herbUrl}"></div>
+              <div class="doc-header-red">
+                <h1>${minName}</h1>
+                <h2>П Р И К А З</h2>
+              </div>
+            `;
+        } else {
+            // Постановление, Распоряжение
+            html += `
+              <div class="doc-herb"><img src="${herbUrl}"></div>
+              <div class="doc-header-red">
+                <h1>ПРАВИТЕЛЬСТВО НИЖЕГОРОДСКОЙ ОБЛАСТИ</h1>
+                <h2>${type === 'Постановление' ? 'П О С Т А Н О В Л Е Н И Е' : 'Р А С П О Р Я Ж Е Н И Е'}</h2>
+              </div>
+            `;
+        }
+
+        // Дата и номер
+        if (type === 'Письмо') {
+             html += `<div style="font-size: 11pt; margin-bottom: 20px;">Исх. № ${number} от ${ruDate}</div>`;
+        } else {
+             html += `
+               <div class="doc-meta">
+                 <div style="display: flex; gap: 5px;"><span class="doc-meta-line">${dateInput} г.</span></div>
+                 <div style="display: flex; gap: 5px;">№ <span class="doc-meta-line">${number}</span></div>
+               </div>
+             `;
+        }
+
+        // Заголовок и обращение
+        if (type !== 'Письмо') {
+            html += `<div class="doc-title">${title}</div>`;
+        }
+
+        if (greeting) {
+            html += `<div style="text-align: center; font-weight: bold; margin-bottom: 20px;">${greeting}</div>`;
+        }
+
+        // Основной текст (с красной строкой)
+        const formattedBody = body.split('\n').map(p => {
+            let cleanP = p.trim();
+            if(!cleanP) return '';
+            cleanP = cleanP.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+            return `<p>${cleanP}</p>`;
+        }).join('');
+        
+        html += `<div class="a4-body">${formattedBody}</div>`;
+
+        // Блок подписи
+        const signerRole = signer.position || 'Должность';
+        const posHtml = signerRole.replace(/\n/g, '<br>'); 
+        
+        let nameHtml = signer.name.trim();
+        const parts = nameHtml.split(/\s+/);
+        if (parts.length >= 3) {
+            nameHtml = `${parts[1][0]}.${parts[2][0]}. ${parts[0]}`;
+        } else if (parts.length === 2) {
+            nameHtml = `${parts[1][0]}. ${parts[0]}`;
+        }
+
+        const sig = signer.signature;
+        
+        html += `
+          <div class="doc-footer">
+            <div class="doc-signer-pos">${posHtml}</div>
+            
+            <div class="ep-block">
+              <div class="ep-header">
+                <div class="ep-icon"><img src="logo.png"></div>
+                <div class="ep-text-top">
+                  Подлинник электронного документа, подписанного ЭП,<br>
+                  хранится в системе электронного документооборота
+                </div>
+              </div>
+              <div class="ep-black-bar">СВЕДЕНИЯ О СЕРТИФИКАТЕ ЭП</div>
+              <div class="ep-details">
+                <strong>Сертификат:</strong> ${sig.certId}<br>
+                <strong>Кому выдан:</strong> ${sig.owner}<br>
+                <strong>Действителен:</strong> с ${sig.validFrom} до ${sig.validTo}
+              </div>
+            </div>
+
+            <div class="doc-signer-name">${nameHtml}</div>
+          </div>
+        `;
+
+        // Подвал страницы
+        html += `<div class="doc-disclaimer">Отношения к реальной жизни не имеет, все совпадения случайны. Документ является частью игрового процесса.</div>`;
+
+        document.getElementById('edoPreview').innerHTML = html;
+        document.getElementById('btnPublishEdo').style.display = 'block';
+        document.getElementById('btnDownloadEdo').style.display = 'block';
+    };
+
+    window.downloadEdoJpg = function() {
+        const element = document.getElementById('edoPreview');
+        if(!element) return;
+        
+        html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `Документ_${new Date().getTime()}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.click();
+        }).catch(err => {
+            alert('Ошибка при создании JPG. Убедитесь, что в браузере отключена блокировка отслеживания (Tracking Prevention).');
+        });
+    };
+
+    window.publishEdo = async function() {
+        if (!confirm('Опубликовать документ на главной странице в разделе «Документы»?')) return;
+        
+        const title = document.getElementById('edoTitle').value || 'Официальный документ';
+        const htmlContent = document.getElementById('edoPreview').innerHTML;
+        
+        try {
+            await set(push(ref(db, 'public_documents')), {
+                title: title,
+                html: htmlContent,
+                date: Date.now(),
+                author: currentUser.name
+            });
+            alert('Документ успешно опубликован!');
+            document.getElementById('btnPublishEdo').style.display = 'none';
+        } catch (e) { alert('Ошибка: ' + e.message); }
     };
 
     // ---------- UI АВТОРИЗАЦИИ ----------

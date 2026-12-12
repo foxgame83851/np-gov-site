@@ -1852,3 +1852,42 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .site-footer .footer-col a{color:inherit;text-decoration:none}
 .site-footer .footer-col a:hover{color:#b9d8ef;text-decoration:underline}
 @media(max-width:600px){.legal-document{padding:20px 17px}.legal-document p,.legal-document li{font-size:13px}.footer-legal-links{flex-direction:column;align-items:stretch}.footer-legal-links button{width:100%;text-align:left}}
+
+
+/* Единый стиль юридических ссылок в подвале */
+.site-footer .footer-legal-links{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin:0;
+}
+.site-footer .footer-legal-links button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:10px 16px;
+  border:1px solid rgba(205,220,234,.28);
+  border-radius:8px;
+  background:rgba(255,255,255,.06);
+  color:#e4edf5;
+  font-family:var(--font-main);
+  font-size:13px;
+  font-weight:700;
+  line-height:1.35;
+  text-align:center;
+  cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+.site-footer .footer-legal-links button:hover{
+  transform:translateY(-1px);
+  border-color:rgba(205,220,234,.58);
+  background:rgba(255,255,255,.13);
+}
+.site-footer .footer-col a{color:#e4edf5;text-decoration:none;transition:color .2s ease}
+.site-footer .footer-col a:hover{color:#a9cce7;text-decoration:underline}
+@media(max-width:600px){
+  .site-footer .footer-legal-links{align-items:stretch;flex-direction:column}
+  .site-footer .footer-legal-links button{width:100%}
+}

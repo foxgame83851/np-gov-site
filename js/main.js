@@ -35,6 +35,8 @@ onValue(ref(db, 'users'), (snapshot) => {
   if (currentUser && allUsersData[currentUser.uid]) {
      currentUser = { uid: currentUser.uid, ...allUsersData[currentUser.uid] };
      updateAuthUI();
+  if (document.getElementById('fouoKpiBody') && window.renderFouoKpi) window.renderFouoKpi();
+  if (document.getElementById('cabinetKpiContent') && window.renderCabinetKpi) window.renderCabinetKpi();
   if (typeof updateMaintenanceAccess === 'function') updateMaintenanceAccess();
   if (typeof updateGovernorBillsAccess === 'function') updateGovernorBillsAccess();
   if (typeof refreshNewsList === 'function') refreshNewsList();

@@ -187,9 +187,9 @@ function getDocumentHeader(type, department) {
         'Приказ': 'П Р И К А З'
     };
     const authorityByType = {
-        'Указ': 'Указ Губернатора НО',
-        'Постановление': 'Постановление Правительства НО',
-        'Распоряжение': 'Распоряжение Правительства НО'
+        'Указ': 'ГУБЕРНАТОРА НИЖЕГОРОДСКОЙ ОБЛАСТИ',
+        'Постановление': 'ПРАВИТЕЛЬСТВА НИЖЕГОРОДСКОЙ ОБЛАСТИ',
+        'Распоряжение': 'ПРАВИТЕЛЬСТВА НИЖЕГОРОДСКОЙ ОБЛАСТИ'
     };
     const isGovernorAct = type === 'Указ';
     const authority = authorityByType[type] || escapeHtml(department).toUpperCase();
@@ -216,11 +216,12 @@ function getDocumentMeta(date, number, type) {
         <span class="edo-meta-date">${dateLabel}</span>
         <span class="edo-meta-number">№ <strong>${numberLabel}</strong></span>
       </div>
+      ${type === 'Приказ' ? `
       <div class="edo-document-city" aria-label="Место издания документа">
         <span class="edo-document-city-bracket edo-document-city-bracket--left" aria-hidden="true"></span>
         <span>г. Южный</span>
         <span class="edo-document-city-bracket edo-document-city-bracket--right" aria-hidden="true"></span>
-      </div>
+      </div>` : ''}
     `;
 }
 
@@ -245,7 +246,7 @@ function getLetterMarkup(signer, type, department, date, number, recipient, gree
             <img class="edo-document-coat edo-letter-coat" src="./coat.png" alt="Герб игрового региона">
           </div>
           <strong>${escapeHtml(getLetterheadTitle(signer, department))}</strong>
-          <span>Адрес места нахождения: ул. Карла Маркса, д. 2, г. Южный, 603092</span>
+          <span>Адрес места нахождения: ул. Карла Маркса, д. 2, 603092</span>
           <span>тел. 444-22-05, факс 444-22-06</span>
           <span>e-mail: mvp@nn-reg.ru</span>
         </div>

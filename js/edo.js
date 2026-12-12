@@ -29,22 +29,31 @@ window.updateEdoFormTypes = function() {
 
     for (const uid in allUsersData) {
         const u = allUsersData[uid];
-        if (u.status === 'Подтвержден' && u.signature) {
-            let isGov = (u.role === 'governor' || u.position === 'Губернатор');
-            let isDeputy = (u.role === 'deputy_governor' || u.position.includes('заместитель Губернатора') || u.position.includes('заместитель губернатора'));
-            let isApparatus = (u.department === 'Аппарат Правительства');
-            let isMinister = (u.position === 'Министр' || u.position === 'Заместитель министра');
+        if (!u) continue; // Пропускаем пустых пользователей
 
-            if (isGov || isDeputy || isApparatus || isMinister) {
+        if (u.status === 'Подтвержден' && u.signature) {
+            // Принудительно делаем строки в нижнем регистре, чтобы избежать ошибок undefined
+            const pos = String(u.position || '').toLowerCase();
+            const dept = String(u.department || '');
+
+            let isAdmin = (u.role === 'admin');
+            let isGov = (u.role === 'governor' || pos.includes('губернатор'));
+            let isDeputy = (u.role === 'deputy_governor' || pos.includes('заместитель губернатора'));
+            let isApparatus = (dept === 'Аппарат Правительства');
+            let isMinister = pos.includes('министр');
+
+            if (isAdmin || isGov || isDeputy || isApparatus || isMinister) {
                 const opt = document.createElement('option');
                 opt.value = uid;
-                opt.textContent = `${u.name} (${u.position || 'Госслужащий'})`;
+                opt.textContent = `${u.name || 'Без имени'} (${u.position || (isAdmin ? 'Администратор' : 'Госслужащий')})`;
                 signerSelect.appendChild(opt);
 
-                if (isGov) {
+                if (isAdmin || isGov) {
+                    // Админ и Губернатор могут создавать всё
                     availableTypes.add('Указ');
                     availableTypes.add('Постановление');
                     availableTypes.add('Распоряжение');
+                    availableTypes.add('Приказ');
                     availableTypes.add('Письмо');
                 } else if (isDeputy || isApparatus) {
                     availableTypes.add('Постановление');
@@ -57,6 +66,16 @@ window.updateEdoFormTypes = function() {
             }
         }
     }
+
+    signerSelect.value = currentVal;
+
+    Array.from(availableTypes).forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        typeSelect.appendChild(opt);
+    });
+};
 
     signerSelect.value = currentVal;
     

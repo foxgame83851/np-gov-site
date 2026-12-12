@@ -89,7 +89,7 @@ window.navigate = function(route) {
     }
     const minSelect = document.getElementById('edoMinistry');
     if(minSelect) minSelect.value = '';
-    if(typeof updateEdoForm === 'function') updateEdoForm();
+    if(typeof updateEdoFormTypes === 'function') updateEdoFormTypes();
     if(typeof renderEdoArchive === 'function') renderEdoArchive();
   }
 

@@ -322,6 +322,28 @@
       <div style="margin-bottom: 20px; text-align: right;">
         <button class="auth-btn" style="background: var(--primary-blue);" onclick="navigate('edo')">📄 Документооборот</button>
       </div>
+      <div class="card" style="border-top-color: var(--gold); margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div><h3 style="margin:0 0 5px;">Рейтинг эффективности сотрудников</h3><p style="color:var(--text-gray);font-size:13px;margin:0;">Еженедельная оценка KPI по трём направлениям деятельности.</p></div>
+          <button class="auth-btn" style="background:var(--primary-blue);" onclick="toggleFouoKpi()">📊 Открыть таблицу KPI</button>
+        </div>
+        <div id="fouoKpiPanel" style="display:none;margin-top:18px;">
+          <div id="kpiAdminControls" style="display:none;padding:15px;background:var(--light-blue);border-radius:8px;margin-bottom:15px;">
+            <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+              <div class="form-group" style="flex:1;min-width:220px;margin:0;"><label for="kpiAddEmployee">Добавить сотрудника в рейтинг</label><select id="kpiAddEmployee"><option value="">Выберите сотрудника</option></select></div>
+              <button class="auth-btn" style="background:var(--success);" onclick="addKpiEmployee()">Добавить</button>
+              <button class="auth-btn" style="background:var(--danger);" onclick="resetKpiWeek()">Начать новую неделю</button>
+            </div>
+          </div>
+          <div class="admin-table-wrapper" style="margin-bottom:10px;">
+            <table class="admin-table">
+              <thead><tr><th>Место / сотрудник</th><th style="text-align:center;">Скриншоты (S)</th><th style="text-align:center;">Мероприятия (E)</th><th style="text-align:center;">Участие (P)</th><th style="text-align:center;">Итоговый KPI</th><th class="kpi-admin-column">Управление</th></tr></thead>
+              <tbody id="fouoKpiBody"><tr><td colspan="6" style="text-align:center;">Загрузка рейтинга...</td></tr></tbody>
+            </table>
+          </div>
+          <p style="font-size:12px;color:var(--text-gray);margin:8px 0 0;">Формула: (S / Max S) × 40% + (E / Max E) × 40% + (P / Max P) × 20%. Участие — совместные мероприятия и помощь в их организации.</p>
+        </div>
+      </div>
       <div class="card" style="border-top-color: var(--primary-blue);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3 style="margin: 0;">Календарь мероприятий</h3>
@@ -583,6 +605,10 @@
           <div class="card" style="border-top-color: var(--primary-blue); margin-bottom: 0;">
             <h3>Мои мероприятия</h3>
             <div id="cabinetEventsContent"><p style="color: var(--text-gray);">Загрузка...</p></div>
+          </div>
+          <div class="card" style="border-top-color: var(--gold); margin-bottom: 0;">
+            <h3>Мой показатель KPI</h3>
+            <div id="cabinetKpiContent"><p style="color:var(--text-gray);">Загрузка...</p></div>
           </div>
           <div class="card" id="governorBillsCard" style="border-top-color: var(--success); margin-bottom: 0; display:none;"><h3>Законопроекты на подпись</h3><p style="color:var(--text-gray); margin-bottom:12px;">Законопроекты, принятые Законодательным Собранием и ожидающие подписи Губернатора.</p><div id="governorBillsContent">Загрузка...</div></div>
         </div>

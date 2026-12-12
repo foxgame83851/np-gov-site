@@ -15,6 +15,8 @@ function renderGovernorBills() {
   el.innerHTML = bills.map(([id, bill]) => '<div style="padding:12px 0; border-bottom:1px solid var(--border-color);"><strong>' + escapeHtml(bill.title) + '</strong><p style="font-size:13px; color:var(--text-gray); margin:5px 0;">Законопроект № ' + escapeHtml(bill.billNumber || '—') + ' · ' + escapeHtml(bill.author || 'Законодательное Собрание') + '</p><button class="auth-submit" style="background:var(--success); width:auto; padding:9px 16px;" onclick="signGovernorBill(\'' + id + '\')">Подписать электронной подписью</button></div>').join('');
 }
 
+window.updateGovernorBillsAccess = renderGovernorBills;
+
 onValue(ref(db, 'legislature/documents'), snapshot => {
   pendingGovernorBills = snapshot.exists() ? snapshot.val() : {};
   renderGovernorBills();

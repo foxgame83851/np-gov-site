@@ -10,6 +10,103 @@ window.toggleFouoForm = function(formId) {
 
 const fouoEventsRef = ref(db, 'fouo/events');
 const fouoVehiclesRef = ref(db, 'fouo/vehicles');
+const fouoKpiRef = ref(db, 'fouo/kpi');
+let fouoKpiData = {};
+
+onValue(fouoKpiRef, snapshot => {
+  fouoKpiData = snapshot.exists() ? snapshot.val() : {};
+  if (document.getElementById('fouoKpiBody')) window.renderFouoKpi();
+  if (document.getElementById('cabinetKpiContent')) window.renderCabinetKpi();
+});
+
+function isKpiAdmin() {
+  return !!(currentUser && currentUser.role === 'admin');
+}
+
+window.toggleFouoKpi = function() {
+  const panel = document.getElementById('fouoKpiPanel');
+  if (!panel) return;
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  if (panel.style.display === 'block') window.renderFouoKpi();
+};
+
+window.renderFouoKpi = function() {
+  const tbody = document.getElementById('fouoKpiBody');
+  if (!tbody) return;
+  const admin = isKpiAdmin();
+  const controls = document.getElementById('kpiAdminControls');
+  if (controls) controls.style.display = admin ? 'block' : 'none';
+  document.querySelectorAll('.kpi-admin-column').forEach(el => el.style.display = admin ? '' : 'none');
+
+  const users = allUsersData || {};
+  const entries = Object.entries(fouoKpiData || {}).filter(([uid]) => users[uid])
+    .map(([uid, stats]) => ({ uid, user: users[uid], s: Math.max(0, Number(stats.s) || 0), e: Math.max(0, Number(stats.e) || 0), p: Math.max(0, Number(stats.p) || 0) }));
+  const maxS = Math.max(0, ...entries.map(x => x.s));
+  const maxE = Math.max(0, ...entries.map(x => x.e));
+  const maxP = Math.max(0, ...entries.map(x => x.p));
+  entries.forEach(x => x.kpi = (maxS ? x.s / maxS * 40 : 0) + (maxE ? x.e / maxE * 40 : 0) + (maxP ? x.p / maxP * 20 : 0));
+  entries.sort((a,b) => b.kpi - a.kpi || (a.user.name || '').localeCompare(b.user.name || '', 'ru'));
+
+  const select = document.getElementById('kpiAddEmployee');
+  if (select && admin) {
+    const current = select.value;
+    const available = Object.entries(users).filter(([uid,u]) => u.status === 'Подтвержден' && u.role && u.role !== 'user' && u.department && !fouoKpiData[uid]);
+    select.innerHTML = '<option value="">Выберите сотрудника</option>' + available.map(([uid,u]) => '<option value="' + escapeHtml(uid) + '">' + escapeHtml(u.name || 'Без имени') + ' — ' + escapeHtml(u.position || u.department || '') + '</option>').join('');
+    if (available.some(([uid]) => uid === current)) select.value = current;
+  }
+
+  if (!entries.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">В рейтинге пока нет сотрудников.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = entries.map((x,index) => {
+    const medal = index === 0 && x.kpi > 0 ? '👑 ' : (index + 1) + '. ';
+    const level = x.kpi >= 80 ? '<span class="pos-pill green">Отличник</span>' : x.kpi >= 50 ? '<span class="pos-pill orange">Хорошист</span>' : '<span class="pos-pill red">Отстающий</span>';
+    const statCell = (field) => admin
+      ? '<div style="display:flex;justify-content:center;align-items:center;gap:5px;"><button class="btn-edit-row" onclick="changeKpiStat(\'' + x.uid + '\',\'' + field + '\',-1)">−</button><input aria-label="KPI ' + field + '" type="number" min="0" value="' + x[field] + '" onchange="setKpiStat(\'' + x.uid + '\',\'' + field + '\',this.value)" style="width:48px;text-align:center;padding:5px;border:1px solid var(--border-color);border-radius:5px;"><button class="btn-edit-row" onclick="changeKpiStat(\'' + x.uid + '\',\'' + field + '\',1)">+</button></div>'
+      : '<strong>' + x[field] + '</strong>';
+    return '<tr><td><strong>' + medal + escapeHtml(x.user.name || 'Без имени') + '</strong><div style="font-size:12px;color:var(--text-gray);">' + escapeHtml(x.user.position || x.user.department || '') + '</div></td><td style="text-align:center;">' + statCell('s') + '</td><td style="text-align:center;">' + statCell('e') + '</td><td style="text-align:center;">' + statCell('p') + '</td><td style="text-align:center;"><strong style="font-size:18px;color:var(--primary-blue);">' + x.kpi.toFixed(1) + '%</strong><div>' + level + '</div></td><td class="kpi-admin-column" style="text-align:center;' + (admin ? '' : 'display:none;') + '"><button class="btn-del-row" onclick="removeKpiEmployee(\'' + x.uid + '\')" title="Убрать из рейтинга">×</button></td></tr>';
+  }).join('');
+};
+
+window.addKpiEmployee = async function() {
+  if (!isKpiAdmin()) { alert('Добавлять сотрудников в KPI может только администратор.'); return; }
+  const uid = document.getElementById('kpiAddEmployee')?.value;
+  if (!uid || !allUsersData[uid]) { alert('Выберите сотрудника.'); return; }
+  try { await set(ref(db, 'fouo/kpi/' + uid), { s: 0, e: 0, p: 0 }); }
+  catch (e) { alert('Не удалось добавить сотрудника: ' + e.message); }
+};
+
+window.removeKpiEmployee = async function(uid) {
+  if (!isKpiAdmin()) { alert('Удалять показатели может только администратор.'); return; }
+  const user = allUsersData[uid];
+  if (!confirm('Убрать ' + (user?.name || 'сотрудника') + ' из рейтинга KPI?')) return;
+  try { await remove(ref(db, 'fouo/kpi/' + uid)); }
+  catch (e) { alert('Не удалось удалить запись KPI: ' + e.message); }
+};
+
+window.changeKpiStat = async function(uid, field, amount) {
+  if (!isKpiAdmin() || !['s','e','p'].includes(field)) return;
+  const current = fouoKpiData[uid] || {s:0,e:0,p:0};
+  await window.setKpiStat(uid, field, (Number(current[field]) || 0) + amount);
+};
+
+window.setKpiStat = async function(uid, field, value) {
+  if (!isKpiAdmin() || !['s','e','p'].includes(field)) return;
+  const amount = Math.max(0, Math.floor(Number(value) || 0));
+  try { await set(ref(db, 'fouo/kpi/' + uid + '/' + field), amount); }
+  catch (e) { alert('Не удалось обновить KPI: ' + e.message); }
+};
+
+window.resetKpiWeek = async function() {
+  if (!isKpiAdmin()) return;
+  if (!confirm('Начать новую неделю? Все показатели S, E и P будут сброшены до нуля.')) return;
+  const updates = {};
+  Object.keys(fouoKpiData || {}).forEach(uid => updates[uid] = {s:0,e:0,p:0});
+  try { await set(fouoKpiRef, updates); }
+  catch (e) { alert('Не удалось сбросить KPI: ' + e.message); }
+};
+
 
 // ---------- СЛУШАТЕЛЬ МЕРОПРИЯТИЙ ----------
 onValue(fouoEventsRef, (snapshot) => {

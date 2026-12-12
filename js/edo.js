@@ -147,7 +147,7 @@ function getEdoSignatureBlock(signer, documentType = 'Письмо') {
         </div>
         <div class="ep-block" role="group" aria-label="Сведения об электронной подписи игрового документа">
           <div class="ep-brand">
-            <img src="coat.png" alt="" class="ep-emblem">
+            <img src="./logo.png" alt="" class="ep-emblem">
           </div>
           <div class="ep-content">
             <div class="ep-topline">Документ подписан электронной подписью. Подлинник документа хранится в системе электронного документооборота.</div>
@@ -170,10 +170,12 @@ function getDocumentHeader(type, department) {
         'Распоряжение': 'РАСПОРЯЖЕНИЕ',
         'Приказ': 'ПРИКАЗ'
     };
+    const coat = '<img class="edo-document-coat" src="./coat.png" alt="Герб игрового региона">';
 
     if (type === 'Постановление') {
         return `
           <header class="edo-document-header edo-document-header--resolution">
+            ${coat}
             <div class="edo-document-authority">Правительство Нижегородской области</div>
             <h1 class="edo-document-kind">${titleByType[type]}</h1>
           </header>
@@ -181,17 +183,18 @@ function getDocumentHeader(type, department) {
     }
 
     if (type === 'Указ' || type === 'Распоряжение') {
-        const subtitle = 'Губернатора Нижегородской области';
         return `
           <header class="edo-document-header edo-document-header--governor">
+            ${coat}
+            <div class="edo-document-authority">Губернатор Нижегородской области</div>
             <h1 class="edo-document-kind">${titleByType[type]}</h1>
-            <div class="edo-document-authority">${subtitle}</div>
           </header>
         `;
     }
 
     return `
       <header class="edo-document-header edo-document-header--department">
+        ${coat}
         <div class="edo-document-authority">${escapeHtml(department)}</div>
         <h1 class="edo-document-kind">${titleByType[type]}</h1>
       </header>
@@ -216,10 +219,10 @@ function formatDocumentBody(body) {
         .map(line => `<p>${escapeHtml(line)}</p>`).join('');
 }
 
-function getLetterMarkup(signer, department, date, number, recipient, greeting, title, bodyHtml) {
+function getLetterMarkup(signer, type, department, date, number, recipient, greeting, title, bodyHtml) {
     return `
       <header class="edo-letter-header">
-        <img class="edo-document-coat edo-letter-coat" src="coat.png" alt="Герб игрового региона">
+        <img class="edo-document-coat edo-letter-coat" src="./coat.png" alt="Герб игрового региона">
         <div class="edo-letter-sender">
           <strong>${escapeHtml(department)}</strong>
           <span>Нижегородская область, г. Южный</span>
@@ -268,7 +271,7 @@ window.previewEdo = function() {
 
     const bodyHtml = formatDocumentBody(body);
     const heading = type === 'Письмо'
-        ? getLetterMarkup(signer, department, date, number, recipient, greeting, title, bodyHtml)
+        ? getLetterMarkup(signer, type, department, date, number, recipient, greeting, title, bodyHtml)
         : `
           ${getDocumentHeader(type, department)}
           ${getDocumentMeta(date, number, type)}

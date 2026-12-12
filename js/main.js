@@ -10,6 +10,7 @@ import './edo.js';
 import './tenders.js';
 import './cabinet.js';
 import './router.js';
+import './region-map.js';
 import './docs.js';
 
 import { db, auth, ref, get, onValue, onAuthStateChanged } from './firebase-config.js';

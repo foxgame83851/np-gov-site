@@ -1366,3 +1366,11 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
   margin: 0 auto;
   object-fit: contain;
 }
+
+
+/* Обращение в письме — по центру и полужирным */
+#edoPreview .edo-letter-greeting {
+  margin: 0 0 7mm;
+  text-align: center;
+  font-weight: 700;
+}

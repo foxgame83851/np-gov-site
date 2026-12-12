@@ -9,6 +9,7 @@ const routes = {
   ministry: 'Министерство',
   personnel: 'Кадровый учет', 'personnel-view': 'Просмотр дела', fouo: 'ДСП', edo: 'Документооборот',
   legislature: 'Заксобрание',
+  privacy: 'Политика конфиденциальности', terms: 'Пользовательское соглашение',
   tenders: 'Госзакупки',
   'tender-view': 'Просмотр закупки'
 };

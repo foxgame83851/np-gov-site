@@ -9,6 +9,7 @@ import './edo.js';
 import './tenders.js';
 import './cabinet.js';
 import './router.js';
+import './docs.js';
 
 import { db, auth, ref, get, onValue, onAuthStateChanged } from './firebase-config.js';
 import { DEFAULT_ORG, rolesAllowedPersonnel } from './constants.js';

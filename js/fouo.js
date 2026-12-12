@@ -11,6 +11,19 @@ window.toggleFouoForm = function(formId) {
 const fouoEventsRef = ref(db, 'fouo/events');
 const fouoVehiclesRef = ref(db, 'fouo/vehicles');
 
+// ---------- СЛУШАТЕЛЬ МЕРОПРИЯТИЙ ----------
+onValue(fouoEventsRef, (snapshot) => {
+  fouoEventsData = snapshot.exists() ? snapshot.val() : {};
+
+  // Обновляем календарь в разделе ДСП и список мероприятий в личном кабинете.
+  if (document.getElementById('fouoEventsBody')) {
+    window.renderFouoEvents();
+  }
+  if (document.getElementById('cabinetEventsContent')) {
+    window.renderCabinetEvents();
+  }
+});
+
 window.saveFouoEvent = async function() {
   const editId = document.getElementById('eventEditId').value;
   const date = document.getElementById('eventDate').value;

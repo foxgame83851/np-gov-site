@@ -629,3 +629,267 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
     print-color-adjust: exact;
   }
 }
+
+
+/* EDO — восстановление макета по исходному референсу */
+.a4-page#edoPreview {
+  width: 210mm;
+  min-height: 297mm;
+  height: auto;
+  padding: 16mm 18mm 13mm !important;
+  box-sizing: border-box;
+  overflow: visible;
+  background: #fff;
+  color: #111;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14pt;
+  line-height: 1.35;
+}
+#edoPreview > .edo-document {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 268mm;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  color: #111;
+  background: #fff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14pt;
+  line-height: 1.35;
+}
+#edoPreview .edo-document-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  margin: 0 0 10mm;
+  padding: 0;
+  text-align: center;
+}
+#edoPreview .edo-document-coat {
+  display: block;
+  flex: 0 0 auto;
+  width: 25mm;
+  height: 29mm;
+  max-width: none;
+  margin: 0 auto 4mm;
+  object-fit: contain;
+  object-position: center;
+  opacity: 1;
+  visibility: visible;
+  filter: none !important;
+  -webkit-filter: none !important;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+#edoPreview .edo-document-kind {
+  display: block;
+  margin: 0 0 2mm;
+  padding: 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16pt;
+  font-weight: bold;
+  line-height: 1.2;
+  letter-spacing: .22em;
+  text-indent: .22em;
+  text-align: center;
+  color: #8b0000;
+}
+#edoPreview .edo-document-authority {
+  display: block;
+  max-width: 165mm;
+  margin: 0 auto;
+  padding: 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 13pt;
+  font-weight: bold;
+  line-height: 1.2;
+  letter-spacing: .04em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #8b0000;
+}
+#edoPreview .edo-document-header--department .edo-document-kind,
+#edoPreview .edo-document-header--department .edo-document-authority {
+  color: #172b66;
+}
+#edoPreview .edo-document-header--resolution .edo-document-kind,
+#edoPreview .edo-document-header--resolution .edo-document-authority {
+  color: #8b0000;
+}
+#edoPreview .edo-document-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  margin: 0 0 8mm;
+  padding: 0;
+  gap: 12mm;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12pt;
+  line-height: 1.2;
+  color: #111;
+}
+#edoPreview .edo-meta-date {
+  display: inline-block;
+  min-width: 32mm;
+  text-align: center;
+}
+#edoPreview .edo-meta-number {
+  display: inline-block;
+  min-width: 28mm;
+  text-align: center;
+  white-space: nowrap;
+}
+#edoPreview .edo-meta-number strong {
+  display: inline;
+  min-width: 0;
+  font-weight: normal;
+}
+#edoPreview .edo-document-title {
+  max-width: 160mm;
+  margin: 0 auto 8mm;
+  padding: 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14pt;
+  line-height: 1.25;
+  color: #111;
+}
+#edoPreview .edo-document-title--ukaz,
+#edoPreview .edo-document-title--resolution,
+#edoPreview .edo-document-title--department {
+  text-align: center;
+  font-weight: bold;
+}
+#edoPreview .edo-document-title--order {
+  text-align: left;
+  font-weight: normal;
+}
+#edoPreview .a4-body {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14pt;
+  line-height: 1.35;
+  color: #111;
+}
+#edoPreview .a4-body p {
+  margin: 0;
+  padding: 0;
+  text-indent: 1.25cm;
+  text-align: justify;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14pt;
+  line-height: 1.35;
+  color: #111;
+}
+#edoPreview .a4-body p + p { margin-top: 0; }
+#edoPreview .edo-signature-area {
+  display: block;
+  width: 100%;
+  margin: 17mm 0 0;
+  padding: 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+#edoPreview .edo-signature-line {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 10mm;
+  width: 100%;
+  margin: 0 0 3mm;
+  padding: 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12pt;
+  line-height: 1.2;
+  font-weight: bold;
+  color: #111;
+}
+#edoPreview .edo-signature-position { text-align: left; }
+#edoPreview .edo-signature-name { text-align: right; white-space: normal; }
+#edoPreview .ep-block {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 2mm;
+  width: 64mm;
+  min-height: 22mm;
+  margin: 0 auto;
+  padding: 1.5mm;
+  box-sizing: border-box;
+  border: .35mm solid #222;
+  border-radius: 1.2mm;
+  background: #fff;
+  color: #111;
+  font-family: Arial, sans-serif;
+}
+#edoPreview .ep-brand {
+  display: flex;
+  flex: 0 0 10mm;
+  align-items: center;
+  justify-content: center;
+  width: 10mm;
+  min-width: 10mm;
+  min-height: 17mm;
+  padding: 1mm;
+  box-sizing: border-box;
+  border: .25mm solid #777;
+  background: #fff;
+}
+#edoPreview .ep-emblem {
+  display: block;
+  width: 7mm;
+  height: 10mm;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: grayscale(1) contrast(1.6);
+  -webkit-filter: grayscale(1) contrast(1.6);
+}
+#edoPreview .ep-content { flex: 1 1 auto; min-width: 0; }
+#edoPreview .ep-topline {
+  margin: 0 0 1mm;
+  font: 5.7pt/1.15 Arial, sans-serif;
+  color: #111;
+}
+#edoPreview .ep-heading {
+  margin: 0 0 1mm;
+  padding: 1mm;
+  background: #111;
+  color: #fff;
+  text-align: center;
+  font: bold 6.2pt/1.1 Arial, sans-serif;
+}
+#edoPreview .ep-details {
+  color: #111;
+  font: 5.8pt/1.2 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+#edoPreview .doc-disclaimer {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 100%;
+  margin: auto 0 0;
+  padding: 6mm 0 0;
+  border-top: .25mm solid #aaa;
+  text-align: center;
+  color: #555;
+  font: bold 7pt/1.25 Arial, sans-serif;
+  letter-spacing: .1px;
+}
+#edoPreview .edo-letter-header .edo-letter-coat { width: 25mm; height: 29mm; }
+@media (max-width: 600px) {
+  .a4-wrapper { justify-content: flex-start; }
+}
+@media print {
+  .a4-page#edoPreview { box-shadow: none; }
+  #edoPreview .edo-document-coat { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

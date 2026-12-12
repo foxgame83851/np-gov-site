@@ -147,7 +147,7 @@ function getEdoSignatureBlock(signer, documentType = 'Письмо') {
         </div>
         <div class="ep-block" role="group" aria-label="Сведения об электронной подписи игрового документа">
           <div class="ep-brand">
-            <img src="./logo.png" alt="" class="ep-emblem">
+            <img src="/logo.png" alt="" class="ep-emblem">
           </div>
           <div class="ep-content">
             <div class="ep-topline">Документ подписан электронной подписью. Подлинник документа хранится в системе электронного документооборота.</div>
@@ -166,37 +166,27 @@ function getEdoSignatureBlock(signer, documentType = 'Письмо') {
 function getDocumentHeader(type, department) {
     const titleByType = {
         'Указ': 'У К А З',
-        'Постановление': 'ПОСТАНОВЛЕНИЕ',
-        'Распоряжение': 'РАСПОРЯЖЕНИЕ',
-        'Приказ': 'ПРИКАЗ'
+        'Постановление': 'П О С Т А Н О В Л Е Н И Е',
+        'Распоряжение': 'Р А С П О Р Я Ж Е Н И Е',
+        'Приказ': 'П Р И К А З'
     };
-    const coat = '<img class="edo-document-coat" src="./coat.png" alt="Герб игрового региона">';
-
-    if (type === 'Постановление') {
-        return `
-          <header class="edo-document-header edo-document-header--resolution">
-            ${coat}
-            <div class="edo-document-authority">Правительство Нижегородской области</div>
-            <h1 class="edo-document-kind">${titleByType[type]}</h1>
-          </header>
-        `;
-    }
-
-    if (type === 'Указ' || type === 'Распоряжение') {
-        return `
-          <header class="edo-document-header edo-document-header--governor">
-            ${coat}
-            <div class="edo-document-authority">Губернатор Нижегородской области</div>
-            <h1 class="edo-document-kind">${titleByType[type]}</h1>
-          </header>
-        `;
-    }
+    const isGovernorAct = type === 'Указ' || type === 'Распоряжение';
+    const authority = type === 'Постановление'
+        ? 'ПРАВИТЕЛЬСТВО НИЖЕГОРОДСКОЙ ОБЛАСТИ'
+        : isGovernorAct
+            ? 'ГУБЕРНАТОР НИЖЕГОРОДСКОЙ ОБЛАСТИ'
+            : escapeHtml(department).toUpperCase();
+    const headerClass = type === 'Постановление'
+        ? 'resolution'
+        : isGovernorAct
+            ? 'governor'
+            : 'department';
 
     return `
-      <header class="edo-document-header edo-document-header--department">
-        ${coat}
-        <div class="edo-document-authority">${escapeHtml(department)}</div>
-        <h1 class="edo-document-kind">${titleByType[type]}</h1>
+      <header class="edo-document-header edo-document-header--${headerClass}">
+        <img class="edo-document-coat" src="/coat.png" alt="Герб игрового региона">
+        <h1 class="edo-document-kind">${titleByType[type] || 'ДОКУМЕНТ'}</h1>
+        <div class="edo-document-authority">${authority}</div>
       </header>
     `;
 }
@@ -204,11 +194,9 @@ function getDocumentHeader(type, department) {
 function getDocumentMeta(date, number, type) {
     const dateLabel = escapeHtml(date);
     const numberLabel = escapeHtml(number);
-    const place = 'г. Южный';
     return `
       <div class="edo-document-meta edo-document-meta--${type === 'Указ' ? 'ukaz' : type === 'Распоряжение' ? 'order' : type === 'Постановление' ? 'resolution' : 'department'}">
-        <span class="edo-meta-date">${dateLabel}</span>
-        <span class="edo-meta-place">${place}</span>
+        <span class="edo-meta-date">${dateLabel} г.</span>
         <span class="edo-meta-number">№ <strong>${numberLabel}</strong></span>
       </div>
     `;

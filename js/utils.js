@@ -63,8 +63,11 @@ export function canCreateEdo(user) {
   if (!user) return false;
   if (user.role === 'admin' || user.role === 'governor' || user.role === 'deputy_governor') return true;
   if (user.department === 'Аппарат Правительства') return true;
-  if (user.position === 'Министр' || user.position === 'Заместитель министра') return true;
-  return false;
+
+  // В профилях должность министра обычно хранится с названием ведомства,
+  // например «Министр финансов и налогообложения», а не ровно «Министр».
+  const position = String(user.position || '').trim().toLowerCase();
+  return position.includes('министр');
 }
 
 export function canCreateTender() {

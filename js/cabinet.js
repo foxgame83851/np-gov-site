@@ -1,4 +1,49 @@
 import { escapeHtml } from './utils.js';
+import { db, ref, update, onValue } from './firebase-config.js';
+
+let pendingGovernorBills = {};
+
+function renderGovernorBills() {
+  const card = document.getElementById('governorBillsCard');
+  const el = document.getElementById('governorBillsContent');
+  if (!card || !el) return;
+  const isGovernor = currentUser && currentUser.role === 'governor';
+  card.style.display = isGovernor ? 'block' : 'none';
+  if (!isGovernor) return;
+  const bills = Object.entries(pendingGovernorBills).filter(([, bill]) => bill.type === 'Законопроект' && bill.status === 'На подписи губернатора');
+  if (!bills.length) { el.innerHTML = '<p style="color:var(--text-gray);">Законопроектов, ожидающих подписи, нет.</p>'; return; }
+  el.innerHTML = bills.map(([id, bill]) => '<div style="padding:12px 0; border-bottom:1px solid var(--border-color);"><strong>' + escapeHtml(bill.title) + '</strong><p style="font-size:13px; color:var(--text-gray); margin:5px 0;">Законопроект № ' + escapeHtml(bill.billNumber || '—') + ' · ' + escapeHtml(bill.author || 'Законодательное Собрание') + '</p><button class="auth-submit" style="background:var(--success); width:auto; padding:9px 16px;" onclick="signGovernorBill(\'' + id + '\')">Подписать электронной подписью</button></div>').join('');
+}
+
+onValue(ref(db, 'legislature/documents'), snapshot => {
+  pendingGovernorBills = snapshot.exists() ? snapshot.val() : {};
+  renderGovernorBills();
+});
+
+window.signGovernorBill = async function(id) {
+  if (!currentUser || currentUser.role !== 'governor') { alert('Подписать законопроект может только Губернатор.'); return; }
+  const bill = pendingGovernorBills[id];
+  if (!bill || bill.status !== 'На подписи губернатора') { alert('Этот законопроект больше не ожидает подписи.'); return; }
+  const signature = currentUser.signature;
+  if (!signature || !signature.certId) { alert('Сначала создайте электронную подпись в личном кабинете.'); return; }
+  const parts = String(signature.validTo || '').split('.');
+  if (parts.length === 3) {
+    const expiry = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]), 23, 59, 59);
+    if (!Number.isNaN(expiry.getTime()) && expiry < new Date()) { alert('Срок действия вашей электронной подписи истёк. Выпустите новую ЭП.'); return; }
+  }
+  if (!confirm('Подписать законопроект «' + bill.title + '» электронной подписью? После подписания его статус изменится на «Принят закон».')) return;
+  try {
+    await update(ref(db, 'legislature/documents/' + id), {
+      status: 'Принят закон',
+      governorSignedAt: Date.now(),
+      governorSignedBy: currentUser.uid,
+      governorSignerName: currentUser.name,
+      governorSignatureCertId: signature.certId,
+      governorSignatureValidTo: signature.validTo || ''
+    });
+    alert('Законопроект подписан. Он считается принятым.');
+  } catch (e) { alert('Не удалось подписать законопроект: ' + e.message); }
+};
 
 window.renderCabinetAwards = function() {
   const el = document.getElementById('cabinetAwardsContent');

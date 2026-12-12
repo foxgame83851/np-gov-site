@@ -1098,3 +1098,7 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
   .ep-block { width: 100%; }
 }
 
+
+.edo-letter-coat-wrap { text-align:center; margin-bottom:20px; }
+.edo-letter-coat-wrap .edo-letter-coat { display:inline-block; height:80px; width:auto; margin:0; }
+.edo-letter-sender strong { color:#000080; font-size:11pt; margin-bottom:5px; }

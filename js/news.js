@@ -66,7 +66,7 @@ function renderNewsList() {
           <div class="news-header"><div class="news-date">${dateStr}</div>
             ${canManage ? `<div style="display:flex; gap:8px;"><button class="btn-view" onclick="editNews('${id}')">Редактировать</button><button class="btn-delete-news" onclick="deleteNews('${id}')">Удалить</button></div>` : ''}
           </div>
-          <h3>${escapeHtml(news.title)}</h3><p>${escapeHtml(news.text).replace(/\\n/g, '<br>')}</p>
+          <h3>${escapeHtml(news.title)}</h3><p>${escapeHtml(news.text).replace(/\n/g, '<br>')}</p>
           <div class="news-author">Автор: ${escapeHtml(news.author)}</div>
           ${news.editedAt ? '<div style="font-size:11px;color:var(--text-gray);margin-top:5px;">Изменено: ' + new Date(news.editedAt).toLocaleString('ru-RU') + '</div>' : ''}
         </div></article>`;

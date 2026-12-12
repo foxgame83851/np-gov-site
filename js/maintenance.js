@@ -14,7 +14,7 @@ function renderMaintenanceState() {
   const button = document.getElementById('maintenanceToggleButton');
   const description = document.getElementById('maintenanceAdminDescription');
   const loginButton = document.getElementById('maintenanceAdminLogin');
-  if (loginButton) loginButton.style.display = maintenanceEnabled && !currentUser ? 'inline-flex' : 'none';
+  if (loginButton) loginButton.style.display = maintenanceEnabled && !isAdmin() ? 'inline-flex' : 'none';
   if (status) {
     status.textContent = maintenanceEnabled ? 'Режим технических работ включён' : 'Сайт работает в обычном режиме';
     status.classList.toggle('is-active', maintenanceEnabled);

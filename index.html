@@ -321,70 +321,74 @@
       <div id="edoCreateSection">
         <div class="edo-layout">
           <div class="doc-form-card">
-            <h3 style="margin-bottom: 15px; color: var(--primary-blue);">Параметры документа</h3>
-            
+            <h3 class="edo-form-heading">Параметры документа</h3>
+
             <div class="form-group">
-              <label>Подписант (Ведомство)</label>
-              <select id="edoSignerSelect" onchange="updateEdoFormTypes()">
+              <label for="edoDepartmentSelect">Ведомство</label>
+              <select id="edoDepartmentSelect" onchange="updateEdoFormTypes()">
+                <option value="">-- Выберите ведомство --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="edoSignerSelect">Подписант</label>
+              <select id="edoSignerSelect" onchange="updateEdoDocTypeOptions()">
                 <option value="">-- Выберите подписанта --</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label>Тип документа</label>
+              <label for="edoDocType">Тип документа</label>
               <select id="edoDocType" onchange="updateEdoDocTypeUI()">
                 <option value="">-- Выберите тип --</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label>Дата (ДД.ММ.ГГГГ)</label>
+              <label for="edoDate">Дата (ДД.ММ.ГГГГ)</label>
               <input type="text" id="edoDate" placeholder="17.08.2026">
             </div>
             <div class="form-group">
-              <label>Номер документа</label>
+              <label for="edoNumber">Номер документа</label>
               <input type="text" id="edoNumber" placeholder="007">
             </div>
-            
-            <div class="form-group" id="edoRecipientGroup" style="display: none;">
-              <label>Кому адресовано (для писем)</label>
-              <textarea id="edoRecipient" rows="3" placeholder="Президенту РФ В.В. Путину..."></textarea>
-            </div>
-            
-            <div class="form-group">
-              <label>Заголовок (о чем документ)</label>
-              <input type="text" id="edoTitle" placeholder="О выделении денежных средств">
-            </div>
 
-            <div class="form-group" id="edoGreetingGroup" style="display: none;">
-              <label>Обращение (Уважаемый...)</label>
-              <input type="text" id="edoGreeting" placeholder="Уважаемый Владимир Владимирович!">
+            <div class="form-group" id="edoRecipientGroup" style="display:none;">
+              <label for="edoRecipient">Кому адресовано (для писем)</label>
+              <textarea id="edoRecipient" rows="3" placeholder="Наименование адресата, должность и Ф.И.О."></textarea>
             </div>
 
             <div class="form-group">
-              <label>Текст документа (каждый абзац с новой строки)</label>
-              <textarea id="edoBody" rows="8" placeholder="В соответствии с..."></textarea>
+              <label for="edoTitle">Заголовок (о чём документ)</label>
+              <input type="text" id="edoTitle" placeholder="О мерах по ...">
             </div>
 
-            <div class="form-group" style="display: flex; align-items: center; gap: 10px; background: var(--light-blue); padding: 10px; border-radius: 4px;">
-              <input type="checkbox" id="edoPublishPublic" style="width: 18px; height: 18px; cursor: pointer;">
-              <label for="edoPublishPublic" style="margin-bottom: 0; cursor: pointer; font-size: 14px;">Опубликовать на сайте (в разделе Документы)</label>
+            <div class="form-group" id="edoGreetingGroup" style="display:none;">
+              <label for="edoGreeting">Обращение</label>
+              <input type="text" id="edoGreeting" placeholder="Уважаемый ...!">
             </div>
 
-            <button class="auth-submit" onclick="previewEdo()" style="margin-bottom: 10px;">Сформировать бланк</button>
-            <button class="auth-submit" id="btnPublishEdo" onclick="publishEdo()" style="background: var(--success); display: none;">Сохранить в архив</button>
-            <button class="auth-submit" id="btnDownloadEdo" onclick="downloadEdoJpg()" style="background: var(--accent-blue); display: none; margin-top: 10px;">Скачать в JPG</button>
+            <div class="form-group">
+              <label for="edoBody">Текст документа (каждый абзац с новой строки)</label>
+              <textarea id="edoBody" rows="9" placeholder="В соответствии с ..."></textarea>
+            </div>
+
+            <div class="form-group edo-public-option">
+              <input type="checkbox" id="edoPublishPublic">
+              <label for="edoPublishPublic">Опубликовать на сайте в разделе «Документы»</label>
+            </div>
+
+            <button class="auth-submit" onclick="previewEdo()">Сформировать документ</button>
+            <button class="auth-submit" id="btnPublishEdo" onclick="publishEdo()" style="background:var(--success);display:none;margin-top:10px;">Сохранить в архив</button>
+            <button class="auth-submit" id="btnDownloadEdo" onclick="downloadEdoJpg()" style="background:var(--accent-blue);display:none;margin-top:10px;">Скачать документ в JPG</button>
           </div>
 
           <div class="a4-wrapper">
             <div class="a4-page" id="edoPreview">
-              <div style="text-align: center; color: #999; margin-top: 100px; font-family: sans-serif;">
-                Заполните форму и нажмите «Сформировать бланк»
-              </div>
+              <div class="edo-empty-preview">Заполните параметры и нажмите «Сформировать документ»</div>
             </div>
           </div>
         </div>
-      </div>
 
       <div id="edoArchiveSection" style="display: none;">
         <div class="admin-table-wrapper">

@@ -1102,3 +1102,90 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
 .edo-letter-coat-wrap { text-align:center; margin-bottom:20px; }
 .edo-letter-coat-wrap .edo-letter-coat { display:inline-block; height:80px; width:auto; margin:0; }
 .edo-letter-sender strong { color:#000080; font-size:11pt; margin-bottom:5px; }
+
+/* Подпись ЭДО: должность — слева, штамп ЭП — по центру, ФИО — справа */
+#edoPreview .edo-signature-area {
+  display: grid;
+  grid-template-columns: minmax(25mm, 1fr) 62mm minmax(25mm, 1fr);
+  align-items: center;
+  column-gap: 5mm;
+  width: 100%;
+  margin-top: 40px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+#edoPreview .edo-signature-position,
+#edoPreview .edo-signature-name {
+  width: auto;
+  min-width: 0;
+  font: bold 14pt/1.2 "Times New Roman", Times, serif;
+}
+#edoPreview .edo-signature-position { text-align: left; }
+#edoPreview .edo-signature-name { text-align: right; white-space: normal; }
+#edoPreview .ep-block {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 62mm;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 7px;
+  border: 1.5px solid #111;
+  border-radius: 5px;
+  background: #fff;
+  color: #000;
+  font: 7pt/1.15 Arial, sans-serif;
+}
+#edoPreview .ep-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+}
+#edoPreview .ep-icon {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 1px solid #777;
+  background: #fff;
+}
+#edoPreview .ep-icon img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: grayscale(100%) contrast(200%);
+}
+#edoPreview .ep-text-top { font: 6.2pt/1.12 Arial, sans-serif; }
+#edoPreview .ep-black-bar {
+  margin: 1px 0;
+  padding: 3px 2px;
+  background: #000;
+  color: #fff;
+  text-align: center;
+  font: bold 6.7pt/1.1 Arial, sans-serif;
+  letter-spacing: .5px;
+}
+#edoPreview .ep-details {
+  font: 6.2pt/1.2 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  #edoPreview .edo-signature-area {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 12px;
+  }
+  #edoPreview .ep-block {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: min(100%, 62mm);
+    justify-self: center;
+  }
+  #edoPreview .edo-signature-name { text-align: right; }
+}

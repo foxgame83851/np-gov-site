@@ -272,7 +272,7 @@ window.previewEdo = function() {
         : `
           ${getDocumentHeader(type, department)}
           ${getDocumentMeta(date, number, type)}
-          <h2 class="edo-document-title">${escapeHtml(title)}</h2>
+          <h2 class="edo-document-title edo-document-title--${type === "Распоряжение" ? "order" : type === "Постановление" ? "resolution" : type === "Указ" ? "ukaz" : "department"}">${escapeHtml(title)}</h2>
           <div class="a4-body">${bodyHtml}</div>
           ${getEdoSignatureBlock(signer)}
         `;

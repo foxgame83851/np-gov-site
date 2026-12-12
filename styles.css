@@ -1923,3 +1923,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .home-map-footnote{display:flex;align-items:center;gap:8px;padding:11px 17px;color:#8291a1;font-size:10px}
 .home-map-footnote-mark{width:6px;height:6px;border-radius:50%;background:#7d9bb4}
 @media(max-width:700px){.home-map-toolbar{align-items:flex-start;flex-direction:column}.home-map-hint{text-align:left}.home-map-legend{gap:6px}.map-region-control{font-size:10px;padding:7px 9px}.home-map-selection{left:9px;bottom:9px;padding:9px 11px}.home-map-selection strong{font-size:12px}.home-map-selection>span:last-child{font-size:9px}}
+
+
+/* Режим доступа только для подтверждённых аккаунтов */
+.approved-access-screen{z-index:10001}
+.approved-access-screen .maintenance-emblem-core{font-size:30px}
+.approved-access-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0 4px}
+.approved-access-actions button{margin:0}
+.approved-access-admin-panel{margin-bottom:18px}
+@media(max-width:600px){.approved-access-actions{flex-direction:column}.approved-access-actions button{width:100%;justify-content:center}}

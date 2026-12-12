@@ -10,6 +10,24 @@
 </head>
 <body>
 
+  <!-- Экран технических работ -->
+  <div id="maintenanceScreen" class="maintenance-screen" style="display:none;" role="status" aria-live="polite">
+    <div class="maintenance-orbit maintenance-orbit--one"></div>
+    <div class="maintenance-orbit maintenance-orbit--two"></div>
+    <div class="maintenance-card">
+      <div class="maintenance-emblem"><span class="maintenance-emblem-core">⚙</span></div>
+      <div class="maintenance-kicker"><span class="maintenance-status-dot"></span> СЛУЖЕБНОЕ УВЕДОМЛЕНИЕ</div>
+      <h1>Проводятся технические работы</h1>
+      <p class="maintenance-lead">Сайт Правительства Нижегородской области временно недоступен.</p>
+      <div class="maintenance-divider"></div>
+      <p class="maintenance-description">Мы обновляем систему и проводим необходимые технические мероприятия, чтобы обеспечить стабильную и удобную работу сайта.</p>
+      <div class="maintenance-progress"><span></span></div>
+      <div class="maintenance-foot"><span>Благодарим за понимание</span><span class="maintenance-foot-mark">ПРАВИТЕЛЬСТВО · НО</span></div>
+    </div>
+    <div class="maintenance-bottom">Официальный информационный портал</div>
+  </div>
+
+
   <!-- Модальные окна -->
   <div class="doc-modal-overlay" id="publicDocModal">
     <div class="doc-modal-content">
@@ -575,6 +593,17 @@
     <!-- АДМИН ПАНЕЛЬ -->
     <div class="page" id="page-admin">
       <h2 class="section-title">Панель администратора</h2>
+      <section class="maintenance-admin-panel">
+        <div class="maintenance-admin-copy">
+          <div class="maintenance-admin-icon">⚙</div>
+          <div>
+            <h3>Режим технических работ</h3>
+            <p id="maintenanceAdminDescription">Управление доступностью сайта для посетителей.</p>
+            <span id="maintenanceAdminStatus" class="maintenance-admin-status">Проверка состояния…</span>
+          </div>
+        </div>
+        <button type="button" id="maintenanceToggleButton" class="maintenance-toggle-button" onclick="toggleMaintenanceMode()" disabled>Загрузка…</button>
+      </section>
       <div class="tabs" style="margin-bottom: 20px;">
         <button class="tab-btn active" id="tabAdminUsers" onclick="switchAdminTab('users')">Пользователи</button>
         <button class="tab-btn" id="tabAdminOrg" onclick="switchAdminTab('org')">Структура Правительства</button>

@@ -1932,3 +1932,41 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .approved-access-actions button{margin:0}
 .approved-access-admin-panel{margin-bottom:18px}
 @media(max-width:600px){.approved-access-actions{flex-direction:column}.approved-access-actions button{width:100%;justify-content:center}}
+
+
+/* НОВОГОДНЕЕ ОФОРМЛЕНИЕ MOTION PROJECT */
+.holiday-banner{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;
+  min-height:42px;padding:8px 18px;text-align:center;
+  color:#f5f8f6;background:linear-gradient(90deg,#173f36,#245c49 48%,#173f36);
+  border-bottom:1px solid rgba(220,190,115,.45);font-size:12px;letter-spacing:.25px
+}
+.holiday-banner>span:nth-child(2){font-weight:700;color:#f2dca6;letter-spacing:.6px}
+.holiday-banner-snow{color:#d8e9f1;font-size:15px}
+.holiday-banner-separator{color:#d7b86d;font-size:10px}
+.holiday-banner-message{color:rgba(245,248,246,.82)}
+.site-header{position:relative;overflow:hidden;border-bottom:2px solid #b99a5c}
+.site-header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#a83232 0 16%,#d4b66e 16% 32%,#2d7256 32% 48%,#a83232 48% 64%,#d4b66e 64% 80%,#2d7256 80%)}
+.main-nav{position:relative;background:linear-gradient(90deg,#153f35,#1d5946 52%,#153f35)}
+.main-nav li a:hover,.main-nav li a.active{background:rgba(226,199,135,.18);color:#f5dfaa}
+.main-nav li a.admin-link{color:#f0d28b}
+.main-nav li a.fouo-link{color:#e7f0e9}
+.home-hero{position:relative;background:linear-gradient(112deg,#123b35 0%,#185344 58%,#286b56 100%);border-color:rgba(221,195,133,.25)}
+.home-hero:before{content:"✦  ❄  ✧";position:absolute;right:28px;top:20px;color:rgba(244,224,177,.32);font-size:24px;letter-spacing:13px;pointer-events:none}
+.home-hero h1 em{color:#e6d3a0}
+.home-eyebrow{color:#d7c58e}
+.home-primary-action{color:#174b3d}
+.home-service-icon{background:#edf4ef;color:#28634d}
+.home-service-card b{color:#28634d}
+.home-news-banner{border-color:#d8d0b8;background:linear-gradient(110deg,#edf3ed,#f5f0e4)}
+.home-news-banner button{background:#205642}
+.section-title{border-left-color:#2b7055}
+.card,.structure-list,.min-desc-block{border-top-color:#d0b777}
+.auth-submit,.btn-view,.btn-download-modal{background:#205642}
+.auth-submit:hover,.btn-view:hover,.btn-download-modal:hover{background:#2c7055}
+.tab-btn.active{border-color:#205642;background:#205642}
+.holiday-snow{position:fixed;inset:0;z-index:9000;overflow:hidden;pointer-events:none}
+.holiday-snowflake{position:absolute;top:-24px;color:rgba(255,255,255,.82);text-shadow:0 1px 5px rgba(37,66,79,.16);animation:holidaySnowfall linear infinite;will-change:transform}
+@keyframes holidaySnowfall{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}50%{transform:translate3d(var(--snow-drift),52vh,0) rotate(180deg)}100%{transform:translate3d(0,110vh,0) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.holiday-snow{display:none!important}.home-hero,.home-service-card{transition:none!important}}
+@media(max-width:600px){.holiday-banner{gap:7px;padding:8px 12px;font-size:10px}.holiday-banner-message{flex-basis:100%}.home-hero:before{right:12px;top:10px;font-size:17px}}

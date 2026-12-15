@@ -93,6 +93,14 @@
     <span>RP</span> Данный сайт создан для ролевого сообщества в рамках игрового проекта MOTION PROJECT и не является официальным ресурсом.
   </div>
 
+  <div class="holiday-banner" role="note" aria-label="Новогоднее поздравление">
+    <span class="holiday-banner-snow" aria-hidden="true">❄</span>
+    <span>С наступающим Новым годом!</span>
+    <span class="holiday-banner-separator" aria-hidden="true">✦</span>
+    <span class="holiday-banner-message">Пусть новый год принесёт добрые перемены и новые достижения</span>
+    <span class="holiday-banner-snow" aria-hidden="true">❄</span>
+  </div>
+
   <nav class="main-nav">
     <ul id="navMenu">
       <li><a data-route="home" class="active">Главная</a></li>
@@ -837,5 +845,25 @@
 
   <script src="js/globals.js"></script>
   <script type="module" src="js/main.js"></script>
+  <div id="holidaySnow" class="holiday-snow" aria-hidden="true"></div>
+  <script>
+    (() => {
+      const layer = document.getElementById("holidaySnow");
+      if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const count = window.innerWidth < 600 ? 18 : 34;
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement("span");
+        flake.className = "holiday-snowflake";
+        flake.textContent = i % 5 === 0 ? "✦" : "•";
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.animationDuration = `${9 + Math.random() * 13}s`;
+        flake.style.animationDelay = `${-Math.random() * 20}s`;
+        flake.style.setProperty("--snow-drift", `${-45 + Math.random() * 90}px`);
+        flake.style.opacity = `${0.28 + Math.random() * 0.55}`;
+        flake.style.fontSize = `${7 + Math.random() * 10}px`;
+        layer.appendChild(flake);
+      }
+    })();
+  </script>
 </body>
 </html>

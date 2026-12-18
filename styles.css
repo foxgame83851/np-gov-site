@@ -362,6 +362,10 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
 .edo-document { min-height:267mm; display:flex; flex-direction:column; color:#111; font-family:"Times New Roman",serif; }
 .edo-document-header { margin:0 0 17mm; color:#111; }
 .edo-document-header--resolution,.edo-document-header--governor,.edo-document-header--department { text-align:center; }
+/* Бланк распоряжения: бордовая шапка по образцу */
+.edo-document-header--order { color:#790f19; text-align:center; }
+.edo-document-header--order .edo-document-kind,
+.edo-document-header--order .edo-document-authority { color:#790f19; }
 .edo-document-authority { font-size:14pt; line-height:1.2; font-weight:bold; }
 .edo-document-header--resolution .edo-document-authority { margin-bottom:8mm; }
 .edo-document-header--governor .edo-document-authority { margin-top:3mm; font-size:13pt; font-weight:normal; }
@@ -376,7 +380,7 @@ a { text-decoration: none; color: var(--primary-blue); cursor: pointer; }
 .edo-meta-number strong { display:inline-block; min-width:30px; text-align:center; font-weight:normal; }
 .edo-document-title { max-width:155mm; margin:0 auto 13mm; font-size:14pt; line-height:1.25; }
 .edo-document-title--ukaz,.edo-document-title--resolution { text-align:center; font-weight:bold; }
-.edo-document-title--order { text-align:left; font-weight:normal; }
+.edo-document-title--order { text-align:center; font-weight:bold; }
 .edo-document-title--department { text-align:center; font-weight:bold; }
 .a4-body { flex:0 0 auto; font-size:14pt; line-height:1.35; }
 .a4-body p { margin:0; text-indent:1.25cm; text-align:justify; font-size:14pt; line-height:1.35; }

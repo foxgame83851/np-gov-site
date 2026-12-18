@@ -189,7 +189,7 @@ function getDocumentHeader(type, department) {
     const authorityByType = {
         'Указ': 'ГУБЕРНАТОРА НИЖЕГОРОДСКОЙ ОБЛАСТИ',
         'Постановление': 'ПРАВИТЕЛЬСТВА НИЖЕГОРОДСКОЙ ОБЛАСТИ',
-        'Распоряжение': 'ПРАВИТЕЛЬСТВА НИЖЕГОРОДСКОЙ ОБЛАСТИ'
+        'Распоряжение': 'ПРАВИТЕЛЬСТВО НИЖЕГОРОДСКОЙ ОБЛАСТИ'
     };
     const isGovernorAct = type === 'Указ';
     const authority = authorityByType[type] || escapeHtml(department).toUpperCase();
@@ -204,7 +204,7 @@ function getDocumentHeader(type, department) {
     return `
       <header class="edo-document-header edo-document-header--${headerClass}">
         <img class="edo-document-coat" src="./coat.png" alt="Герб игрового региона">
-        ${type === 'Приказ' ? `
+        ${type === 'Приказ' || type === 'Распоряжение' ? `
         <div class="edo-document-authority">${authority}</div>
         <h1 class="edo-document-kind">${titleByType[type] || 'ДОКУМЕНТ'}</h1>
         ` : `

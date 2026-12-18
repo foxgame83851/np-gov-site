@@ -197,7 +197,9 @@ function getDocumentHeader(type, department) {
         ? 'resolution'
         : isGovernorAct
             ? 'governor'
-            : 'department';
+            : type === 'Распоряжение'
+                ? 'order'
+                : 'department';
 
     return `
       <header class="edo-document-header edo-document-header--${headerClass}">

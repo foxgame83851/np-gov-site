@@ -1974,3 +1974,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes holidaySnowfall{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}50%{transform:translate3d(var(--snow-drift),52vh,0) rotate(180deg)}100%{transform:translate3d(0,110vh,0) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.holiday-snow{display:none!important}.home-hero,.home-service-card{transition:none!important}}
 @media(max-width:600px){.holiday-banner{gap:7px;padding:8px 12px;font-size:10px}.holiday-banner-message{flex-basis:100%}.home-hero:before{right:12px;top:10px;font-size:17px}}
+
+/* Финальное правило для заголовка распоряжения: перекрывает старые стили ЭДО */
+#edoPreview .edo-document .edo-document-title--order {
+  text-align: center !important;
+  font-weight: bold !important;
+}
